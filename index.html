@@ -1,317 +1,100 @@
 <!DOCTYPE html>
 <html lang="pt">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chave Dicotómica de Géneros de Videojogos</title>
-  <link rel="stylesheet" href="estilo.css">
-</head>
-<body>
-  <header class="topo">
-    <div class="contentor topo-interno">
-      <a href="#inicio" class="marca" id="btnMarca">Chave de Videojogos</a>
-      <nav class="navegacao" aria-label="Navegação principal">
-        <button type="button" class="nav-link ativo" data-ecra="inicio">Início</button>
-        <button type="button" class="nav-link" data-ecra="sessao" id="navSessao" disabled>Sessão</button>
-        <button type="button" class="nav-link" data-ecra="resumo" id="navResumo" disabled>Estatísticas</button>
-        <button type="button" class="nav-link" data-ecra="historico">Histórico e Regras</button>
-      </nav>
-    </div>
-  </header>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>GameLens</title>
+        <link rel="stylesheet" href="style.css">
+        <script src="dados-padrao.js" defer></script>
+        <script src="logica.js" defer></script>
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <header class="site-header">
+            <a class="brand-home" href="#inicio" aria-label="Ir para o início">
+                <img class="logo" src="assets/logo.png" alt="GameLens">
+                <span>GameLens</span>
+            </a>
+            <nav aria-label="Navegação principal">
+                <ul>
+                    <li><a href="#inicio">Início</a></li>
+                    <li><a href="#servicos">Géneros</a></li>
+                    <li><a href="#historico">Histórico</a></li>
+                    <li><a href="#regras">Regras</a></li>
+                </ul>
+            </nav>
+            <a class="header-profile" href="login.html">
+                <span class="profile-dot"></span>
+                <span id="profileName">Meu perfil</span>
+            </a>
+        </header>
 
-  <main class="contentor principal">
-    <!-- ================================================================ -->
-    <!-- 1. ECRÃ INICIAL                                                  -->
-    <!-- ================================================================ -->
-    <section id="ecra-inicio" class="ecra">
-      <div class="cartao bloco-inicio">
-        <span class="etiqueta">MODO CLASSIFICAÇÃO</span>
-        <h1>Descobre o género de cada jogo</h1>
-        <p class="subtitulo">
-          Recebes cenários de jogabilidade sem o nome do jogo e respondes a perguntas de Sim ou Não
-          até identificar o género certo. No fim vês a tua taxa de acerto por família e podes exportar tudo.
-        </p>
+        <main>
+            <!-- Secção 1: Início -->
+            <section class="secao1" id="inicio">
+                <div class="hero-content">
+                    <span class="hero-kicker">Chave dicotómica</span>
+                    <h1>Descobre o género de cada jogo.</h1>
+                    <p>Lê cenários de jogabilidade e responde a perguntas de Sim ou Não até chegar a um dos 16 géneros.</p>
+                    <div class="divBotoes">
+                        <button class="Botaoprimario" id="startQuizButton" type="button">Começar classificação <span>→</span></button>
+                    </div>
+                </div>
+            </section>
 
-        <div class="faixa-status">
-          <div class="stat-mini">
-            <strong>16</strong>
-            <span>Géneros e cenários</span>
-          </div>
-          <div class="stat-mini">
-            <strong>4</strong>
-            <span>Famílias de jogos</span>
-          </div>
-          <div class="stat-mini">
-            <strong>4</strong>
-            <span>Decisões por cenário</span>
-          </div>
-        </div>
+            <!-- Secção 2: Géneros, Histórico e Regras -->
+            <section class="secao2" id="servicos">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">4 famílias</span>
+                        <h2 class="tituloSecao">Géneros</h2>
+                    </div>
+                    <span class="genre-count" id="genreCount">16 categorias</span>
+                </div>
 
-        <form id="formInicio" class="form-inicio">
-          <div class="campo">
-            <label for="inputNome">Nome ou alcunha de jogador (opcional)</label>
-            <input type="text" id="inputNome" maxlength="40" placeholder="Ex: Tiago ou Convidado" autocomplete="name">
-          </div>
-          <button type="submit" class="btn btn-primario">Começar partida</button>
-        </form>
+                <!-- Preenchido automaticamente a partir de dados.json -->
+                <div class="divCards" id="divCards"></div>
 
-        <p class="nota-privacidade">
-          Tudo corre localmente no teu navegador. Nenhum dado pessoal é enviado para servidores externos.
-        </p>
-      </div>
+                <!-- Histórico de sessões anteriores (RF.14) -->
+                <div class="history-heading" id="historico">
+                    <div>
+                        <span class="section-kicker">A tua atividade</span>
+                        <h2 class="tituloSecao">Histórico de sessões</h2>
+                    </div>
+                </div>
+                <p class="extra-note" id="historyComparison"></p>
+                <div class="history-empty" id="historyEmpty">
+                    <p>Ainda não existem sessões guardadas neste dispositivo.</p>
+                </div>
 
-      <div class="cartao">
-        <div class="cabecalho-bloco">
-          <h2>Os 16 géneros organizados em 4 famílias</h2>
-          <span class="etiqueta" id="badgeConjuntoDados">Regras padrão</span>
-        </div>
-        <div id="listaFamiliasInicio" class="grelha-familias"></div>
-      </div>
+                <!-- Gestor de conteúdos: carregar ficheiro JSON (RF.13 / RNF.8) -->
+                <div class="extra-panel" id="regras">
+                    <h3>Carregar regras em JSON</h3>
+                    <p class="extra-note">
+                        Os géneros, cenários e perguntas vivem em <code>dados.json</code>. Podes carregar outro ficheiro JSON para testar novas regras.
+                    </p>
+                    <div class="extra-actions">
+                        <input type="file" id="jsonFileInput" accept=".json,application/json">
+                        <button type="button" class="extra-button" id="resetRulesButton">Repor regras originais</button>
+                    </div>
+                    <div id="validationFeedback" class="validation-box" role="alert"></div>
+                </div>
 
-      <div class="cartao">
-        <h2>Créditos das ilustrações e conteúdos</h2>
-        <div class="tabela-envolta">
-          <table class="tabela">
-            <thead>
-              <tr>
-                <th>Recurso</th>
-                <th>Autoria</th>
-                <th>Licença</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaCreditos"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================================================================ -->
-    <!-- 2. ECRÃ DE CLASSIFICAÇÃO (SESSÃO ATIVA)                          -->
-    <!-- ================================================================ -->
-    <section id="ecra-sessao" class="ecra escondido">
-      <div class="barra-sessao">
-        <div>
-          <strong id="textoProgressoSessao">Cenário 1 de 16</strong>
-          <span class="separador">|</span>
-          <span id="textoUtilizadorSessao">Convidado</span>
-        </div>
-        <button type="button" class="btn btn-secundario btn-pequeno" id="btnTerminarSessao">
-          Terminar sessão e ver resumo
-        </button>
-      </div>
-
-      <div class="barra-progresso" role="progressbar" aria-label="Progresso da sessão" aria-valuemin="0" aria-valuemax="16" aria-valuenow="1" id="barraProgresso">
-        <div class="barra-progresso-fill" id="barraProgressoFill"></div>
-      </div>
-
-      <article class="cartao cartao-cenario">
-        <div class="cenario-grelha">
-          <div class="cenario-imagem">
-            <img id="imgCenario" src="" alt="">
-          </div>
-          <div class="cenario-texto">
-            <span class="etiqueta" id="etiquetaCenario">Cenário</span>
-            <p id="textoCenario"></p>
-          </div>
-        </div>
-      </article>
-
-      <!-- Área de decisão binária (RF.5 e RF.6) -->
-      <article class="cartao" id="blocoPergunta">
-        <div class="cabecalho-bloco">
-          <span class="etiqueta" id="textoPassoAtual">Decisão 1</span>
-          <span class="texto-suave" id="textoPassosDados">0 respostas neste cenário</span>
-        </div>
-
-        <h2 class="texto-pergunta" id="textoPergunta">A carregar pergunta...</h2>
-
-        <div class="botoes-decisao">
-          <button type="button" class="btn btn-decisao btn-sim" id="btnSim">Sim</button>
-          <button type="button" class="btn btn-decisao btn-nao" id="btnNao">Não</button>
-        </div>
-
-        <details class="caixa-dica" id="caixaDica">
-          <summary>Ver dica sobre o que procurar no cenário</summary>
-          <p id="textoDica"></p>
-        </details>
-
-        <div class="acoes-secundarias">
-          <button type="button" class="btn btn-texto" id="btnRecuar" disabled>Recuar uma decisão</button>
-          <button type="button" class="btn btn-texto" id="btnReiniciarCenario" disabled>Reiniciar este cenário</button>
-        </div>
-      </article>
-
-      <!-- Área de resultado do cenário (RF.7) -->
-      <article class="cartao escondido" id="blocoResultadoCenario">
-        <div class="alerta-resultado" id="alertaResultado"></div>
-
-        <div class="resultado-cabecalho">
-          <span class="etiqueta" id="resultadoFamilia">Família</span>
-          <h2 id="resultadoNomeGenero">Género</h2>
-          <p id="resultadoDescricao"></p>
-        </div>
-
-        <div class="resultado-detalhes">
-          <div>
-            <h3>Características principais</h3>
-            <ul id="resultadoCaracteristicas"></ul>
-          </div>
-          <div>
-            <h3>Exemplos de jogos</h3>
-            <ul id="resultadoExemplos"></ul>
-          </div>
-        </div>
-
-        <div class="percurso-box">
-          <h3>Percurso de decisões</h3>
-          <ol id="resultadoPercurso"></ol>
-        </div>
-
-        <div class="acoes-resultado">
-          <button type="button" class="btn btn-primario" id="btnProximoCenario">Próximo cenário</button>
-          <button type="button" class="btn btn-secundario" id="btnVerResumoAgora">Terminar e ver resumo</button>
-        </div>
-      </article>
-    </section>
-
-    <!-- ================================================================ -->
-    <!-- 3. ECRÃ DE RESUMO, ESTATÍSTICAS E EXPORTAÇÃO                     -->
-    <!-- ================================================================ -->
-    <section id="ecra-resumo" class="ecra escondido">
-      <div class="cartao">
-        <div class="cabecalho-bloco">
-          <div>
-            <h1>Resumo da sessão</h1>
-            <p class="texto-suave" id="resumoMeta"></p>
-          </div>
-          <button type="button" class="btn btn-primario" id="btnNovaSessao">Nova sessão</button>
-        </div>
-
-        <div class="grelha-metricas">
-          <div class="metrica">
-            <span class="metrica-label">Cenários classificados</span>
-            <strong class="metrica-valor" id="metricaTotal">0</strong>
-          </div>
-          <div class="metrica">
-            <span class="metrica-label">Classificações corretas</span>
-            <strong class="metrica-valor" id="metricaCorretos">0</strong>
-          </div>
-          <div class="metrica">
-            <span class="metrica-label">Percentagem de acerto</span>
-            <strong class="metrica-valor" id="metricaAcerto">0%</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="cartao">
-        <h2>Distribuição e acerto por família de géneros</h2>
-        <p class="texto-suave">Percentagem de cenários classificados em cada família e taxa de acerto respetiva.</p>
-        <div id="graficoFamilias" class="grafico-barras"></div>
-
-        <div class="tabela-envolta espaco-topo">
-          <table class="tabela">
-            <thead>
-              <tr>
-                <th>Família</th>
-                <th>Classificados</th>
-                <th>% da sessão</th>
-                <th>Corretos</th>
-                <th>% de acerto</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaFamilias"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="cartao">
-        <div class="cabecalho-bloco">
-          <h2>Registo de cenários classificados</h2>
-          <div class="painel-exportar">
-            <label for="selectFormato" class="sr-only">Formato de exportação</label>
-            <select id="selectFormato" class="select">
-              <option value="pdf">PDF (imprimir / guardar)</option>
-              <option value="json">JSON</option>
-              <option value="csv">CSV</option>
-            </select>
-            <button type="button" class="btn btn-primario btn-pequeno" id="btnExportar">Exportar</button>
-          </div>
-        </div>
-
-        <div class="tabela-envolta">
-          <table class="tabela">
-            <thead>
-              <tr>
-                <th>Cenário</th>
-                <th>Género identificado</th>
-                <th>Género correto</th>
-                <th>Resultado</th>
-                <th>Hora</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaObservacoes"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================================================================ -->
-    <!-- 4. ECRÃ DE HISTÓRICO E GESTÃO DE REGRAS JSON                     -->
-    <!-- ================================================================ -->
-    <section id="ecra-historico" class="ecra escondido">
-      <div class="cartao">
-        <div class="cabecalho-bloco">
-          <div>
-            <h1>Histórico de sessões</h1>
-            <p class="texto-suave">Compara o teu progresso ao longo das sessões guardadas neste navegador.</p>
-          </div>
-          <button type="button" class="btn btn-secundario btn-pequeno" id="btnLimparHistorico">Limpar histórico</button>
-        </div>
-
-        <div id="blocoComparacao" class="comparacao-resumo escondido"></div>
-
-        <div class="tabela-envolta">
-          <table class="tabela">
-            <thead>
-              <tr>
-                <th>Data e hora</th>
-                <th>Utilizador</th>
-                <th>Classificados</th>
-                <th>Corretos</th>
-                <th>Acerto</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaHistorico"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="cartao">
-        <h2>Gestor de conteúdos: carregar regras em JSON</h2>
-        <p class="texto-suave">
-          Podes carregar um ficheiro JSON próprio com géneros, cenários e árvore de decisão.
-          O sistema valida automaticamente se todos os nós têm duas respostas e se todos os géneros são alcançáveis.
-        </p>
-
-        <div class="zona-upload">
-          <input type="file" id="inputJsonRegras" accept=".json,application/json">
-          <button type="button" class="btn btn-secundario btn-pequeno" id="btnReporRegras">Repor regras originais</button>
-        </div>
-
-        <div id="mensagemValidacao" class="mensagem-validacao escondido" role="alert"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="rodape">
-    <div class="contentor">
-      <p>Laboratórios de Informática (ESTGA-UA) | Grupo 3 | Chave dicotómica de géneros de videojogos</p>
-    </div>
-  </footer>
-
-  <!-- Carrega primeiro os dados de reserva (para funcionar sem servidor), depois a lógica e a interface -->
-  <script src="dados-padrao.js"></script>
-  <script src="logica.js"></script>
-  <script src="app.js"></script>
-</body>
+                <!-- Tabela de créditos das ilustrações (RNF.10) -->
+                <div class="extra-panel">
+                    <h3>Créditos das ilustrações e conteúdos</h3>
+                    <table class="extra-table">
+                        <thead>
+                            <tr>
+                                <th>Recurso</th>
+                                <th>Autoria</th>
+                                <th>Licença</th>
+                            </tr>
+                        </thead>
+                        <tbody id="creditsTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </body>
 </html>

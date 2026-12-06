@@ -1,0 +1,366 @@
+// ============================================================================
+// quiz.js
+// Controla a sessao de classificacao em quiz.html usando as funcoes de logica.js.
+// ============================================================================
+
+const CHAVE_HISTORICO = "gamelens_sessoes";
+const CHAVE_REGRAS_JSON = "gamelens_dados_json";
+
+let dados = null;
+let cenariosSessao = [];
+let indiceCenario = 0;
+let classificacao = null;
+let registosSessao = [];
+let sessaoGuardada = false;
+
+// Ler perfil do utilizador (opcional - RF.1)
+const storedSession = JSON.parse(
+  localStorage.getItem("gamelens_session") ||
+  sessionStorage.getItem("gamelens_session") ||
+  "null"
+);
+const nomeUtilizador = (storedSession && storedSession.nickname) ? storedSession.nickname : "Convidado";
+document.querySelector("#profileLabel").textContent = nomeUtilizador;
+
+function escaparHtml(texto) {
+  return String(texto)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+// Carregar dados.json (ou regras personalizadas validadas)
+async function carregarDados() {
+  const guardado = localStorage.getItem(CHAVE_REGRAS_JSON);
+  if (guardado) {
+    try {
+      const jsonGuardado = JSON.parse(guardado);
+      if (Logica.validarDados(jsonGuardado).valido) {
+        return jsonGuardado;
+      }
+    } catch (erro) {
+      localStorage.removeItem(CHAVE_REGRAS_JSON);
+    }
+  }
+
+  try {
+    const resposta = await fetch("dados.json");
+    if (!resposta.ok) throw new Error("Erro ao ler dados.json");
+    return await resposta.json();
+  } catch (erro) {
+    return window.DADOS_PADRAO;
+  }
+}
+
+// Iniciar uma nova sessao baralhando os 16 cenarios (RF.3)
+function iniciarSessao() {
+  cenariosSessao = Logica.baralharLista(dados.cenarios);
+  indiceCenario = 0;
+  registosSessao = [];
+  sessaoGuardada = false;
+  classificacao = Logica.criarClassificacao(dados);
+
+  document.querySelector("#resultsStage").classList.add("d-none");
+  document.querySelector("#quizStage").classList.remove("d-none");
+
+  mostrarCenarioAtual();
+}
+
+function mostrarCenarioAtual() {
+  const cenario = cenariosSessao[indiceCenario];
+  const numero = indiceCenario + 1;
+  const total = cenariosSessao.length;
+
+  document.querySelector("#scenarioCount").textContent = "Cenário " + numero + " de " + total;
+  document.querySelector("#progressBar").style.width = Math.round((numero / total) * 100) + "%";
+
+  const img = document.querySelector("#scenarioImage");
+  img.src = cenario.ilustracao;
+  img.alt = cenario.alt;
+
+  document.querySelector("#scenarioTitle").textContent = cenario.titulo;
+  document.querySelector("#scenarioText").textContent = cenario.texto;
+
+  document.querySelector("#questionCard").classList.remove("d-none");
+  document.querySelector("#scenarioResultCard").classList.add("d-none");
+
+  mostrarPerguntaAtual();
+}
+
+function mostrarPerguntaAtual() {
+  const noAtual = dados.arvore.nos[classificacao.noAtualId];
+  const numeroDecisao = classificacao.passos.length + 1;
+
+  document.querySelector("#stepCount").textContent = "Decisão " + numeroDecisao;
+  document.querySelector("#questionStep").textContent = "Decisão " + numeroDecisao;
+  document.querySelector("#questionText").textContent = noAtual.pergunta;
+  document.querySelector("#hintText").textContent = noAtual.dica || "Observa com atenção o objetivo principal descrito no cenário.";
+  document.querySelector("#hintBox").open = false;
+
+  const semPassos = classificacao.passos.length === 0;
+  document.querySelector("#backButton").disabled = semPassos;
+  document.querySelector("#restartButton").disabled = semPassos;
+}
+
+function responder(valor) {
+  if (classificacao.generoFinalId !== null) return;
+
+  Logica.responderPasso(dados, classificacao, valor);
+
+  if (classificacao.generoFinalId !== null) {
+    guardarRegistoDoCenario();
+    mostrarResultadoDoCenario();
+  } else {
+    mostrarPerguntaAtual();
+  }
+}
+
+function guardarRegistoDoCenario() {
+  const cenario = cenariosSessao[indiceCenario];
+  const identificado = Logica.encontrarGenero(dados, classificacao.generoFinalId);
+  const correto = Logica.encontrarGenero(dados, cenario.generoCorreto);
+  const acertou = identificado.id === correto.id;
+
+  const hora = new Date().toLocaleTimeString("pt-PT", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
+
+  registosSessao.push({
+    cenarioId: cenario.id,
+    cenarioTitulo: cenario.titulo,
+    generoIdentificadoId: identificado.id,
+    generoIdentificadoNome: identificado.nome,
+    generoCorretoId: correto.id,
+    generoCorretoNome: correto.nome,
+    familiaNome: Logica.nomeDaFamilia(dados, correto.familia),
+    percurso: classificacao.passos.slice(),
+    correto: acertou,
+    hora: hora
+  });
+}
+
+function mostrarResultadoDoCenario() {
+  const registo = registosSessao[registosSessao.length - 1];
+  const genero = Logica.encontrarGenero(dados, registo.generoIdentificadoId);
+
+  document.querySelector("#questionCard").classList.add("d-none");
+  document.querySelector("#scenarioResultCard").classList.remove("d-none");
+
+  const feedback = document.querySelector("#scenarioFeedback");
+  if (registo.correto) {
+    feedback.className = "scenario-feedback is-correct";
+    feedback.textContent = "Correto. O género identificado coincide com o cenário.";
+  } else {
+    feedback.className = "scenario-feedback is-wrong";
+    feedback.textContent =
+      "Não coincide. Identificaste " + registo.generoIdentificadoNome +
+      ", mas este cenário é " + registo.generoCorretoNome + ".";
+  }
+
+  document.querySelector("#resultFamilyLabel").textContent =
+    "Família: " + Logica.nomeDaFamilia(dados, genero.familia);
+  document.querySelector("#resultGenreName").textContent = genero.nome;
+  document.querySelector("#resultGenreDescription").textContent = genero.descricao;
+
+  let htmlCarac = "";
+  for (let i = 0; i < genero.caracteristicas.length; i++) {
+    htmlCarac += "<li>" + escaparHtml(genero.caracteristicas[i]) + "</li>";
+  }
+  document.querySelector("#resultCharacteristics").innerHTML = htmlCarac;
+
+  let htmlEx = "";
+  for (let i = 0; i < genero.exemplos.length; i++) {
+    htmlEx += "<li>" + escaparHtml(genero.exemplos[i]) + "</li>";
+  }
+  document.querySelector("#resultExamples").innerHTML = htmlEx;
+
+  const ultimo = indiceCenario >= cenariosSessao.length - 1;
+  document.querySelector("#nextScenarioButton").textContent = ultimo ? "Ver resumo final" : "Próximo cenário";
+}
+
+function proximoCenario() {
+  if (indiceCenario >= cenariosSessao.length - 1) {
+    terminarSessao();
+    return;
+  }
+  indiceCenario++;
+  classificacao = Logica.criarClassificacao(dados);
+  mostrarCenarioAtual();
+}
+
+// Mostrar resumo, grafico e tabela (RF.2, RF.10, RF.11)
+function terminarSessao() {
+  const est = Logica.calcularEstatisticas(dados, registosSessao);
+
+  if (!sessaoGuardada && registosSessao.length > 0) {
+    const historico = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]");
+    historico.unshift({
+      data: new Date().toLocaleString("pt-PT"),
+      utilizador: nomeUtilizador,
+      total: est.total,
+      corretos: est.corretos,
+      percentagemAcerto: est.percentagemAcerto
+    });
+    localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(historico.slice(0, 30)));
+    sessaoGuardada = true;
+  }
+
+  document.querySelector("#quizStage").classList.add("d-none");
+  document.querySelector("#resultsStage").classList.remove("d-none");
+
+  document.querySelector("#summaryScoreTitle").textContent = est.percentagemAcerto + "% de acerto";
+  document.querySelector("#resultSummary").textContent =
+    "Utilizador: " + nomeUtilizador + " | " + est.corretos + " corretos em " + est.total + " cenários classificados.";
+  document.querySelector("#summaryCorrectCount").textContent = est.corretos + " / " + est.total + " corretos";
+  document.querySelector("#summaryPercent").textContent = est.percentagemAcerto + "%";
+  document.querySelector("#answeredCount").textContent = est.total + " cenários";
+  document.querySelector("#topResultBar").style.width = est.percentagemAcerto + "%";
+
+  // Grafico por familia de generos
+  let htmlGrafico = "";
+  for (let i = 0; i < est.porFamilia.length; i++) {
+    const fam = est.porFamilia[i];
+    htmlGrafico +=
+      '<div class="ranking-row">' +
+      '<span class="ranking-name" title="' + escaparHtml(fam.nome) + '">' + escaparHtml(fam.nome) + " (" + fam.corretos + "/" + fam.total + ")</span>" +
+      '<div class="ranking-track"><div style="width:' + fam.percentagemTotal + '%"></div></div>' +
+      '<span class="ranking-value">' + fam.percentagemTotal + "%</span>" +
+      "</div>";
+  }
+  document.querySelector("#familyChartList").innerHTML = htmlGrafico;
+
+  // Tabela de observacoes
+  const tbody = document.querySelector("#observationsTableBody");
+  if (registosSessao.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5">Nenhum cenário foi classificado nesta sessão.</td></tr>';
+    return;
+  }
+
+  let htmlObs = "";
+  for (let i = 0; i < registosSessao.length; i++) {
+    const reg = registosSessao[i];
+    htmlObs +=
+      "<tr>" +
+      "<td>" + escaparHtml(reg.cenarioTitulo) + "</td>" +
+      "<td>" + escaparHtml(reg.generoIdentificadoNome) + "</td>" +
+      "<td>" + escaparHtml(reg.generoCorretoNome) + "</td>" +
+      '<td class="' + (reg.correto ? "text-ok" : "text-wrong") + '">' + (reg.correto ? "Correto" : "Incorreto") + "</td>" +
+      "<td>" + escaparHtml(reg.hora) + "</td>" +
+      "</tr>";
+  }
+  tbody.innerHTML = htmlObs;
+}
+
+// Exportacao em PDF, JSON ou CSV (RF.12)
+function descarregarFicheiro(nome, conteudo, tipo) {
+  const blob = new Blob([conteudo], { type: tipo });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = nome;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportarResultados() {
+  const formato = document.querySelector("#exportFormat").value;
+  const est = Logica.calcularEstatisticas(dados, registosSessao);
+
+  if (formato === "json") {
+    const pacote = {
+      utilizador: nomeUtilizador,
+      data: new Date().toISOString(),
+      estatisticas: est,
+      registos: registosSessao
+    };
+    descarregarFicheiro("gamelens-resultados.json", JSON.stringify(pacote, null, 2), "application/json");
+    return;
+  }
+
+  if (formato === "csv") {
+    const linhas = [
+      ["Cenario", "Familia", "Genero identificado", "Genero correto", "Correto", "Hora", "Percurso"]
+    ];
+    for (let i = 0; i < registosSessao.length; i++) {
+      const reg = registosSessao[i];
+      const percurso = reg.percurso
+        .map(function (p) { return p.pergunta + " (" + p.resposta + ")"; })
+        .join(" > ");
+      linhas.push([
+        reg.cenarioTitulo,
+        reg.familiaNome,
+        reg.generoIdentificadoNome,
+        reg.generoCorretoNome,
+        reg.correto ? "Sim" : "Nao",
+        reg.hora,
+        percurso
+      ]);
+    }
+    const csv = linhas
+      .map(function (linha) {
+        return linha.map(function (v) { return '"' + String(v).replaceAll('"', '""') + '"'; }).join(",");
+      })
+      .join("\n");
+    descarregarFicheiro("gamelens-resultados.csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
+    return;
+  }
+
+  // PDF via impressao limpa
+  const janela = window.open("", "_blank", "width=900,height=700");
+  if (!janela) {
+    alert("Permite pop-ups no navegador para guardar o resumo em PDF.");
+    return;
+  }
+
+  let linhasObs = "";
+  for (let i = 0; i < registosSessao.length; i++) {
+    const reg = registosSessao[i];
+    linhasObs +=
+      "<tr><td>" + escaparHtml(reg.cenarioTitulo) + "</td>" +
+      "<td>" + escaparHtml(reg.generoIdentificadoNome) + "</td>" +
+      "<td>" + escaparHtml(reg.generoCorretoNome) + "</td>" +
+      "<td>" + (reg.correto ? "Correto" : "Incorreto") + "</td>" +
+      "<td>" + escaparHtml(reg.hora) + "</td></tr>";
+  }
+
+  janela.document.write(
+    '<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><title>Resultado GameLens</title>' +
+    "<style>body{font-family:Arial,sans-serif;color:#111827;padding:36px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:8px;border:1px solid #cbd5e1;text-align:left}th{background:#f1f5f9}</style>" +
+    "</head><body><h1>Resumo da Sessão GameLens</h1>" +
+    "<p><strong>Utilizador:</strong> " + escaparHtml(nomeUtilizador) +
+    " | <strong>Classificados:</strong> " + est.total +
+    " | <strong>Corretos:</strong> " + est.corretos +
+    " | <strong>Acerto:</strong> " + est.percentagemAcerto + "%</p>" +
+    "<table><thead><tr><th>Cenário</th><th>Identificado</th><th>Correto</th><th>Resultado</th><th>Hora</th></tr></thead>" +
+    "<tbody>" + linhasObs + "</tbody></table></body></html>"
+  );
+  janela.document.close();
+  janela.focus();
+  janela.print();
+}
+
+// Ligar eventos dos botoes
+document.querySelector("#yesButton").addEventListener("click", function () { responder("sim"); });
+document.querySelector("#noButton").addEventListener("click", function () { responder("nao"); });
+document.querySelector("#backButton").addEventListener("click", function () {
+  if (Logica.recuarPasso(classificacao)) mostrarPerguntaAtual();
+});
+document.querySelector("#restartButton").addEventListener("click", function () {
+  classificacao = Logica.criarClassificacao(dados);
+  mostrarPerguntaAtual();
+});
+document.querySelector("#finishButton").addEventListener("click", terminarSessao);
+document.querySelector("#nextScenarioButton").addEventListener("click", proximoCenario);
+document.querySelector("#finishAfterResultButton").addEventListener("click", terminarSessao);
+document.querySelector("#restartResultsButton").addEventListener("click", iniciarSessao);
+document.querySelector("#exportButton").addEventListener("click", exportarResultados);
+
+window.addEventListener("DOMContentLoaded", async function () {
+  dados = await carregarDados();
+  iniciarSessao();
+});

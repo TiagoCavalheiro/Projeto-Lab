@@ -1,0 +1,224 @@
+// ============================================================================
+// script.js
+// Controla a pagina inicial (index.html):
+// 1. Liga o botao de comecar e mostra o nome do perfil
+// 2. Carrega os 16 generos e creditos a partir de dados.json
+// 3. Mostra e compara o historico de sessoes anteriores
+// 4. Permite carregar e validar um ficheiro JSON de regras (RF.13)
+// ============================================================================
+
+const CHAVE_HISTORICO = "gamelens_sessoes";
+const CHAVE_REGRAS_JSON = "gamelens_dados_json";
+
+// Evita problemas ao colocar texto vindo do JSON dentro do HTML
+function escaparHtml(texto) {
+  return String(texto)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+// 1. Botao principal e nome do perfil
+const startQuizButton = document.querySelector("#startQuizButton");
+if (startQuizButton) {
+  startQuizButton.addEventListener("click", function () {
+    window.location.href = "quiz.html";
+  });
+}
+
+const session = JSON.parse(
+  localStorage.getItem("gamelens_session") ||
+  sessionStorage.getItem("gamelens_session") ||
+  "null"
+);
+const profileName = document.querySelector("#profileName");
+if (profileName && session && session.nickname) {
+  profileName.textContent = session.nickname;
+}
+
+// 2. Carregar dados.json (ou regras personalizadas guardadas no navegador)
+async function carregarDados() {
+  const guardado = localStorage.getItem(CHAVE_REGRAS_JSON);
+  if (guardado) {
+    try {
+      const jsonGuardado = JSON.parse(guardado);
+      if (Logica.validarDados(jsonGuardado).valido) {
+        return jsonGuardado;
+      }
+    } catch (erro) {
+      localStorage.removeItem(CHAVE_REGRAS_JSON);
+    }
+  }
+
+  try {
+    const resposta = await fetch("dados.json");
+    if (!resposta.ok) throw new Error("Erro ao ler dados.json");
+    return await resposta.json();
+  } catch (erro) {
+    // Alternativa automatica quando index.html e aberto por file://
+    return window.DADOS_PADRAO;
+  }
+}
+
+// 3. Desenhar os 16 cartoes de generos e a tabela de creditos
+function desenharGeneros(dados) {
+  const divCards = document.querySelector("#divCards");
+  const genreCount = document.querySelector("#genreCount");
+  if (!divCards) return;
+
+  if (genreCount) {
+    genreCount.textContent = dados.generos.length + " categorias";
+  }
+
+  let html = "";
+  for (let i = 0; i < dados.generos.length; i++) {
+    const genero = dados.generos[i];
+    const numero = String(i + 1).padStart(2, "0");
+    const familia = Logica.nomeDaFamilia(dados, genero.familia);
+
+    // Procura a ilustracao do cenario correspondente a este genero
+    let ilustracao = "assets/ilustracoes/c01.svg";
+    let alt = genero.nome;
+    for (let j = 0; j < dados.cenarios.length; j++) {
+      if (dados.cenarios[j].generoCorreto === genero.id) {
+        ilustracao = dados.cenarios[j].ilustracao;
+        alt = dados.cenarios[j].alt;
+        break;
+      }
+    }
+
+    html +=
+      '<article class="card">' +
+      '<img src="' + escaparHtml(ilustracao) + '" alt="' + escaparHtml(alt) + '">' +
+      '<div class="card-content">' +
+      "<span>" + numero + " · " + escaparHtml(familia) + "</span>" +
+      "<h3>" + escaparHtml(genero.nome) + "</h3>" +
+      "</div>" +
+      "</article>";
+  }
+  divCards.innerHTML = html;
+}
+
+function desenharCreditos(dados) {
+  const corpo = document.querySelector("#creditsTableBody");
+  if (!corpo) return;
+
+  const lista = dados.creditos || [];
+  let html = "";
+  for (let i = 0; i < lista.length; i++) {
+    html +=
+      "<tr>" +
+      "<td>" + escaparHtml(lista[i].recurso) + "</td>" +
+      "<td>" + escaparHtml(lista[i].autoria) + "</td>" +
+      "<td>" + escaparHtml(lista[i].licenca) + "</td>" +
+      "</tr>";
+  }
+  corpo.innerHTML = html;
+}
+
+// 4. Desenhar o historico de sessoes anteriores e comparacao (RF.14)
+function desenharHistorico() {
+  const historyEmpty = document.querySelector("#historyEmpty");
+  const comparison = document.querySelector("#historyComparison");
+  if (!historyEmpty) return;
+
+  const history = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]");
+
+  if (!history.length) {
+    historyEmpty.className = "history-empty";
+    historyEmpty.innerHTML = "<p>Ainda não existem sessões guardadas neste dispositivo.</p>";
+    if (comparison) comparison.textContent = "";
+    return;
+  }
+
+  if (comparison && history.length >= 2) {
+    const diff = history[0].percentagemAcerto - history[1].percentagemAcerto;
+    let textoDiff = "igual à sessão anterior";
+    if (diff > 0) textoDiff = "+" + diff + " pontos percentuais face à sessão anterior";
+    if (diff < 0) textoDiff = diff + " pontos percentuais face à sessão anterior";
+    comparison.textContent = "Última sessão: " + history[0].percentagemAcerto + "% de acerto (" + textoDiff + ").";
+  } else if (comparison) {
+    comparison.textContent = "Faz mais uma sessão para comparar a tua evolução.";
+  }
+
+  historyEmpty.className = "history-list";
+  let html = "";
+  for (let i = 0; i < history.length; i++) {
+    const item = history[i];
+    const numero = String(i + 1).padStart(2, "0");
+    html +=
+      '<article class="history-item">' +
+      '<div class="history-item-main">' +
+      '<span class="history-number">' + numero + "</span>" +
+      "<div>" +
+      "<strong>" + escaparHtml(item.utilizador) + " (" + item.corretos + "/" + item.total + " corretos)</strong>" +
+      "<small>" + escaparHtml(item.data) + "</small>" +
+      "</div>" +
+      "</div>" +
+      '<span class="history-percent">' + item.percentagemAcerto + "%</span>" +
+      "</article>";
+  }
+  historyEmpty.innerHTML = html;
+}
+
+// 5. Carregar e validar ficheiro JSON de regras (RF.13 e RNF.8)
+const jsonFileInput = document.querySelector("#jsonFileInput");
+const resetRulesButton = document.querySelector("#resetRulesButton");
+const validationFeedback = document.querySelector("#validationFeedback");
+
+if (jsonFileInput) {
+  jsonFileInput.addEventListener("change", async function (event) {
+    const ficheiro = event.target.files[0];
+    if (!ficheiro) return;
+
+    try {
+      const texto = await ficheiro.text();
+      const novoJson = JSON.parse(texto);
+      const validacao = Logica.validarDados(novoJson);
+
+      if (!validacao.valido) {
+        let errosHtml = "<ul>";
+        for (let i = 0; i < validacao.erros.length; i++) {
+          errosHtml += "<li>" + escaparHtml(validacao.erros[i]) + "</li>";
+        }
+        errosHtml += "</ul>";
+        validationFeedback.className = "validation-box is-error";
+        validationFeedback.innerHTML = "<strong>Ficheiro rejeitado.</strong> As regras atuais mantiveram-se:" + errosHtml;
+        return;
+      }
+
+      localStorage.setItem(CHAVE_REGRAS_JSON, JSON.stringify(novoJson));
+      desenharGeneros(novoJson);
+      desenharCreditos(novoJson);
+      validationFeedback.className = "validation-box is-ok";
+      validationFeedback.textContent = "Ficheiro JSON validado e carregado com sucesso.";
+    } catch (erro) {
+      validationFeedback.className = "validation-box is-error";
+      validationFeedback.textContent = "Erro ao ler o ficheiro JSON. Verifica a sintaxe.";
+    } finally {
+      event.target.value = "";
+    }
+  });
+}
+
+if (resetRulesButton) {
+  resetRulesButton.addEventListener("click", async function () {
+    localStorage.removeItem(CHAVE_REGRAS_JSON);
+    const dados = await carregarDados();
+    desenharGeneros(dados);
+    desenharCreditos(dados);
+    if (validationFeedback) {
+      validationFeedback.className = "validation-box is-ok";
+      validationFeedback.textContent = "Foram repostas as regras originais (dados.json).";
+    }
+  });
+}
+
+// Iniciar pagina
+window.addEventListener("DOMContentLoaded", async function () {
+  const dados = await carregarDados();
+  desenharGeneros(dados);
+  desenharCreditos(dados);
+  desenharHistorico();
+});

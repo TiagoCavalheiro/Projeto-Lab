@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <title>Classificar jogo | GameLens</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="quiz.css">
+    <script src="dados-padrao.js" defer></script>
+    <script src="logica.js" defer></script>
+    <script src="quiz.js" defer></script>
+</head>
+<body class="quiz-page">
+    <main class="quiz-shell">
+        <header class="quiz-header">
+            <a class="brand" href="index.html" aria-label="Voltar à página inicial">
+                <img src="assets/logo.png" alt="GameLens">
+                <span>GameLens</span>
+            </a>
+            <div class="session-status">
+                <span class="status-dot"></span>
+                <span id="profileLabel">Convidado</span>
+            </div>
+        </header>
+
+        <!-- Secção de classificação por chave dicotómica -->
+        <section class="quiz-stage" id="quizStage">
+            <div class="progress-row">
+                <span id="scenarioCount">Cenário 1 de 16</span>
+                <span id="stepCount">Decisão 1</span>
+            </div>
+            <div class="progress quiz-progress" role="progressbar" aria-label="Progresso da sessão">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <!-- Cartão do cenário de jogabilidade (RF.4) -->
+            <article class="scenario-card" id="scenarioCard">
+                <img id="scenarioImage" src="" alt="">
+                <div class="scenario-copy">
+                    <span class="question-step" id="scenarioTitle">Cenário 1</span>
+                    <p id="scenarioText">A carregar cenário...</p>
+                </div>
+            </article>
+
+            <!-- Cartão da pergunta binária (RF.5, RF.6, RF.9) -->
+            <article class="question-card" id="questionCard">
+                <div class="question-step" id="questionStep">Decisão 1</div>
+                <h1 id="questionText">A preparar a chave dicotómica...</h1>
+
+                <div class="answer-options binary-options" aria-label="Escolher resposta">
+                    <button type="button" class="answer-button answer-yes" id="yesButton">
+                        <span>Sim</span>
+                    </button>
+                    <button type="button" class="answer-button answer-no" id="noButton">
+                        <span>Não</span>
+                    </button>
+                </div>
+
+                <details class="hint-box" id="hintBox">
+                    <summary>Ver dica</summary>
+                    <p id="hintText"></p>
+                </details>
+
+                <div class="question-actions">
+                    <button type="button" class="text-button" id="backButton" disabled>← Recuar decisão</button>
+                    <button type="button" class="finish-button" id="finishButton">Terminar sessão</button>
+                    <button type="button" class="text-button" id="restartButton" disabled>Reiniciar cenário</button>
+                </div>
+            </article>
+
+            <!-- Cartão do resultado do cenário atual (RF.7) -->
+            <article class="question-card d-none" id="scenarioResultCard">
+                <div class="scenario-feedback" id="scenarioFeedback"></div>
+                <div class="question-step" id="resultFamilyLabel">Família</div>
+                <h1 id="resultGenreName">Género</h1>
+                <p class="scenario-description" id="resultGenreDescription"></p>
+
+                <div class="scenario-lists">
+                    <div>
+                        <h2>Características</h2>
+                        <ul id="resultCharacteristics"></ul>
+                    </div>
+                    <div>
+                        <h2>Exemplos de jogos</h2>
+                        <ul id="resultExamples"></ul>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button type="button" class="restart-button" id="nextScenarioButton">Próximo cenário</button>
+                    <button type="button" class="other-result-button" id="finishAfterResultButton">Terminar e ver resumo</button>
+                </div>
+            </article>
+        </section>
+
+        <!-- Secção de resumo, estatísticas e exportação (RF.2, RF.10, RF.11, RF.12) -->
+        <section class="results-stage d-none" id="resultsStage">
+            <div class="results-summary-card">
+                <span class="result-kicker">Resumo da sessão</span>
+                <h1 id="summaryScoreTitle">0% de acerto</h1>
+                <p id="resultSummary">Classificaste 0 cenários.</p>
+            </div>
+
+            <div class="results-details" id="resultsDetails">
+                <div class="results-layout">
+                    <article class="top-result">
+                        <span>Taxa de acerto</span>
+                        <h2 id="summaryCorrectCount">0 / 0 corretos</h2>
+                        <strong id="summaryPercent">0%</strong>
+                        <div class="top-result-track"><div id="topResultBar"></div></div>
+                    </article>
+
+                    <article class="ranking-card">
+                        <div class="ranking-header">
+                            <h2>Percentagem por família de géneros</h2>
+                            <span id="answeredCount">0 cenários</span>
+                        </div>
+                        <div id="familyChartList"></div>
+                    </article>
+                </div>
+
+                <article class="ranking-card observations-card">
+                    <div class="ranking-header">
+                        <h2>Tabela de cenários classificados</h2>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="obs-table">
+                            <thead>
+                                <tr>
+                                    <th>Cenário</th>
+                                    <th>Género identificado</th>
+                                    <th>Género correto</th>
+                                    <th>Resultado</th>
+                                    <th>Hora</th>
+                                </tr>
+                            </thead>
+                            <tbody id="observationsTableBody"></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <div class="export-panel">
+                    <label for="exportFormat">Exportar resultados</label>
+                    <select id="exportFormat">
+                        <option value="pdf">PDF</option>
+                        <option value="json">JSON</option>
+                        <option value="csv">CSV</option>
+                    </select>
+                    <button type="button" class="export-button" id="exportButton">Exportar</button>
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button type="button" class="restart-button" id="restartResultsButton">Nova sessão</button>
+                <a class="other-result-button link-button" href="index.html">Voltar ao início</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
