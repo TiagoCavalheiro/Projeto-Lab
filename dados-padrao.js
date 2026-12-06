@@ -1,5 +1,4 @@
-// Cópia automática de dados.json usada apenas como alternativa
-// quando index.html ou quiz.html é aberto diretamente (file://) sem servidor.
+// Copia embutida de dados.json para funcionar tambem quando aberto via file://
 window.DADOS_PADRAO = {
   "titulo": "Chave Dicotómica de Géneros de Videojogos",
   "versao": "1.0",
@@ -315,7 +314,7 @@ window.DADOS_PADRAO = {
     {
       "id": "c05",
       "titulo": "Cenário 5",
-      "texto": "Exploras vales e ruínas enquanto enfrentas criaturas em tempo real com golpes de espada e esquivas rápidas. A cada missão concluída ganhas experiência, sobes atributos e forjas equipamento mais forte.",
+      "texto": "Exploras vales e ruínas a solo enquanto enfrentas criaturas em tempo real com golpes de espada e esquivas rápidas. A cada missão concluída ganhas experiência, sobes de nível e forjas equipamento mais forte.",
       "ilustracao": "assets/generos/05-action-rpg.jpg",
       "alt": "Ilustração de espada, escudo e barras de evolução de personagem",
       "generoCorreto": "rpg-acao"
@@ -323,7 +322,7 @@ window.DADOS_PADRAO = {
     {
       "id": "c06",
       "titulo": "Cenário 6",
-      "texto": "Lideras um grupo de quatro viajantes numa história longa. Quando começa uma batalha, o tempo pára para escolheres no menu que feitiço, ataque ou poção cada membro usa antes de passar a vez aos inimigos.",
+      "texto": "Lideras um grupo de quatro viajantes numa história longa onde evoluem de nível. Quando começa uma batalha, o tempo pára para escolheres no menu que feitiço, ataque ou poção cada membro usa antes de passar a vez aos inimigos.",
       "ilustracao": "assets/generos/06-rpg-turnos.jpg",
       "alt": "Ilustração de menu de ações por turnos com ícones de ataque e magia",
       "generoCorreto": "rpg-turnos"
@@ -331,7 +330,7 @@ window.DADOS_PADRAO = {
     {
       "id": "c07",
       "titulo": "Cenário 7",
-      "texto": "Entras num servidor online permanente onde centenas de outros jogadores negociam na praça da cidade. Crias a tua classe, evoluis equipamento em tempo real e juntas-te a uma guilda para enfrentar chefes em grupo.",
+      "texto": "Entras num servidor online permanente onde centenas de outros jogadores negociam na praça da cidade. Crias a tua classe, sobes de nível em combates em tempo real e juntas-te a uma guilda para enfrentar chefes em grupo.",
       "ilustracao": "assets/generos/04-hack-and-slash.jpg",
       "alt": "Ilustração de globo ligado em rede com vários ícones de jogadores",
       "generoCorreto": "mmorpg"
@@ -363,7 +362,7 @@ window.DADOS_PADRAO = {
     {
       "id": "c11",
       "titulo": "Cenário 11",
-      "texto": "Numa arena simétrica de três rotas, controlas apenas um herói com quatro habilidades em equipa de cinco contra cinco. Avanças com ondas de criaturas, derrubas torres e tentas destruir o núcleo inimigo em tempo real.",
+      "texto": "Num mapa tático simétrico de três rotas, jogas em equipa de cinco contra cinco controlando apenas um herói. Avanças com ondas de criaturas em tempo real para derrubar torres e destruir a base inimiga.",
       "ilustracao": "assets/generos/15-ritmo.jpg",
       "alt": "Ilustração de arena simétrica com três rotas entre duas bases opostas",
       "generoCorreto": "moba"
@@ -403,7 +402,7 @@ window.DADOS_PADRAO = {
     {
       "id": "c16",
       "titulo": "Cenário 16",
-      "texto": "Apareces num terreno aberto cheio de materiais sem qualquer história obrigatória. Podes erguer uma casa, criar mecanismos complexos, escavar túneis ou simplesmente explorar livremente ao teu ritmo.",
+      "texto": "Apareces num mundo aberto sem regras obrigatórias, sem competição nem história fixa. Podes construir uma casa, inventar engenhocas, escavar túneis ou simplesmente explorar livremente ao teu ritmo.",
       "ilustracao": "assets/generos/10-simulacao-vida.jpg",
       "alt": "Ilustração de cubos empilhados e ferramentas de construção livre",
       "generoCorreto": "sandbox"
@@ -413,8 +412,8 @@ window.DADOS_PADRAO = {
     "raiz": "n1",
     "nos": {
       "n1": {
-        "pergunta": "O foco é ação, combate ou história com personagens?",
-        "dica": "Vê se o cenário descreve lutas, perigos, exploração ou narrativa com personagens, em vez de gerir sistemas, jogar desporto, correr ou resolver puzzles.",
+        "pergunta": "É um jogo de ação (saltar, disparar, lutar, terror) ou de RPG e história?",
+        "dica": "Responde Sim se o texto falar de saltar obstáculos, disparar, lutar, sobreviver no escuro, subir de nível ou seguir uma história com escolhas. Responde Não se for estratégia em mapa, gerir uma cidade, desporto, corrida, puzzle ou construção livre.",
         "sim": {
           "no": "n2"
         },
@@ -423,8 +422,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n2": {
-        "pergunta": "A personagem sobe de nível ou a história muda com escolhas?",
-        "dica": "Procura menções a subir de nível, escolher habilidades, diálogos ou escolhas que mudam o enredo, em vez de reflexos imediatos e ação direta.",
+        "pergunta": "A personagem sobe de nível ou a história muda com diálogos e escolhas?",
+        "dica": "Responde Sim se houver evolução de níveis, habilidades, classes, feitiços ou decisões de diálogo. Responde Não se for ação direta de reflexos, tiros, ringue ou terror.",
         "sim": {
           "no": "n5"
         },
@@ -433,8 +432,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n3": {
-        "pergunta": "Geres recursos, bases, unidades ou uma cidade?",
-        "dica": "Verifica se o cenário fala em recolher recursos, mover esquadrões, destruir torres em equipa ou gerir uma cidade, em vez de desporto, corrida, lógica ou criação livre.",
+        "pergunta": "É um jogo de estratégia em mapa (bases, exércitos, torres) ou de gestão de cidade?",
+        "dica": "Responde Sim se tiveres de gerir recursos, comandar tropas, derrubar torres numa arena 5v5 ou administrar uma cidade. Responde Não se for desporto, corrida, puzzle lógico ou mundo aberto livre.",
         "sim": {
           "no": "n6"
         },
@@ -443,8 +442,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n4": {
-        "pergunta": "Lutas diretamente contra inimigos com armas ou golpes?",
-        "dica": "Distingue entre trocar tiros ou golpes diretos contra adversários e saltar obstáculos ou sobreviver escondido em ambientes hostis.",
+        "pergunta": "Enfrentas adversários diretamente com tiros ou golpes?",
+        "dica": "Responde Sim se o objetivo for disparar armas ou lutar corpo a corpo num ringue. Responde Não se o foco for saltar plataformas ou fugir e esconder-te no escuro.",
         "sim": {
           "no": "n8"
         },
@@ -453,8 +452,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n5": {
-        "pergunta": "O combate acontece em tempo real?",
-        "dica": "Repara se o jogador ataca e se desvia em tempo real ou se o jogo avança por turnos ou através de diálogos calmos sem combate.",
+        "pergunta": "O combate acontece em tempo real (sem esperar por turnos)?",
+        "dica": "Responde Sim se atacares e desviares em tempo real. Responde Não se o tempo parar para escolher ações por turnos ou se nem houver combate.",
         "sim": {
           "no": "n10"
         },
@@ -463,8 +462,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n6": {
-        "pergunta": "Há batalhas a decorrer em tempo real?",
-        "dica": "Verifica se as ações acontecem ao mesmo tempo sem pausas por turnos numa batalha ativa, ou se o ritmo é por turnos ou de gestão sem guerra.",
+        "pergunta": "Há batalhas a decorrer em tempo real (tudo ao mesmo tempo)?",
+        "dica": "Responde Sim se as batalhas e ataques acontecerem em simultâneo sem pausas. Responde Não se jogares à vez por turnos ou se for gestão de cidade sem guerras.",
         "sim": {
           "no": "n12"
         },
@@ -473,8 +472,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n7": {
-        "pergunta": "É uma corrida de veículos ou uma modalidade desportiva?",
-        "dica": "Procura pistas, carros, campos, bolas ou regras de campeonato, em vez de puzzles lógicos ou construção livre sem objetivos fixos.",
+        "pergunta": "É uma competição de desporto ou uma corrida de veículos?",
+        "dica": "Responde Sim se houver campo, bola, campeonato, carros ou pista de velocidade. Responde Não se for resolver puzzles ou construir livremente.",
         "sim": {
           "no": "n14"
         },
@@ -483,8 +482,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n8": {
-        "pergunta": "Usas armas de fogo à distância?",
-        "dica": "Vê se o cenário menciona disparar, apontar e usar cobertura à distância, em vez de golpes corpo a corpo num ringue.",
+        "pergunta": "Usas armas de fogo para disparar à distância?",
+        "dica": "Responde Sim se usares mira, cobertura e disparos à distância. Responde Não se forem socos e pontapés frente a frente num ringue.",
         "sim": {
           "genero": "tiros"
         },
@@ -493,8 +492,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n9": {
-        "pergunta": "O objetivo é saltar entre obstáculos e plataformas?",
-        "dica": "Procura saltos, buracos e plataformas móveis, em vez de corredores escuros, lanterna e recursos escassos.",
+        "pergunta": "O objetivo é saltar entre buracos e plataformas?",
+        "dica": "Responde Sim se tiveres de medir saltos e desviar de armadilhas. Responde Não se estiveres num corredor escuro com lanterna a tentar sobreviver.",
         "sim": {
           "genero": "plataformas"
         },
@@ -503,8 +502,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n10": {
-        "pergunta": "Jogas num mundo online com centenas de jogadores?",
-        "dica": "Procura referências a servidores cheios de jogadores, praças partilhadas, guildas ou raids em grupo.",
+        "pergunta": "Jogas num servidor online com centenas de outros jogadores?",
+        "dica": "Responde Sim se houver servidores permanentes, guildas e muitos jogadores na cidade. Responde Não se for uma aventura a solo.",
         "sim": {
           "genero": "mmorpg"
         },
@@ -513,8 +512,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n11": {
-        "pergunta": "Há batalhas por turnos com ataques e feitiços?",
-        "dica": "Vê se o tempo pára para escolher ataques e feitiços à vez, ou se o foco é apenas explorar, investigar e tomar decisões em diálogos.",
+        "pergunta": "Há batalhas por turnos com ataques, feitiços ou poções?",
+        "dica": "Responde Sim se o tempo parar para escolher ações em menu. Responde Não se o foco for apenas conversar, investigar e decidir o rumo da história.",
         "sim": {
           "genero": "rpg-turnos"
         },
@@ -523,8 +522,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n12": {
-        "pergunta": "Controlas apenas um herói numa arena em equipa?",
-        "dica": "Distingue entre controlar um único herói em rotas de 5 contra 5 e gerir trabalhadores, recursos e exércitos inteiros.",
+        "pergunta": "Controlas apenas um herói numa equipa de cinco contra cinco?",
+        "dica": "Responde Sim se jogares em equipa de 5 contra 5 a derrubar torres em três rotas. Responde Não se comandares trabalhadores, quartéis e exércitos inteiros.",
         "sim": {
           "genero": "moba"
         },
@@ -533,8 +532,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n13": {
-        "pergunta": "Comandas unidades em batalhas à vez num mapa?",
-        "dica": "Vê se o cenário fala de grelhas ou hexágonos onde cada lado joga no seu turno, em vez de gerir uma cidade ou serviços sem batalhas.",
+        "pergunta": "Moves unidades militares à vez num mapa tático?",
+        "dica": "Responde Sim se o mapa tiver hexágonos onde cada jogador move no seu turno. Responde Não se estiveres a gerir estradas, energia e impostos de uma cidade.",
         "sim": {
           "genero": "estrategia-turnos"
         },
@@ -543,8 +542,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n14": {
-        "pergunta": "Conduzes carros ou veículos numa pista?",
-        "dica": "Procura carros, curvas, ultrapassagens e tempos por volta, em vez de campo, bola e regras de uma modalidade desportiva.",
+        "pergunta": "Conduzes veículos numa pista para fazer o melhor tempo?",
+        "dica": "Responde Sim se ajustares pneus, travões e fizeres curvas numa pista. Responde Não se jogares com bola em campo seguindo regras de um desporto.",
         "sim": {
           "genero": "corrida"
         },
@@ -553,8 +552,8 @@ window.DADOS_PADRAO = {
         }
       },
       "n15": {
-        "pergunta": "Resolves enigmas lógicos ou encaixas peças?",
-        "dica": "Distingue entre encontrar a solução exata de um problema lógico e construir ou explorar livremente sem regras obrigatórias.",
+        "pergunta": "Resolves enigmas lógicos ou encaixas peças para passar de nível?",
+        "dica": "Responde Sim se tiveres de descobrir padrões e encaixar peças com regras fixas. Responde Não se puderes construir e explorar livremente sem regras obrigatórias.",
         "sim": {
           "genero": "puzzle"
         },

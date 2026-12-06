@@ -75,10 +75,6 @@ function mostrarCenarioAtual() {
   document.querySelector("#scenarioCount").textContent = "Jogo misterioso " + numero + " de " + total;
   document.querySelector("#progressBar").style.width = Math.round((numero / total) * 100) + "%";
 
-  const img = document.querySelector("#scenarioImage");
-  img.src = cenario.ilustracao;
-  img.alt = cenario.alt;
-
   document.querySelector("#scenarioTitle").textContent = "Jogo misterioso #" + numero;
   document.querySelector("#scenarioText").textContent = cenario.texto;
 

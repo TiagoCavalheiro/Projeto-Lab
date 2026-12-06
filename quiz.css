@@ -151,24 +151,12 @@ select {
 
 /* --- Cartao do jogo misterioso (cenario) --- */
 .scenario-card {
-  display: grid;
-  grid-template-columns: 230px 1fr;
-  gap: 20px;
-  align-items: center;
-  padding: 18px;
+  padding: 22px 24px;
   border-radius: 16px;
   border: 1px solid #1e293b;
+  border-left: 4px solid #22c55e;
   background: #161f2e;
   margin-bottom: 18px;
-}
-
-.scenario-card img {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid #293548;
-  display: block;
 }
 
 .scenario-kicker {
@@ -178,17 +166,17 @@ select {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #4ade80;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
-.scenario-copy p {
-  color: #e2e8f0;
-  font-size: 16px;
-  line-height: 1.6;
+.scenario-text {
+  color: #f1f5f9;
+  font-size: 17px;
+  line-height: 1.65;
 }
 
 .scenario-guide {
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: 13px;
   color: #94a3b8;
 }
