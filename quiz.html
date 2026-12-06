@@ -3,13 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#111827">
+    <meta name="theme-color" content="#0f172a">
     <title>Classificar jogo | GameLens</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="login.css">
     <link rel="stylesheet" href="quiz.css">
     <script src="dados-padrao.js" defer></script>
     <script src="logica.js" defer></script>
@@ -17,8 +12,8 @@
     <script src="ajuda.js" defer></script>
 </head>
 <body class="quiz-page">
-    <main class="quiz-shell">
-        <header class="quiz-header">
+    <header class="quiz-header">
+        <div class="quiz-header-inner">
             <a class="brand" href="index.html" aria-label="Voltar à página inicial">
                 <img src="assets/logo.png" alt="GameLens">
                 <span>GameLens</span>
@@ -30,54 +25,62 @@
                     <span id="profileLabel">Convidado</span>
                 </div>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <!-- Secção de classificação por chave dicotómica -->
+    <main>
+        <!-- Secção de classificação -->
         <section class="quiz-stage" id="quizStage">
             <div class="progress-row">
-                <span id="scenarioCount">Cenário 1 de 16</span>
-                <span id="stepCount">Decisão 1</span>
+                <span id="scenarioCount">Jogo misterioso 1 de 16</span>
+                <span id="stepCount">Pergunta 1 de 4</span>
             </div>
-            <div class="progress quiz-progress" role="progressbar" aria-label="Progresso da sessão">
+            <div class="quiz-progress" role="progressbar" aria-label="Progresso da sessão">
                 <div class="progress-bar" id="progressBar"></div>
             </div>
 
-            <!-- Cartão do cenário de jogabilidade (RF.4) -->
+            <!-- Cartão do jogo misterioso (cenário) -->
             <article class="scenario-card" id="scenarioCard">
                 <img id="scenarioImage" src="" alt="">
                 <div class="scenario-copy">
-                    <span class="question-step" id="scenarioTitle">Cenário 1</span>
-                    <p id="scenarioText">A carregar cenário...</p>
+                    <span class="scenario-kicker" id="scenarioTitle">Jogo misterioso</span>
+                    <p id="scenarioText">A carregar descrição...</p>
+                    <div class="scenario-guide">Lê a descrição acima e responde Sim ou Não abaixo para eliminar géneros.</div>
                 </div>
             </article>
 
-            <!-- Cartão da pergunta binária (RF.5, RF.6, RF.9) -->
-            <article class="question-card" id="questionCard">
-                <div class="question-step" id="questionStep">Decisão 1</div>
-                <h1 id="questionText">A preparar a chave dicotómica...</h1>
+            <!-- Géneros ainda possíveis (vai reduzindo de 16 -> 8 -> 4 -> 2) -->
+            <div class="candidates-bar" id="candidatesBar">
+                <div class="candidates-head">
+                    <span>Géneros ainda possíveis</span>
+                    <strong id="candidatesCount">16 restantes</strong>
+                </div>
+                <div class="candidates-chips" id="candidatesChips"></div>
+            </div>
 
-                <div class="answer-options binary-options" aria-label="Escolher resposta">
-                    <button type="button" class="answer-button answer-yes" id="yesButton">
-                        <span>Sim</span>
-                    </button>
-                    <button type="button" class="answer-button answer-no" id="noButton">
-                        <span>Não</span>
-                    </button>
+            <!-- Cartão da pergunta Sim / Não -->
+            <article class="question-card" id="questionCard">
+                <div class="question-step" id="questionStep">Pergunta 1 de 4</div>
+                <h1 id="questionText">A preparar pergunta...</h1>
+
+                <div class="binary-options" aria-label="Escolher resposta">
+                    <button type="button" class="answer-button answer-yes" id="yesButton">Sim</button>
+                    <button type="button" class="answer-button answer-no" id="noButton">Não</button>
                 </div>
 
                 <details class="hint-box" id="hintBox">
-                    <summary>Ver dica</summary>
+                    <summary>Precisas de ajuda? Ver dica</summary>
                     <p id="hintText"></p>
                 </details>
 
                 <div class="question-actions">
-                    <button type="button" class="text-button" id="backButton" disabled>← Recuar decisão</button>
+                    <button type="button" class="text-button" id="backButton" disabled>← Voltar atrás</button>
                     <button type="button" class="finish-button" id="finishButton">Terminar sessão</button>
-                    <button type="button" class="text-button" id="restartButton" disabled>Reiniciar cenário</button>
+                    <button type="button" class="text-button" id="restartButton" disabled>Recomeçar este jogo</button>
                 </div>
             </article>
 
-            <!-- Cartão do resultado do cenário atual (RF.7) -->
+            <!-- Cartão do resultado do jogo atual -->
             <article class="question-card d-none" id="scenarioResultCard">
                 <div class="scenario-feedback" id="scenarioFeedback"></div>
                 <div class="question-step" id="resultFamilyLabel">Família</div>
@@ -96,13 +99,13 @@
                 </div>
 
                 <div class="result-actions">
-                    <button type="button" class="restart-button" id="nextScenarioButton">Próximo cenário</button>
-                    <button type="button" class="other-result-button" id="finishAfterResultButton">Terminar e ver resumo</button>
+                    <button type="button" class="restart-button" id="nextScenarioButton">Próximo jogo</button>
+                    <button type="button" class="other-result-button" id="finishAfterResultButton">Terminar e ver estatísticas</button>
                 </div>
             </article>
         </section>
 
-        <!-- Secção de resumo, estatísticas e exportação (RF.2, RF.10, RF.11, RF.12) -->
+        <!-- Secção de resumo, estatísticas e exportação -->
         <section class="results-stage d-none" id="resultsStage">
             <div class="results-summary-card">
                 <span class="result-kicker">Resumo da sessão</span>
@@ -110,58 +113,56 @@
                 <p id="resultSummary">Classificaste 0 cenários.</p>
             </div>
 
-            <div class="results-details" id="resultsDetails">
-                <div class="results-layout">
-                    <article class="top-result">
-                        <span>Taxa de acerto</span>
-                        <h2 id="summaryCorrectCount">0 / 0 corretos</h2>
-                        <strong id="summaryPercent">0%</strong>
-                        <div class="top-result-track"><div id="topResultBar"></div></div>
-                    </article>
-
-                    <article class="ranking-card">
-                        <div class="ranking-header">
-                            <h2>Percentagem por família de géneros</h2>
-                            <span id="answeredCount">0 cenários</span>
-                        </div>
-                        <div id="familyChartList"></div>
-                    </article>
-                </div>
-
-                <article class="ranking-card observations-card">
-                    <div class="ranking-header">
-                        <h2>Tabela de cenários classificados</h2>
-                    </div>
-                    <div class="table-wrap">
-                        <table class="obs-table">
-                            <thead>
-                                <tr>
-                                    <th>Cenário</th>
-                                    <th>Género identificado</th>
-                                    <th>Género correto</th>
-                                    <th>Resultado</th>
-                                    <th>Hora</th>
-                                </tr>
-                            </thead>
-                            <tbody id="observationsTableBody"></tbody>
-                        </table>
-                    </div>
+            <div class="results-layout">
+                <article class="top-result">
+                    <span>Taxa de acerto</span>
+                    <h2 id="summaryCorrectCount">0 / 0 corretos</h2>
+                    <strong id="summaryPercent">0%</strong>
+                    <div class="top-result-track"><div id="topResultBar"></div></div>
                 </article>
 
-                <div class="export-panel">
-                    <label for="exportFormat">Exportar resultados</label>
-                    <select id="exportFormat">
-                        <option value="pdf">PDF</option>
-                        <option value="json">JSON</option>
-                        <option value="csv">CSV</option>
-                    </select>
-                    <button type="button" class="export-button" id="exportButton">Exportar</button>
+                <article class="ranking-card">
+                    <div class="ranking-header">
+                        <h2>Percentagem por família de géneros</h2>
+                        <span id="answeredCount">0 cenários</span>
+                    </div>
+                    <div id="familyChartList"></div>
+                </article>
+            </div>
+
+            <article class="ranking-card">
+                <div class="ranking-header">
+                    <h2>Tabela de cenários classificados</h2>
                 </div>
+                <div class="table-wrap">
+                    <table class="obs-table">
+                        <thead>
+                            <tr>
+                                <th>Cenário</th>
+                                <th>Género identificado</th>
+                                <th>Género correto</th>
+                                <th>Resultado</th>
+                                <th>Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody id="observationsTableBody"></tbody>
+                    </table>
+                </div>
+            </article>
+
+            <div class="export-panel">
+                <label for="exportFormat">Exportar resultados</label>
+                <select id="exportFormat">
+                    <option value="pdf">PDF</option>
+                    <option value="json">JSON</option>
+                    <option value="csv">CSV</option>
+                </select>
+                <button type="button" class="export-button" id="exportButton">Exportar</button>
             </div>
 
             <div class="result-actions">
                 <button type="button" class="restart-button" id="restartResultsButton">Nova sessão</button>
-                <a class="other-result-button link-button" href="index.html">Voltar ao início</a>
+                <a class="other-result-button" href="index.html">Voltar ao início</a>
             </div>
         </section>
     </main>
@@ -174,13 +175,13 @@
                 <button type="button" class="help-close" id="closeHelpButton" aria-label="Fechar ajuda">×</button>
             </div>
             <p class="help-intro">
-                Estás a usar uma <strong>chave dicotómica</strong> para descobrir o género do jogo descrito no cenário.
+                Estás a jogar uma <strong>chave dicotómica</strong>: a cada pergunta de Sim ou Não eliminas metade dos géneros até sobrar apenas um.
             </p>
             <ol class="help-steps">
-                <li><strong>Lê o cenário no topo:</strong> descreve como o jogo se joga, sem dizer o nome nem o género.</li>
-                <li><strong>Responde Sim ou Não:</strong> cada resposta encaminha-te para a pergunta seguinte (são 4 decisões por cenário).</li>
-                <li><strong>Usa a dica ou recua:</strong> se tiveres dúvidas, abre "Ver dica" ou clica em "Recuar decisão".</li>
-                <li><strong>Termina quando quiseres:</strong> clica em "Terminar sessão" para ver o teu acerto por família e exportar em PDF, JSON ou CSV.</li>
+                <li><strong>Lê o jogo misterioso no topo:</strong> descreve como se joga, sem dizer o nome nem o género.</li>
+                <li><strong>Responde Sim ou Não:</strong> vê a lista de "Géneros ainda possíveis" descer de 16 para 8, 4, 2 e finalmente 1.</li>
+                <li><strong>Confirma se acertaste:</strong> no fim das 4 perguntas vês se chegaste ao género certo, com exemplos de jogos.</li>
+                <li><strong>Vê as estatísticas:</strong> podes terminar quando quiseres para ver o gráfico por família e exportar em PDF, JSON ou CSV.</li>
             </ol>
         </div>
     </div>

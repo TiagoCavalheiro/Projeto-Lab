@@ -12,36 +12,41 @@
     </head>
     <body>
         <header class="site-header">
-            <a class="brand-home" href="#inicio" aria-label="Ir para o início">
-                <img class="logo" src="assets/logo.png" alt="GameLens">
-                <span>GameLens</span>
-            </a>
-            <nav aria-label="Navegação principal">
-                <ul>
-                    <li><a href="#inicio">Início</a></li>
-                    <li><a href="#servicos">Géneros</a></li>
-                    <li><a href="#historico">Histórico</a></li>
-                    <li><a href="#regras">Regras</a></li>
-                </ul>
-            </nav>
-            <div class="header-right">
-                <button type="button" class="help-trigger" id="helpButton" aria-label="Como funciona" title="Como funciona">?</button>
-                <a class="header-profile" href="login.html">
-                    <span class="profile-dot"></span>
-                    <span id="profileName">Meu perfil</span>
+            <div class="site-header-inner">
+                <a class="brand-home" href="#inicio" aria-label="Ir para o início">
+                    <img class="logo" src="assets/logo.png" alt="GameLens">
+                    <span>GameLens</span>
                 </a>
+                <nav aria-label="Navegação principal">
+                    <ul>
+                        <li><a href="#inicio">Início</a></li>
+                        <li><a href="#servicos">Géneros</a></li>
+                        <li><a href="#historico">Histórico</a></li>
+                        <li><a href="#regras">Regras</a></li>
+                    </ul>
+                </nav>
+                <div class="header-right">
+                    <button type="button" class="help-trigger" id="helpButton" aria-label="Como funciona" title="Como funciona">?</button>
+                    <a class="header-profile" href="login.html">
+                        <span class="profile-dot"></span>
+                        <span id="profileName">Meu perfil</span>
+                    </a>
+                </div>
             </div>
         </header>
 
         <main>
             <!-- Secção 1: Início -->
             <section class="secao1" id="inicio">
-                <div class="hero-content">
-                    <span class="hero-kicker">Chave dicotómica</span>
-                    <h1>Descobre o género de cada jogo.</h1>
-                    <p>Lê cenários de jogabilidade e responde a perguntas de Sim ou Não até chegar a um dos 16 géneros.</p>
-                    <div class="divBotoes">
-                        <button class="Botaoprimario" id="startQuizButton" type="button">Começar classificação <span>→</span></button>
+                <div class="hero-wrap">
+                    <div class="hero-content">
+                        <span class="hero-kicker">Chave dicotómica</span>
+                        <h1>Descobre o género de cada jogo.</h1>
+                        <p>Lê a descrição de um jogo misterioso e responde a 4 perguntas de Sim ou Não para eliminar opções até chegar ao género certo.</p>
+                        <div class="divBotoes">
+                            <button class="Botaoprimario" id="startQuizButton" type="button">Começar partida <span>→</span></button>
+                            <button class="Botaosecundario" id="heroHelpButton" type="button">Como funciona?</button>
+                        </div>
                     </div>
                 </div>
             </section>

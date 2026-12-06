@@ -413,7 +413,7 @@ window.DADOS_PADRAO = {
     "raiz": "n1",
     "nos": {
       "n1": {
-        "pergunta": "O foco principal do jogo é combate, exploração ou história com personagens?",
+        "pergunta": "O foco é ação, combate ou história com personagens?",
         "dica": "Vê se o cenário descreve lutas, perigos, exploração ou narrativa com personagens, em vez de gerir sistemas, jogar desporto, correr ou resolver puzzles.",
         "sim": {
           "no": "n2"
@@ -423,7 +423,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n2": {
-        "pergunta": "A progressão depende sobretudo de evoluir atributos, história ou decisões de personagem?",
+        "pergunta": "A personagem sobe de nível ou a história muda com escolhas?",
         "dica": "Procura menções a subir de nível, escolher habilidades, diálogos ou escolhas que mudam o enredo, em vez de reflexos imediatos e ação direta.",
         "sim": {
           "no": "n5"
@@ -433,7 +433,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n3": {
-        "pergunta": "O jogador gere recursos, unidades, equipas numa arena tática ou sistemas complexos?",
+        "pergunta": "Geres recursos, bases, unidades ou uma cidade?",
         "dica": "Verifica se o cenário fala em recolher recursos, mover esquadrões, destruir torres em equipa ou gerir uma cidade, em vez de desporto, corrida, lógica ou criação livre.",
         "sim": {
           "no": "n6"
@@ -443,7 +443,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n4": {
-        "pergunta": "O perigo principal vem de combate direto com armas ou golpes contra inimigos?",
+        "pergunta": "Lutas diretamente contra inimigos com armas ou golpes?",
         "dica": "Distingue entre trocar tiros ou golpes diretos contra adversários e saltar obstáculos ou sobreviver escondido em ambientes hostis.",
         "sim": {
           "no": "n8"
@@ -453,7 +453,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n5": {
-        "pergunta": "O combate acontece em tempo real com ação direta do jogador?",
+        "pergunta": "O combate acontece em tempo real?",
         "dica": "Repara se o jogador ataca e se desvia em tempo real ou se o jogo avança por turnos ou através de diálogos calmos sem combate.",
         "sim": {
           "no": "n10"
@@ -463,7 +463,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n6": {
-        "pergunta": "O jogo decorre em batalhas contínuas em tempo real contra adversários?",
+        "pergunta": "Há batalhas a decorrer em tempo real?",
         "dica": "Verifica se as ações acontecem ao mesmo tempo sem pausas por turnos numa batalha ativa, ou se o ritmo é por turnos ou de gestão sem guerra.",
         "sim": {
           "no": "n12"
@@ -473,7 +473,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n7": {
-        "pergunta": "O jogo envolve competição de velocidade com veículos ou uma modalidade desportiva?",
+        "pergunta": "É uma corrida de veículos ou uma modalidade desportiva?",
         "dica": "Procura pistas, carros, campos, bolas ou regras de campeonato, em vez de puzzles lógicos ou construção livre sem objetivos fixos.",
         "sim": {
           "no": "n14"
@@ -483,7 +483,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n8": {
-        "pergunta": "O combate acontece à distância com armas de fogo e pontaria?",
+        "pergunta": "Usas armas de fogo à distância?",
         "dica": "Vê se o cenário menciona disparar, apontar e usar cobertura à distância, em vez de golpes corpo a corpo num ringue.",
         "sim": {
           "genero": "tiros"
@@ -493,7 +493,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n9": {
-        "pergunta": "O desafio principal é saltar entre obstáculos e superar percursos de precisão?",
+        "pergunta": "O objetivo é saltar entre obstáculos e plataformas?",
         "dica": "Procura saltos, buracos e plataformas móveis, em vez de corredores escuros, lanterna e recursos escassos.",
         "sim": {
           "genero": "plataformas"
@@ -503,7 +503,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n10": {
-        "pergunta": "Partilhas um mundo online permanente com centenas ou milhares de outros jogadores?",
+        "pergunta": "Jogas num mundo online com centenas de jogadores?",
         "dica": "Procura referências a servidores cheios de jogadores, praças partilhadas, guildas ou raids em grupo.",
         "sim": {
           "genero": "mmorpg"
@@ -513,7 +513,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n11": {
-        "pergunta": "O jogo tem batalhas organizadas por turnos com menus de habilidades?",
+        "pergunta": "Há batalhas por turnos com ataques e feitiços?",
         "dica": "Vê se o tempo pára para escolher ataques e feitiços à vez, ou se o foco é apenas explorar, investigar e tomar decisões em diálogos.",
         "sim": {
           "genero": "rpg-turnos"
@@ -523,7 +523,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n12": {
-        "pergunta": "Controlas apenas um herói numa arena em equipa contra outra equipa?",
+        "pergunta": "Controlas apenas um herói numa arena em equipa?",
         "dica": "Distingue entre controlar um único herói em rotas de 5 contra 5 e gerir trabalhadores, recursos e exércitos inteiros.",
         "sim": {
           "genero": "moba"
@@ -533,7 +533,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n13": {
-        "pergunta": "O objetivo principal é comandar unidades em batalhas táticas à vez?",
+        "pergunta": "Comandas unidades em batalhas à vez num mapa?",
         "dica": "Vê se o cenário fala de grelhas ou hexágonos onde cada lado joga no seu turno, em vez de gerir uma cidade ou serviços sem batalhas.",
         "sim": {
           "genero": "estrategia-turnos"
@@ -543,7 +543,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n14": {
-        "pergunta": "O objetivo principal é conduzir veículos e chegar primeiro à meta?",
+        "pergunta": "Conduzes carros ou veículos numa pista?",
         "dica": "Procura carros, curvas, ultrapassagens e tempos por volta, em vez de campo, bola e regras de uma modalidade desportiva.",
         "sim": {
           "genero": "corrida"
@@ -553,7 +553,7 @@ window.DADOS_PADRAO = {
         }
       },
       "n15": {
-        "pergunta": "O desafio principal é resolver enigmas lógicos ou encaixar padrões com regras fechadas?",
+        "pergunta": "Resolves enigmas lógicos ou encaixas peças?",
         "dica": "Distingue entre encontrar a solução exata de um problema lógico e construir ou explorar livremente sem regras obrigatórias.",
         "sim": {
           "genero": "puzzle"

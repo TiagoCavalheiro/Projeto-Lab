@@ -72,16 +72,17 @@ function mostrarCenarioAtual() {
   const numero = indiceCenario + 1;
   const total = cenariosSessao.length;
 
-  document.querySelector("#scenarioCount").textContent = "Cenário " + numero + " de " + total;
+  document.querySelector("#scenarioCount").textContent = "Jogo misterioso " + numero + " de " + total;
   document.querySelector("#progressBar").style.width = Math.round((numero / total) * 100) + "%";
 
   const img = document.querySelector("#scenarioImage");
   img.src = cenario.ilustracao;
   img.alt = cenario.alt;
 
-  document.querySelector("#scenarioTitle").textContent = cenario.titulo;
+  document.querySelector("#scenarioTitle").textContent = "Jogo misterioso #" + numero;
   document.querySelector("#scenarioText").textContent = cenario.texto;
 
+  document.querySelector("#candidatesBar").classList.remove("d-none");
   document.querySelector("#questionCard").classList.remove("d-none");
   document.querySelector("#scenarioResultCard").classList.add("d-none");
 
@@ -92,11 +93,20 @@ function mostrarPerguntaAtual() {
   const noAtual = dados.arvore.nos[classificacao.noAtualId];
   const numeroDecisao = classificacao.passos.length + 1;
 
-  document.querySelector("#stepCount").textContent = "Decisão " + numeroDecisao;
-  document.querySelector("#questionStep").textContent = "Decisão " + numeroDecisao;
+  document.querySelector("#stepCount").textContent = "Pergunta " + numeroDecisao + " de 4";
+  document.querySelector("#questionStep").textContent = "Pergunta " + numeroDecisao + " de 4";
   document.querySelector("#questionText").textContent = noAtual.pergunta;
   document.querySelector("#hintText").textContent = noAtual.dica || "Observa com atenção o objetivo principal descrito no cenário.";
   document.querySelector("#hintBox").open = false;
+
+  // Mostrar os generos que ainda sao possiveis (16 -> 8 -> 4 -> 2)
+  const possiveis = Logica.obterGenerosPossiveis(dados, classificacao.noAtualId);
+  document.querySelector("#candidatesCount").textContent = possiveis.length + " restantes";
+  let htmlChips = "";
+  for (let i = 0; i < possiveis.length; i++) {
+    htmlChips += '<span class="candidate-chip">' + escaparHtml(possiveis[i].nome) + "</span>";
+  }
+  document.querySelector("#candidatesChips").innerHTML = htmlChips;
 
   const semPassos = classificacao.passos.length === 0;
   document.querySelector("#backButton").disabled = semPassos;
@@ -146,6 +156,7 @@ function mostrarResultadoDoCenario() {
   const registo = registosSessao[registosSessao.length - 1];
   const genero = Logica.encontrarGenero(dados, registo.generoIdentificadoId);
 
+  document.querySelector("#candidatesBar").classList.add("d-none");
   document.querySelector("#questionCard").classList.add("d-none");
   document.querySelector("#scenarioResultCard").classList.remove("d-none");
 

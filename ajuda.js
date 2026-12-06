@@ -26,6 +26,11 @@ window.addEventListener("DOMContentLoaded", function () {
   botaoAbrir.addEventListener("click", abrirAjuda);
   botaoFechar.addEventListener("click", fecharAjuda);
 
+  const botaoHero = document.querySelector("#heroHelpButton");
+  if (botaoHero) {
+    botaoHero.addEventListener("click", abrirAjuda);
+  }
+
   // Fechar ao clicar fora da caixa
   modal.addEventListener("click", function (event) {
     if (event.target === modal) {

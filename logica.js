@@ -265,6 +265,32 @@ function calcularEstatisticas(dados, registos) {
   };
 }
 
+// Devolve a lista de generos que ainda sao possiveis a partir do no atual.
+// Permite mostrar ao utilizador como a chave vai eliminando opcoes (16 -> 8 -> 4 -> 2).
+function obterGenerosPossiveis(dados, idNo) {
+  const resultado = [];
+
+  function explorar(atual) {
+    const no = dados.arvore.nos[atual];
+    if (!no) return;
+
+    const destinos = [no.sim, no.nao];
+    for (let i = 0; i < destinos.length; i++) {
+      if (destinos[i].genero) {
+        const g = encontrarGenero(dados, destinos[i].genero);
+        if (g) resultado.push(g);
+      } else if (destinos[i].no) {
+        explorar(destinos[i].no);
+      }
+    }
+  }
+
+  if (idNo) {
+    explorar(idNo);
+  }
+  return resultado;
+}
+
 // Disponibiliza as funcoes tanto no navegador como nos testes em Node.js
 const Logica = {
   encontrarGenero: encontrarGenero,
@@ -274,7 +300,8 @@ const Logica = {
   criarClassificacao: criarClassificacao,
   responderPasso: responderPasso,
   recuarPasso: recuarPasso,
-  calcularEstatisticas: calcularEstatisticas
+  calcularEstatisticas: calcularEstatisticas,
+  obterGenerosPossiveis: obterGenerosPossiveis
 };
 
 if (typeof window !== "undefined") {
