@@ -1,0 +1,27 @@
+16 IMAGENS, UMA POR GENERO (desenhos originais do grupo, sem capturas nem personagens de jogos)
+Tamanho: 1200x800 (proporcao 3:2). Usa a mesma largura em todos os cards para ficarem iguais.
+
+Ficheiro                        Genero
+01-tiro.jpg                     Tiro (FPS / TPS)
+02-shoot-em-up.jpg              Shoot 'em up / Bullet Hell
+03-luta.jpg                     Luta / Fighting Game
+04-hack-and-slash.jpg           Hack & Slash / Acao Frenetica
+05-action-rpg.jpg               Action RPG / Soulslike
+06-rpg-turnos.jpg               RPG por Turnos / Tatico
+07-survival-horror.jpg          Survival Horror / Terror
+08-aventura-narrativa.jpg       Aventura Narrativa / Point & Click
+09-construcao-gestao.jpg        Construcao e Gestao / Tycoon
+10-simulacao-vida.jpg           Simulacao de Vida / Profissao
+11-card-game.jpg                Card Game / Roguelike de Cartas
+12-estrategia.jpg               Estrategia Militar / 4X / RTS
+13-corrida.jpg                  Corrida / Conducao
+14-desportos.jpg                Desportos Tradicionais
+15-ritmo.jpg                    Ritmo / Musica
+16-puzzle.jpg                   Quebra-cabecas / Puzzle Puro
+
+No index.html cada card fica assim:
+<div class="card">
+    <img src="assets/01-tiro.jpg" alt="Tiro (FPS / TPS)">
+    <h3>Tiro (FPS / TPS)</h3>
+    <p>Texto do card</p>
+</div>

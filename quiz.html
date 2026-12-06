@@ -14,6 +14,7 @@
     <script src="dados-padrao.js" defer></script>
     <script src="logica.js" defer></script>
     <script src="quiz.js" defer></script>
+    <script src="ajuda.js" defer></script>
 </head>
 <body class="quiz-page">
     <main class="quiz-shell">
@@ -22,9 +23,12 @@
                 <img src="assets/logo.png" alt="GameLens">
                 <span>GameLens</span>
             </a>
-            <div class="session-status">
-                <span class="status-dot"></span>
-                <span id="profileLabel">Convidado</span>
+            <div class="header-right">
+                <button type="button" class="help-trigger" id="helpButton" aria-label="Como funciona" title="Como funciona">?</button>
+                <div class="session-status">
+                    <span class="status-dot"></span>
+                    <span id="profileLabel">Convidado</span>
+                </div>
             </div>
         </header>
 
@@ -161,5 +165,24 @@
             </div>
         </section>
     </main>
+
+    <!-- Janela de ajuda estilo Wordle / Termo -->
+    <div class="help-modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+        <div class="help-card">
+            <div class="help-header">
+                <h2 id="helpTitle">Como funciona o GameLens</h2>
+                <button type="button" class="help-close" id="closeHelpButton" aria-label="Fechar ajuda">×</button>
+            </div>
+            <p class="help-intro">
+                Estás a usar uma <strong>chave dicotómica</strong> para descobrir o género do jogo descrito no cenário.
+            </p>
+            <ol class="help-steps">
+                <li><strong>Lê o cenário no topo:</strong> descreve como o jogo se joga, sem dizer o nome nem o género.</li>
+                <li><strong>Responde Sim ou Não:</strong> cada resposta encaminha-te para a pergunta seguinte (são 4 decisões por cenário).</li>
+                <li><strong>Usa a dica ou recua:</strong> se tiveres dúvidas, abre "Ver dica" ou clica em "Recuar decisão".</li>
+                <li><strong>Termina quando quiseres:</strong> clica em "Terminar sessão" para ver o teu acerto por família e exportar em PDF, JSON ou CSV.</li>
+            </ol>
+        </div>
+    </div>
 </body>
 </html>

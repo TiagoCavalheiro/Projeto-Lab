@@ -1,13 +1,25 @@
 // Cópia automática de dados.json usada apenas como alternativa
-// quando o ficheiro index.html é aberto diretamente (file://) sem servidor local.
+// quando index.html ou quiz.html é aberto diretamente (file://) sem servidor.
 window.DADOS_PADRAO = {
   "titulo": "Chave Dicotómica de Géneros de Videojogos",
   "versao": "1.0",
   "familias": [
-    { "id": "acao", "nome": "Ação" },
-    { "id": "rpg-aventura", "nome": "Role-playing e aventura" },
-    { "id": "estrategia-simulacao", "nome": "Estratégia e simulação" },
-    { "id": "desporto-outros", "nome": "Desporto, corrida e outros" }
+    {
+      "id": "acao",
+      "nome": "Ação"
+    },
+    {
+      "id": "rpg-aventura",
+      "nome": "Role-playing e aventura"
+    },
+    {
+      "id": "estrategia-simulacao",
+      "nome": "Estratégia e simulação"
+    },
+    {
+      "id": "desporto-outros",
+      "nome": "Desporto, corrida e outros"
+    }
   ],
   "generos": [
     {
@@ -20,7 +32,11 @@ window.DADOS_PADRAO = {
         "Níveis com armadilhas, precipícios e plataformas móveis",
         "Coordenação rápida entre movimento e reação"
       ],
-      "exemplos": ["Super Mario Bros.", "Celeste", "Hollow Knight"]
+      "exemplos": [
+        "Super Mario Bros.",
+        "Celeste",
+        "Hollow Knight"
+      ]
     },
     {
       "id": "tiros",
@@ -32,7 +48,11 @@ window.DADOS_PADRAO = {
         "Uso de cobertura e posicionamento no mapa",
         "Combate à distância em tempo real"
       ],
-      "exemplos": ["Counter-Strike 2", "DOOM", "Uncharted"]
+      "exemplos": [
+        "Counter-Strike 2",
+        "DOOM",
+        "Uncharted"
+      ]
     },
     {
       "id": "luta",
@@ -44,7 +64,11 @@ window.DADOS_PADRAO = {
         "Combinações de botões, defesa e contra-ataques",
         "Leitura dos movimentos do adversário"
       ],
-      "exemplos": ["Street Fighter 6", "Tekken 8", "Super Smash Bros. Ultimate"]
+      "exemplos": [
+        "Street Fighter 6",
+        "Tekken 8",
+        "Super Smash Bros. Ultimate"
+      ]
     },
     {
       "id": "sobrevivencia-terror",
@@ -56,7 +80,11 @@ window.DADOS_PADRAO = {
         "Ambiente opressivo e ameaças perigosas",
         "Escolha frequente entre fugir, esconder-se ou enfrentar o perigo"
       ],
-      "exemplos": ["Resident Evil 2", "Silent Hill 2", "Outlast"]
+      "exemplos": [
+        "Resident Evil 2",
+        "Silent Hill 2",
+        "Outlast"
+      ]
     },
     {
       "id": "rpg-acao",
@@ -68,7 +96,11 @@ window.DADOS_PADRAO = {
         "Subida de nível, pontos de atributos e melhoria de armas",
         "Missões principais e secundárias num mundo amplo"
       ],
-      "exemplos": ["The Witcher 3", "Elden Ring", "Diablo IV"]
+      "exemplos": [
+        "The Witcher 3",
+        "Elden Ring",
+        "Diablo IV"
+      ]
     },
     {
       "id": "rpg-turnos",
@@ -80,7 +112,11 @@ window.DADOS_PADRAO = {
         "Menus de ataques, magias, itens e estado da equipa",
         "Progressão de níveis ligada a uma história longa"
       ],
-      "exemplos": ["Persona 5", "Final Fantasy X", "Baldur's Gate 3"]
+      "exemplos": [
+        "Persona 5",
+        "Final Fantasy X",
+        "Baldur's Gate 3"
+      ]
     },
     {
       "id": "mmorpg",
@@ -92,7 +128,11 @@ window.DADOS_PADRAO = {
         "Criação de personagem, classes e evolução contínua",
         "Cooperação em guildas, masmorras e raids"
       ],
-      "exemplos": ["World of Warcraft", "Final Fantasy XIV", "Guild Wars 2"]
+      "exemplos": [
+        "World of Warcraft",
+        "Final Fantasy XIV",
+        "Guild Wars 2"
+      ]
     },
     {
       "id": "aventura-narrativa",
@@ -104,7 +144,11 @@ window.DADOS_PADRAO = {
         "Decisões com impacto nas relações e no final",
         "Pouco ou nenhum combate tradicional"
       ],
-      "exemplos": ["Life is Strange", "Firewatch", "Detroit: Become Human"]
+      "exemplos": [
+        "Life is Strange",
+        "Firewatch",
+        "Detroit: Become Human"
+      ]
     },
     {
       "id": "rts",
@@ -116,7 +160,11 @@ window.DADOS_PADRAO = {
         "Controlo simultâneo de grupos de unidades no mapa",
         "Decisões rápidas de economia e tática militar"
       ],
-      "exemplos": ["Age of Empires II", "StarCraft II", "Command & Conquer"]
+      "exemplos": [
+        "Age of Empires II",
+        "StarCraft II",
+        "Command & Conquer"
+      ]
     },
     {
       "id": "estrategia-turnos",
@@ -128,7 +176,11 @@ window.DADOS_PADRAO = {
         "Tempo livre para pensar em cada jogada",
         "Gestão de unidades, terreno e planos a médio prazo"
       ],
-      "exemplos": ["Civilization VI", "XCOM 2", "Fire Emblem"]
+      "exemplos": [
+        "Civilization VI",
+        "XCOM 2",
+        "Fire Emblem"
+      ]
     },
     {
       "id": "moba",
@@ -140,7 +192,11 @@ window.DADOS_PADRAO = {
         "Mapa simétrico com rotas, torres e ondas de criaturas",
         "Coordenação de equipa e evolução durante cada partida"
       ],
-      "exemplos": ["League of Legends", "Dota 2", "Smite"]
+      "exemplos": [
+        "League of Legends",
+        "Dota 2",
+        "Smite"
+      ]
     },
     {
       "id": "simulacao-gestao",
@@ -152,7 +208,11 @@ window.DADOS_PADRAO = {
         "Sistemas interligados que reagem às tuas decisões",
         "Progresso contínuo sem foco em batalhas militares"
       ],
-      "exemplos": ["Cities: Skylines", "The Sims 4", "Stardew Valley"]
+      "exemplos": [
+        "Cities: Skylines",
+        "The Sims 4",
+        "Stardew Valley"
+      ]
     },
     {
       "id": "desporto",
@@ -164,7 +224,11 @@ window.DADOS_PADRAO = {
         "Controlo de atletas ou equipas em campo",
         "Modos de torneio, liga e partidas rápidas"
       ],
-      "exemplos": ["EA Sports FC", "NBA 2K", "Rocket League"]
+      "exemplos": [
+        "EA Sports FC",
+        "NBA 2K",
+        "Rocket League"
+      ]
     },
     {
       "id": "corrida",
@@ -176,7 +240,11 @@ window.DADOS_PADRAO = {
         "Ultrapassagens, voltas cronometradas e classificações",
         "Escolha e afinação de carros, motos ou karts"
       ],
-      "exemplos": ["Gran Turismo 7", "Forza Horizon 5", "Mario Kart 8"]
+      "exemplos": [
+        "Gran Turismo 7",
+        "Forza Horizon 5",
+        "Mario Kart 8"
+      ]
     },
     {
       "id": "puzzle",
@@ -188,7 +256,11 @@ window.DADOS_PADRAO = {
         "Regras claras com dificuldade progressiva",
         "Partidas ou níveis focados em encontrar a solução certa"
       ],
-      "exemplos": ["Tetris", "Portal 2", "Baba Is You"]
+      "exemplos": [
+        "Tetris",
+        "Portal 2",
+        "Baba Is You"
+      ]
     },
     {
       "id": "sandbox",
@@ -200,7 +272,11 @@ window.DADOS_PADRAO = {
         "Poucas restrições lineares ou objetivos obrigatórios",
         "Sistemas abertos que incentivam criatividade"
       ],
-      "exemplos": ["Minecraft", "Terraria", "Garry's Mod"]
+      "exemplos": [
+        "Minecraft",
+        "Terraria",
+        "Garry's Mod"
+      ]
     }
   ],
   "cenarios": [
@@ -208,7 +284,7 @@ window.DADOS_PADRAO = {
       "id": "c01",
       "titulo": "Cenário 1",
       "texto": "Avanças lateralmente por níveis cheios de buracos, plataformas móveis e molas. Tens de medir cada salto ao milímetro, desviar de armadilhas e alcançar a bandeira no fim do percurso.",
-      "ilustracao": "assets/ilustracoes/c01.svg",
+      "ilustracao": "assets/generos/02-shoot-em-up.jpg",
       "alt": "Ilustração de blocos suspensos e arco de salto sobre obstáculos",
       "generoCorreto": "plataformas"
     },
@@ -216,7 +292,7 @@ window.DADOS_PADRAO = {
       "id": "c02",
       "titulo": "Cenário 2",
       "texto": "Vês o corredor através da mira da tua arma. Usas caixotes para te protegeres, controlas o recuo dos disparos, recarregas entre rajadas e neutralizas adversários à distância.",
-      "ilustracao": "assets/ilustracoes/c02.svg",
+      "ilustracao": "assets/generos/01-tiro.jpg",
       "alt": "Ilustração de mira central e formas geométricas de cobertura",
       "generoCorreto": "tiros"
     },
@@ -224,7 +300,7 @@ window.DADOS_PADRAO = {
       "id": "c03",
       "titulo": "Cenário 3",
       "texto": "Dois oponentes enfrentam-se frente a frente num ringue fechado à melhor de três rondas. Cada botão executa socos, pontapés ou bloqueios, e encadear golpes no momento certo reduz rapidamente a barra de vida rival.",
-      "ilustracao": "assets/ilustracoes/c03.svg",
+      "ilustracao": "assets/generos/03-luta.jpg",
       "alt": "Ilustração de duas silhuetas frente a frente com duas barras superiores",
       "generoCorreto": "luta"
     },
@@ -232,7 +308,7 @@ window.DADOS_PADRAO = {
       "id": "c04",
       "titulo": "Cenário 4",
       "texto": "Percorres corredores escuros apenas com uma lanterna fraca e pouquíssimos mantimentos. Ouvir passos atrás de uma porta obriga-te a decidir entre poupar recursos, apagar a luz e esconder-te ou tentar escapar.",
-      "ilustracao": "assets/ilustracoes/c04.svg",
+      "ilustracao": "assets/generos/07-survival-horror.jpg",
       "alt": "Ilustração de feixe de lanterna num corredor escuro com uma porta",
       "generoCorreto": "sobrevivencia-terror"
     },
@@ -240,7 +316,7 @@ window.DADOS_PADRAO = {
       "id": "c05",
       "titulo": "Cenário 5",
       "texto": "Exploras vales e ruínas enquanto enfrentas criaturas em tempo real com golpes de espada e esquivas rápidas. A cada missão concluída ganhas experiência, sobes atributos e forjas equipamento mais forte.",
-      "ilustracao": "assets/ilustracoes/c05.svg",
+      "ilustracao": "assets/generos/05-action-rpg.jpg",
       "alt": "Ilustração de espada, escudo e barras de evolução de personagem",
       "generoCorreto": "rpg-acao"
     },
@@ -248,7 +324,7 @@ window.DADOS_PADRAO = {
       "id": "c06",
       "titulo": "Cenário 6",
       "texto": "Lideras um grupo de quatro viajantes numa história longa. Quando começa uma batalha, o tempo pára para escolheres no menu que feitiço, ataque ou poção cada membro usa antes de passar a vez aos inimigos.",
-      "ilustracao": "assets/ilustracoes/c06.svg",
+      "ilustracao": "assets/generos/06-rpg-turnos.jpg",
       "alt": "Ilustração de menu de ações por turnos com ícones de ataque e magia",
       "generoCorreto": "rpg-turnos"
     },
@@ -256,7 +332,7 @@ window.DADOS_PADRAO = {
       "id": "c07",
       "titulo": "Cenário 7",
       "texto": "Entras num servidor online permanente onde centenas de outros jogadores negociam na praça da cidade. Crias a tua classe, evoluis equipamento em tempo real e juntas-te a uma guilda para enfrentar chefes em grupo.",
-      "ilustracao": "assets/ilustracoes/c07.svg",
+      "ilustracao": "assets/generos/04-hack-and-slash.jpg",
       "alt": "Ilustração de globo ligado em rede com vários ícones de jogadores",
       "generoCorreto": "mmorpg"
     },
@@ -264,7 +340,7 @@ window.DADOS_PADRAO = {
       "id": "c08",
       "titulo": "Cenário 8",
       "texto": "Passas a maior parte do tempo a conversar com moradores de uma vila costeira, examinar cartas e escolher respostas difíceis. Não há combate tradicional, mas cada decisão altera as relações e muda o desfecho da história.",
-      "ilustracao": "assets/ilustracoes/c08.svg",
+      "ilustracao": "assets/generos/08-aventura-narrativa.jpg",
       "alt": "Ilustração de balões de diálogo com caminhos que se dividem",
       "generoCorreto": "aventura-narrativa"
     },
@@ -272,7 +348,7 @@ window.DADOS_PADRAO = {
       "id": "c09",
       "titulo": "Cenário 9",
       "texto": "De uma vista aérea, envias trabalhadores recolher madeira e minério sem parar, constróis quartéis e movimentas dezenas de soldados em simultâneo enquanto o adversário ataca a tua base ao mesmo tempo.",
-      "ilustracao": "assets/ilustracoes/c09.svg",
+      "ilustracao": "assets/generos/12-estrategia.jpg",
       "alt": "Ilustração de mapa visto de cima com base, recursos e setas de unidades",
       "generoCorreto": "rts"
     },
@@ -280,7 +356,7 @@ window.DADOS_PADRAO = {
       "id": "c10",
       "titulo": "Cenário 10",
       "texto": "Num mapa dividido em hexágonos, analisas o terreno com calma, moves cada esquadrão para posições elevadas e confirmas a tua jogada. Só depois o adversário executa os movimentos dele.",
-      "ilustracao": "assets/ilustracoes/c10.svg",
+      "ilustracao": "assets/generos/11-card-game.jpg",
       "alt": "Ilustração de grelha hexagonal com peças táticas e seta de movimento",
       "generoCorreto": "estrategia-turnos"
     },
@@ -288,7 +364,7 @@ window.DADOS_PADRAO = {
       "id": "c11",
       "titulo": "Cenário 11",
       "texto": "Numa arena simétrica de três rotas, controlas apenas um herói com quatro habilidades em equipa de cinco contra cinco. Avanças com ondas de criaturas, derrubas torres e tentas destruir o núcleo inimigo em tempo real.",
-      "ilustracao": "assets/ilustracoes/c11.svg",
+      "ilustracao": "assets/generos/15-ritmo.jpg",
       "alt": "Ilustração de arena simétrica com três rotas entre duas bases opostas",
       "generoCorreto": "moba"
     },
@@ -296,7 +372,7 @@ window.DADOS_PADRAO = {
       "id": "c12",
       "titulo": "Cenário 12",
       "texto": "Planeias estradas, ligas rede elétrica e água, defines impostos e acompanhas a satisfação dos habitantes. Não há guerras nem batalhas, mas manter o orçamento equilibrado e os serviços a funcionar é um desafio constante.",
-      "ilustracao": "assets/ilustracoes/c12.svg",
+      "ilustracao": "assets/generos/09-construcao-gestao.jpg",
       "alt": "Ilustração de quarteirões urbanos, edifícios e gráfico de equilíbrio",
       "generoCorreto": "simulacao-gestao"
     },
@@ -304,7 +380,7 @@ window.DADOS_PADRAO = {
       "id": "c13",
       "titulo": "Cenário 13",
       "texto": "Entras em campo com onze jogadores, fazes passes em profundidade, marcas faltas e disputas um campeonato completo seguindo as regras oficiais da modalidade até levantar a taça.",
-      "ilustracao": "assets/ilustracoes/c13.svg",
+      "ilustracao": "assets/generos/14-desportos.jpg",
       "alt": "Ilustração de relvado marcado com linha de meio campo e bola",
       "generoCorreto": "desporto"
     },
@@ -312,7 +388,7 @@ window.DADOS_PADRAO = {
       "id": "c14",
       "titulo": "Cenário 14",
       "texto": "Escolhes um veículo, ajustas pneus e travões e arrancas da grelha de partida. Travas antes das curvas fechadas, procuras a melhor trajetória para ultrapassar rivais e tentas bater o melhor tempo por volta.",
-      "ilustracao": "assets/ilustracoes/c14.svg",
+      "ilustracao": "assets/generos/13-corrida.jpg",
       "alt": "Ilustração de pista curva com linha de partida e cronómetro",
       "generoCorreto": "corrida"
     },
@@ -320,7 +396,7 @@ window.DADOS_PADRAO = {
       "id": "c15",
       "titulo": "Cenário 15",
       "texto": "Recebes peças geométricas e mecanismos com regras fixas numa sala fechada. Tens de testar combinações, detetar padrões e encaixar tudo na ordem exata para abrir a passagem para o nível seguinte.",
-      "ilustracao": "assets/ilustracoes/c15.svg",
+      "ilustracao": "assets/generos/16-puzzle.jpg",
       "alt": "Ilustração de peças geométricas que se encaixam numa grelha",
       "generoCorreto": "puzzle"
     },
@@ -328,7 +404,7 @@ window.DADOS_PADRAO = {
       "id": "c16",
       "titulo": "Cenário 16",
       "texto": "Apareces num terreno aberto cheio de materiais sem qualquer história obrigatória. Podes erguer uma casa, criar mecanismos complexos, escavar túneis ou simplesmente explorar livremente ao teu ritmo.",
-      "ilustracao": "assets/ilustracoes/c16.svg",
+      "ilustracao": "assets/generos/10-simulacao-vida.jpg",
       "alt": "Ilustração de cubos empilhados e ferramentas de construção livre",
       "generoCorreto": "sandbox"
     }
@@ -339,103 +415,163 @@ window.DADOS_PADRAO = {
       "n1": {
         "pergunta": "O foco principal do jogo é combate, exploração ou história com personagens?",
         "dica": "Vê se o cenário descreve lutas, perigos, exploração ou narrativa com personagens, em vez de gerir sistemas, jogar desporto, correr ou resolver puzzles.",
-        "sim": { "no": "n2" },
-        "nao": { "no": "n3" }
+        "sim": {
+          "no": "n2"
+        },
+        "nao": {
+          "no": "n3"
+        }
       },
       "n2": {
         "pergunta": "A progressão depende sobretudo de evoluir atributos, história ou decisões de personagem?",
         "dica": "Procura menções a subir de nível, escolher habilidades, diálogos ou escolhas que mudam o enredo, em vez de reflexos imediatos e ação direta.",
-        "sim": { "no": "n5" },
-        "nao": { "no": "n4" }
+        "sim": {
+          "no": "n5"
+        },
+        "nao": {
+          "no": "n4"
+        }
       },
       "n3": {
         "pergunta": "O jogador gere recursos, unidades, equipas numa arena tática ou sistemas complexos?",
         "dica": "Verifica se o cenário fala em recolher recursos, mover esquadrões, destruir torres em equipa ou gerir uma cidade, em vez de desporto, corrida, lógica ou criação livre.",
-        "sim": { "no": "n6" },
-        "nao": { "no": "n7" }
+        "sim": {
+          "no": "n6"
+        },
+        "nao": {
+          "no": "n7"
+        }
       },
       "n4": {
         "pergunta": "O perigo principal vem de combate direto com armas ou golpes contra inimigos?",
         "dica": "Distingue entre trocar tiros ou golpes diretos contra adversários e saltar obstáculos ou sobreviver escondido em ambientes hostis.",
-        "sim": { "no": "n8" },
-        "nao": { "no": "n9" }
+        "sim": {
+          "no": "n8"
+        },
+        "nao": {
+          "no": "n9"
+        }
       },
       "n5": {
         "pergunta": "O combate acontece em tempo real com ação direta do jogador?",
         "dica": "Repara se o jogador ataca e se desvia em tempo real ou se o jogo avança por turnos ou através de diálogos calmos sem combate.",
-        "sim": { "no": "n10" },
-        "nao": { "no": "n11" }
+        "sim": {
+          "no": "n10"
+        },
+        "nao": {
+          "no": "n11"
+        }
       },
       "n6": {
         "pergunta": "O jogo decorre em batalhas contínuas em tempo real contra adversários?",
         "dica": "Verifica se as ações acontecem ao mesmo tempo sem pausas por turnos numa batalha ativa, ou se o ritmo é por turnos ou de gestão sem guerra.",
-        "sim": { "no": "n12" },
-        "nao": { "no": "n13" }
+        "sim": {
+          "no": "n12"
+        },
+        "nao": {
+          "no": "n13"
+        }
       },
       "n7": {
         "pergunta": "O jogo envolve competição de velocidade com veículos ou uma modalidade desportiva?",
         "dica": "Procura pistas, carros, campos, bolas ou regras de campeonato, em vez de puzzles lógicos ou construção livre sem objetivos fixos.",
-        "sim": { "no": "n14" },
-        "nao": { "no": "n15" }
+        "sim": {
+          "no": "n14"
+        },
+        "nao": {
+          "no": "n15"
+        }
       },
       "n8": {
         "pergunta": "O combate acontece à distância com armas de fogo e pontaria?",
         "dica": "Vê se o cenário menciona disparar, apontar e usar cobertura à distância, em vez de golpes corpo a corpo num ringue.",
-        "sim": { "genero": "tiros" },
-        "nao": { "genero": "luta" }
+        "sim": {
+          "genero": "tiros"
+        },
+        "nao": {
+          "genero": "luta"
+        }
       },
       "n9": {
         "pergunta": "O desafio principal é saltar entre obstáculos e superar percursos de precisão?",
         "dica": "Procura saltos, buracos e plataformas móveis, em vez de corredores escuros, lanterna e recursos escassos.",
-        "sim": { "genero": "plataformas" },
-        "nao": { "genero": "sobrevivencia-terror" }
+        "sim": {
+          "genero": "plataformas"
+        },
+        "nao": {
+          "genero": "sobrevivencia-terror"
+        }
       },
       "n10": {
         "pergunta": "Partilhas um mundo online permanente com centenas ou milhares de outros jogadores?",
         "dica": "Procura referências a servidores cheios de jogadores, praças partilhadas, guildas ou raids em grupo.",
-        "sim": { "genero": "mmorpg" },
-        "nao": { "genero": "rpg-acao" }
+        "sim": {
+          "genero": "mmorpg"
+        },
+        "nao": {
+          "genero": "rpg-acao"
+        }
       },
       "n11": {
         "pergunta": "O jogo tem batalhas organizadas por turnos com menus de habilidades?",
         "dica": "Vê se o tempo pára para escolher ataques e feitiços à vez, ou se o foco é apenas explorar, investigar e tomar decisões em diálogos.",
-        "sim": { "genero": "rpg-turnos" },
-        "nao": { "genero": "aventura-narrativa" }
+        "sim": {
+          "genero": "rpg-turnos"
+        },
+        "nao": {
+          "genero": "aventura-narrativa"
+        }
       },
       "n12": {
         "pergunta": "Controlas apenas um herói numa arena em equipa contra outra equipa?",
         "dica": "Distingue entre controlar um único herói em rotas de 5 contra 5 e gerir trabalhadores, recursos e exércitos inteiros.",
-        "sim": { "genero": "moba" },
-        "nao": { "genero": "rts" }
+        "sim": {
+          "genero": "moba"
+        },
+        "nao": {
+          "genero": "rts"
+        }
       },
       "n13": {
         "pergunta": "O objetivo principal é comandar unidades em batalhas táticas à vez?",
         "dica": "Vê se o cenário fala de grelhas ou hexágonos onde cada lado joga no seu turno, em vez de gerir uma cidade ou serviços sem batalhas.",
-        "sim": { "genero": "estrategia-turnos" },
-        "nao": { "genero": "simulacao-gestao" }
+        "sim": {
+          "genero": "estrategia-turnos"
+        },
+        "nao": {
+          "genero": "simulacao-gestao"
+        }
       },
       "n14": {
         "pergunta": "O objetivo principal é conduzir veículos e chegar primeiro à meta?",
         "dica": "Procura carros, curvas, ultrapassagens e tempos por volta, em vez de campo, bola e regras de uma modalidade desportiva.",
-        "sim": { "genero": "corrida" },
-        "nao": { "genero": "desporto" }
+        "sim": {
+          "genero": "corrida"
+        },
+        "nao": {
+          "genero": "desporto"
+        }
       },
       "n15": {
         "pergunta": "O desafio principal é resolver enigmas lógicos ou encaixar padrões com regras fechadas?",
         "dica": "Distingue entre encontrar a solução exata de um problema lógico e construir ou explorar livremente sem regras obrigatórias.",
-        "sim": { "genero": "puzzle" },
-        "nao": { "genero": "sandbox" }
+        "sim": {
+          "genero": "puzzle"
+        },
+        "nao": {
+          "genero": "sandbox"
+        }
       }
     }
   },
   "creditos": [
     {
-      "recurso": "Ilustrações dos 16 cenários (c01.svg a c16.svg)",
-      "autoria": "Grupo 3 (ESTGA-UA)",
-      "licenca": "Original (CC BY 4.0)"
+      "recurso": "Imagens dos 16 géneros (assets/generos/)",
+      "autoria": "Grupo 3 (GameLens)",
+      "licenca": "Acervo do projeto"
     },
     {
-      "recurso": "Textos dos cenários e definições de géneros",
+      "recurso": "Textos dos cenários e árvore de decisão",
       "autoria": "Grupo 3 (ESTGA-UA)",
       "licenca": "Original"
     }
