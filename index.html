@@ -25,18 +25,34 @@
     <!-- ================================================================ -->
     <section id="ecra-inicio" class="ecra">
       <div class="cartao bloco-inicio">
-        <h1>Identifica géneros de videojogos passo a passo</h1>
+        <span class="etiqueta">MODO CLASSIFICAÇÃO</span>
+        <h1>Descobre o género de cada jogo</h1>
         <p class="subtitulo">
-          Lê a descrição de cada cenário de jogabilidade e responde a perguntas de Sim ou Não.
-          No final da sessão podes ver estatísticas por família e exportar os resultados.
+          Recebes cenários de jogabilidade sem o nome do jogo e respondes a perguntas de Sim ou Não
+          até identificar o género certo. No fim vês a tua taxa de acerto por família e podes exportar tudo.
         </p>
+
+        <div class="faixa-status">
+          <div class="stat-mini">
+            <strong>16</strong>
+            <span>Géneros e cenários</span>
+          </div>
+          <div class="stat-mini">
+            <strong>4</strong>
+            <span>Famílias de jogos</span>
+          </div>
+          <div class="stat-mini">
+            <strong>4</strong>
+            <span>Decisões por cenário</span>
+          </div>
+        </div>
 
         <form id="formInicio" class="form-inicio">
           <div class="campo">
-            <label for="inputNome">Nome ou alcunha (opcional)</label>
+            <label for="inputNome">Nome ou alcunha de jogador (opcional)</label>
             <input type="text" id="inputNome" maxlength="40" placeholder="Ex: Tiago ou Convidado" autocomplete="name">
           </div>
-          <button type="submit" class="btn btn-primario">Iniciar sessão de classificação</button>
+          <button type="submit" class="btn btn-primario">Começar partida</button>
         </form>
 
         <p class="nota-privacidade">

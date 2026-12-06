@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img">
-  <rect width="320" height="180" rx="10" fill="#f2efe9"/>
-<polygon points="96,52 122,38 148,52 148,80 122,94 96,80" fill="#ffffff" stroke="#1f2933" stroke-width="2.5"/>
-        <polygon points="148,52 174,38 200,52 200,80 174,94 148,80" fill="#d8d4ca" stroke="#1f2933" stroke-width="2.5"/>
-        <polygon points="122,94 148,80 174,94 174,122 148,136 122,122" fill="#ffffff" stroke="#1f2933" stroke-width="2.5"/>
-        <polygon points="174,94 200,80 226,94 226,122 200,136 174,122" fill="#ffffff" stroke="#1f2933" stroke-width="2.5"/>
-        <circle cx="122" cy="66" r="11" fill="#2c5282"/>
-        <circle cx="200" cy="108" r="11" fill="#c05621"/>
-        <path d="M134 72 L186 100" stroke="#1f2933" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <rect width="320" height="180" rx="8" fill="#14181d"/>
+<polygon points="96,52 122,38 148,52 148,80 122,94 96,80" fill="#21262d" stroke="#dce3eb" stroke-width="2.5"/>
+        <polygon points="148,52 174,38 200,52 200,80 174,94 148,80" fill="#2b313a" stroke="#dce3eb" stroke-width="2.5"/>
+        <polygon points="122,94 148,80 174,94 174,122 148,136 122,122" fill="#21262d" stroke="#dce3eb" stroke-width="2.5"/>
+        <polygon points="174,94 200,80 226,94 226,122 200,136 174,122" fill="#21262d" stroke="#dce3eb" stroke-width="2.5"/>
+        <circle cx="122" cy="66" r="11" fill="#2f81f7"/>
+        <circle cx="200" cy="108" r="11" fill="#d73a49"/>
+        <path d="M134 72 L186 100" stroke="#e3b341" stroke-width="2.5" stroke-dasharray="5 4"/>
 </svg>

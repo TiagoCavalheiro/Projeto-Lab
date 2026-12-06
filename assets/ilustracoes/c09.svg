@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img">
-  <rect width="320" height="180" rx="10" fill="#f2efe9"/>
-<rect x="34" y="104" width="44" height="44" rx="4" fill="#2c5282"/>
-        <rect x="86" y="116" width="28" height="32" rx="4" fill="#1f2933"/>
-        <rect x="242" y="32" width="44" height="44" rx="4" fill="#c05621"/>
-        <circle cx="136" cy="96" r="7" fill="#2c5282"/>
-        <circle cx="156" cy="112" r="7" fill="#2c5282"/>
-        <circle cx="144" cy="128" r="7" fill="#2c5282"/>
-        <path d="M164 102 L222 68" stroke="#1f2933" stroke-width="3" stroke-dasharray="6 4"/>
-        <polygon points="228,64 214,64 220,76" fill="#1f2933"/>
-        <circle cx="216" cy="126" r="14" fill="#d8d4ca" stroke="#1f2933" stroke-width="2.5"/>
+  <rect width="320" height="180" rx="8" fill="#14181d"/>
+<rect x="34" y="104" width="44" height="44" rx="4" fill="#2f81f7"/>
+        <rect x="86" y="116" width="28" height="32" rx="4" fill="#343c46" stroke="#dce3eb" stroke-width="2"/>
+        <rect x="242" y="32" width="44" height="44" rx="4" fill="#d73a49"/>
+        <circle cx="136" cy="96" r="7" fill="#2f81f7"/>
+        <circle cx="156" cy="112" r="7" fill="#2f81f7"/>
+        <circle cx="144" cy="128" r="7" fill="#2f81f7"/>
+        <path d="M164 102 L222 68" stroke="#e3b341" stroke-width="3" stroke-dasharray="6 4"/>
+        <polygon points="228,64 214,64 220,76" fill="#e3b341"/>
+        <circle cx="216" cy="126" r="14" fill="#262c36" stroke="#2ea043" stroke-width="2.5"/>
 </svg>
