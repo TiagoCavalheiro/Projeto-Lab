@@ -88,10 +88,11 @@ function mostrarCenarioAtual() {
 function mostrarPerguntaAtual() {
   const noAtual = dados.arvore.nos[classificacao.noAtualId];
   const numeroDecisao = classificacao.passos.length + 1;
+  const textoPergunta = Logica.obterPerguntaDoNo(dados, classificacao, classificacao.noAtualId);
 
-  document.querySelector("#stepCount").textContent = "Pergunta " + numeroDecisao + " de 4";
-  document.querySelector("#questionStep").textContent = "Pergunta " + numeroDecisao + " de 4";
-  document.querySelector("#questionText").textContent = noAtual.pergunta;
+  document.querySelector("#stepCount").textContent = "Pergunta " + numeroDecisao;
+  document.querySelector("#questionStep").textContent = "Pergunta " + numeroDecisao;
+  document.querySelector("#questionText").textContent = textoPergunta;
   document.querySelector("#hintText").textContent = noAtual.dica || "Observa com atenção o objetivo principal descrito no cenário.";
   document.querySelector("#hintBox").open = false;
 

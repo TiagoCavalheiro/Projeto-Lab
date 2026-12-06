@@ -164,9 +164,31 @@ function baralharLista(listaOriginal) {
 function criarClassificacao(dados) {
   return {
     noAtualId: dados.arvore.raiz,
-    passos: [],          // Lista de decisoes: { noId, pergunta, resposta }
-    generoFinalId: null  // Fica preenchido quando chega a uma folha
+    passos: [],           // Lista de decisoes: { noId, pergunta, resposta }
+    textosEscolhidos: {}, // Guarda a variacao sorteada por no para nao mudar ao recuar
+    generoFinalId: null   // Fica preenchido quando chega a uma folha
   };
+}
+
+// Escolhe uma formulacao da pergunta (de no.perguntas se existir, ou no.pergunta)
+function obterPerguntaDoNo(dados, estado, idNo) {
+  const no = dados.arvore.nos[idNo];
+  if (!no) return "";
+
+  if (estado && estado.textosEscolhidos && estado.textosEscolhidos[idNo]) {
+    return estado.textosEscolhidos[idNo];
+  }
+
+  let texto = no.pergunta;
+  if (Array.isArray(no.perguntas) && no.perguntas.length > 0) {
+    const indice = Math.floor(Math.random() * no.perguntas.length);
+    texto = no.perguntas[indice];
+  }
+
+  if (estado && estado.textosEscolhidos) {
+    estado.textosEscolhidos[idNo] = texto;
+  }
+  return texto;
 }
 
 // Aplica uma resposta ("sim" ou "nao") na arvore dicotomica
@@ -180,7 +202,7 @@ function responderPasso(dados, estado, resposta) {
 
   estado.passos.push({
     noId: estado.noAtualId,
-    pergunta: noAtual.pergunta,
+    pergunta: obterPerguntaDoNo(dados, estado, estado.noAtualId),
     resposta: resposta === "sim" ? "Sim" : "Nao"
   });
 
@@ -298,6 +320,7 @@ const Logica = {
   validarDados: validarDados,
   baralharLista: baralharLista,
   criarClassificacao: criarClassificacao,
+  obterPerguntaDoNo: obterPerguntaDoNo,
   responderPasso: responderPasso,
   recuarPasso: recuarPasso,
   calcularEstatisticas: calcularEstatisticas,

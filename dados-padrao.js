@@ -412,118 +412,73 @@ window.DADOS_PADRAO = {
     "raiz": "n1",
     "nos": {
       "n1": {
-        "pergunta": "É um jogo de ação (saltar, disparar, lutar, terror) ou de RPG e história?",
-        "dica": "Responde Sim se o texto falar de saltar obstáculos, disparar, lutar, sobreviver no escuro, subir de nível ou seguir uma história com escolhas. Responde Não se for estratégia em mapa, gerir uma cidade, desporto, corrida, puzzle ou construção livre.",
+        "pergunta": "O jogo envolve combate ou batalhas contra adversários?",
+        "perguntas": [
+          "O jogo envolve combate ou batalhas contra adversários?",
+          "Há lutas, armas, inimigos ou ataques a bases neste jogo?",
+          "O jogador enfrenta inimigos ou adversários em combate?"
+        ],
+        "dica": "Responde Sim se o texto falar de disparos, golpes, criaturas, chefes, soldados ou derrubar torres inimigas. Responde Não se não houver combate (saltar plataformas, escapar no escuro, diálogos, gerir cidade, desporto, corrida, puzzle ou construção livre).",
         "sim": {
           "no": "n2"
+        },
+        "nao": {
+          "no": "n5"
+        }
+      },
+      "n2": {
+        "pergunta": "As batalhas acontecem à vez por turnos?",
+        "perguntas": [
+          "As batalhas acontecem à vez por turnos?",
+          "O tempo pára para escolheres a tua jogada antes do adversário agir?",
+          "Cada lado espera pela sua vez para atacar ou mover unidades?"
+        ],
+        "dica": "Responde Sim se o jogo parar para escolher ações em menu ou se cada jogador confirmar a jogada antes do adversário. Responde Não se tudo acontecer em tempo real.",
+        "sim": {
+          "no": "n2_t"
         },
         "nao": {
           "no": "n3"
         }
       },
-      "n2": {
-        "pergunta": "A personagem sobe de nível ou a história muda com diálogos e escolhas?",
-        "dica": "Responde Sim se houver evolução de níveis, habilidades, classes, feitiços ou decisões de diálogo. Responde Não se for ação direta de reflexos, tiros, ringue ou terror.",
+      "n2_t": {
+        "pergunta": "Lideras um grupo de heróis com feitiços e poções numa história?",
+        "perguntas": [
+          "Lideras um grupo de heróis com feitiços e poções numa história?",
+          "Escolhes ataques, magias e itens num menu para a tua equipa?",
+          "O foco está numa história longa com evolução de níveis e feitiços?"
+        ],
+        "dica": "Responde Sim se o cenário falar de viajantes, feitiços, poções e menu de batalha. Responde Não se for mover esquadrões num mapa de hexágonos.",
         "sim": {
-          "no": "n5"
+          "genero": "rpg-turnos"
+        },
+        "nao": {
+          "genero": "estrategia-turnos"
+        }
+      },
+      "n3": {
+        "pergunta": "Jogas numa vista de mapa tático com bases, rotas ou exércitos?",
+        "perguntas": [
+          "Jogas numa vista de mapa tático com bases, rotas ou exércitos?",
+          "O objetivo passa por destruir a base inimiga num mapa estratégico?",
+          "Vês o campo de batalha de cima para gerir tropas ou avançar em rotas?"
+        ],
+        "dica": "Responde Sim se o texto mencionar vista aérea, trabalhadores, quartéis, ondas de criaturas ou três rotas até à base inimiga. Responde Não se controlares diretamente uma personagem em ação.",
+        "sim": {
+          "no": "n3_m"
         },
         "nao": {
           "no": "n4"
         }
       },
-      "n3": {
-        "pergunta": "É um jogo de estratégia em mapa (bases, exércitos, torres) ou de gestão de cidade?",
-        "dica": "Responde Sim se tiveres de gerir recursos, comandar tropas, derrubar torres numa arena 5v5 ou administrar uma cidade. Responde Não se for desporto, corrida, puzzle lógico ou mundo aberto livre.",
-        "sim": {
-          "no": "n6"
-        },
-        "nao": {
-          "no": "n7"
-        }
-      },
-      "n4": {
-        "pergunta": "Enfrentas adversários diretamente com tiros ou golpes?",
-        "dica": "Responde Sim se o objetivo for disparar armas ou lutar corpo a corpo num ringue. Responde Não se o foco for saltar plataformas ou fugir e esconder-te no escuro.",
-        "sim": {
-          "no": "n8"
-        },
-        "nao": {
-          "no": "n9"
-        }
-      },
-      "n5": {
-        "pergunta": "O combate acontece em tempo real (sem esperar por turnos)?",
-        "dica": "Responde Sim se atacares e desviares em tempo real. Responde Não se o tempo parar para escolher ações por turnos ou se nem houver combate.",
-        "sim": {
-          "no": "n10"
-        },
-        "nao": {
-          "no": "n11"
-        }
-      },
-      "n6": {
-        "pergunta": "Há batalhas a decorrer em tempo real (tudo ao mesmo tempo)?",
-        "dica": "Responde Sim se as batalhas e ataques acontecerem em simultâneo sem pausas. Responde Não se jogares à vez por turnos ou se for gestão de cidade sem guerras.",
-        "sim": {
-          "no": "n12"
-        },
-        "nao": {
-          "no": "n13"
-        }
-      },
-      "n7": {
-        "pergunta": "É uma competição de desporto ou uma corrida de veículos?",
-        "dica": "Responde Sim se houver campo, bola, campeonato, carros ou pista de velocidade. Responde Não se for resolver puzzles ou construir livremente.",
-        "sim": {
-          "no": "n14"
-        },
-        "nao": {
-          "no": "n15"
-        }
-      },
-      "n8": {
-        "pergunta": "Usas armas de fogo para disparar à distância?",
-        "dica": "Responde Sim se usares mira, cobertura e disparos à distância. Responde Não se forem socos e pontapés frente a frente num ringue.",
-        "sim": {
-          "genero": "tiros"
-        },
-        "nao": {
-          "genero": "luta"
-        }
-      },
-      "n9": {
-        "pergunta": "O objetivo é saltar entre buracos e plataformas?",
-        "dica": "Responde Sim se tiveres de medir saltos e desviar de armadilhas. Responde Não se estiveres num corredor escuro com lanterna a tentar sobreviver.",
-        "sim": {
-          "genero": "plataformas"
-        },
-        "nao": {
-          "genero": "sobrevivencia-terror"
-        }
-      },
-      "n10": {
-        "pergunta": "Jogas num servidor online com centenas de outros jogadores?",
-        "dica": "Responde Sim se houver servidores permanentes, guildas e muitos jogadores na cidade. Responde Não se for uma aventura a solo.",
-        "sim": {
-          "genero": "mmorpg"
-        },
-        "nao": {
-          "genero": "rpg-acao"
-        }
-      },
-      "n11": {
-        "pergunta": "Há batalhas por turnos com ataques, feitiços ou poções?",
-        "dica": "Responde Sim se o tempo parar para escolher ações em menu. Responde Não se o foco for apenas conversar, investigar e decidir o rumo da história.",
-        "sim": {
-          "genero": "rpg-turnos"
-        },
-        "nao": {
-          "genero": "aventura-narrativa"
-        }
-      },
-      "n12": {
+      "n3_m": {
         "pergunta": "Controlas apenas um herói numa equipa de cinco contra cinco?",
-        "dica": "Responde Sim se jogares em equipa de 5 contra 5 a derrubar torres em três rotas. Responde Não se comandares trabalhadores, quartéis e exércitos inteiros.",
+        "perguntas": [
+          "Controlas apenas um herói numa equipa de cinco contra cinco?",
+          "Avanças por três rotas em equipa para derrubar torres inimigas?",
+          "Cada jogador controla um único herói numa arena simétrica?"
+        ],
+        "dica": "Responde Sim se for equipa de 5 contra 5 com um herói e três rotas. Responde Não se recolheres madeira e minério para comandar dezenas de soldados.",
         "sim": {
           "genero": "moba"
         },
@@ -531,19 +486,74 @@ window.DADOS_PADRAO = {
           "genero": "rts"
         }
       },
-      "n13": {
-        "pergunta": "Moves unidades militares à vez num mapa tático?",
-        "dica": "Responde Sim se o mapa tiver hexágonos onde cada jogador move no seu turno. Responde Não se estiveres a gerir estradas, energia e impostos de uma cidade.",
+      "n4": {
+        "pergunta": "A personagem sobe de nível e evolui equipamento ao longo do jogo?",
+        "perguntas": [
+          "A personagem sobe de nível e evolui equipamento ao longo do jogo?",
+          "Ganhas experiência, escolhes classe ou forjas armas mais fortes?",
+          "Há progressão de níveis e melhoria de equipamento?"
+        ],
+        "dica": "Responde Sim se o cenário mencionar experiência, subir de nível, classes ou equipamento. Responde Não se for combate direto sem progressão de RPG.",
         "sim": {
-          "genero": "estrategia-turnos"
+          "no": "n4_r"
         },
         "nao": {
-          "genero": "simulacao-gestao"
+          "no": "n4_a"
         }
       },
-      "n14": {
-        "pergunta": "Conduzes veículos numa pista para fazer o melhor tempo?",
-        "dica": "Responde Sim se ajustares pneus, travões e fizeres curvas numa pista. Responde Não se jogares com bola em campo seguindo regras de um desporto.",
+      "n4_r": {
+        "pergunta": "Jogas num servidor online com centenas de outros jogadores?",
+        "perguntas": [
+          "Jogas num servidor online com centenas de outros jogadores?",
+          "Partilhas a cidade com muitos jogadores e juntas-te a guildas?",
+          "O mundo é online e permanente com vários jogadores ao mesmo tempo?"
+        ],
+        "dica": "Responde Sim se houver servidor permanente, praça cheia de jogadores e guildas. Responde Não se explorares vales e ruínas a solo.",
+        "sim": {
+          "genero": "mmorpg"
+        },
+        "nao": {
+          "genero": "rpg-acao"
+        }
+      },
+      "n4_a": {
+        "pergunta": "Usas armas de fogo para disparar à distância?",
+        "perguntas": [
+          "Usas armas de fogo para disparar à distância?",
+          "Apontas pela mira, usas cobertura e recarregas a arma?",
+          "O combate baseia-se em tiros e pontaria em vez de golpes corpo a corpo?"
+        ],
+        "dica": "Responde Sim se houver mira, cobertura e disparos à distância. Responde Não se forem socos, pontapés e bloqueios num ringue.",
+        "sim": {
+          "genero": "tiros"
+        },
+        "nao": {
+          "genero": "luta"
+        }
+      },
+      "n5": {
+        "pergunta": "É uma competição desportiva ou uma corrida de velocidade?",
+        "perguntas": [
+          "É uma competição desportiva ou uma corrida de velocidade?",
+          "Competes em campeonatos de campo ou em provas cronometradas de pista?",
+          "O foco é vencer partidas de desporto ou bater tempos numa pista?"
+        ],
+        "dica": "Responde Sim se o texto falar de relvado, campeonato, veículos, pneus ou pista. Responde Não para todos os outros cenários sem combate.",
+        "sim": {
+          "no": "n5_d"
+        },
+        "nao": {
+          "no": "n6"
+        }
+      },
+      "n5_d": {
+        "pergunta": "Conduzes um veículo numa pista para fazer o melhor tempo?",
+        "perguntas": [
+          "Conduzes um veículo numa pista para fazer o melhor tempo?",
+          "Ajustas pneus e travões para ultrapassar rivais nas curvas?",
+          "O desafio envolve carros ou veículos em velocidade?"
+        ],
+        "dica": "Responde Sim se houver veículos, curvas e voltas cronometradas. Responde Não se for uma partida de onze jogadores em campo.",
         "sim": {
           "genero": "corrida"
         },
@@ -551,11 +561,76 @@ window.DADOS_PADRAO = {
           "genero": "desporto"
         }
       },
-      "n15": {
-        "pergunta": "Resolves enigmas lógicos ou encaixas peças para passar de nível?",
-        "dica": "Responde Sim se tiveres de descobrir padrões e encaixar peças com regras fixas. Responde Não se puderes construir e explorar livremente sem regras obrigatórias.",
+      "n6": {
+        "pergunta": "Tens de atravessar níveis, salas ou corredores para superar obstáculos?",
+        "perguntas": [
+          "Tens de atravessar níveis, salas ou corredores para superar obstáculos?",
+          "O jogo divide-se em percursos, salas fechadas ou zonas de perigo para ultrapassar?",
+          "Tens um obstáculo imediato para vencer (saltar, escapar ou abrir passagem)?"
+        ],
+        "dica": "Responde Sim se estiveres a saltar obstáculos em níveis, escapar por corredores escuros ou encaixar peças numa sala para passar de nível. Responde Não se for conversar numa vila, gerir uma cidade ou construir livremente.",
+        "sim": {
+          "no": "n6_p"
+        },
+        "nao": {
+          "no": "n7"
+        }
+      },
+      "n6_p": {
+        "pergunta": "O foco principal é resolver enigmas lógicos ou encaixar peças?",
+        "perguntas": [
+          "O foco principal é resolver enigmas lógicos ou encaixar peças?",
+          "Tens de descobrir padrões e combinar mecanismos numa sala fechada?",
+          "O desafio exige raciocínio lógico em vez de reflexos ou fuga?"
+        ],
+        "dica": "Responde Sim se houver peças geométricas, padrões e regras fixas. Responde Não se tiveres de saltar plataformas ou fugir no escuro.",
         "sim": {
           "genero": "puzzle"
+        },
+        "nao": {
+          "no": "n6_a"
+        }
+      },
+      "n6_a": {
+        "pergunta": "O objetivo é medir saltos entre buracos e plataformas?",
+        "perguntas": [
+          "O objetivo é medir saltos entre buracos e plataformas?",
+          "Avanças lateralmente a saltar molas e armadilhas até à bandeira?",
+          "O desafio principal é a precisão nos saltos ao longo do percurso?"
+        ],
+        "dica": "Responde Sim se o texto falar de saltos, buracos e plataformas móveis. Responde Não se estiveres com uma lanterna fraca em corredores escuros.",
+        "sim": {
+          "genero": "plataformas"
+        },
+        "nao": {
+          "genero": "sobrevivencia-terror"
+        }
+      },
+      "n7": {
+        "pergunta": "O foco é uma história guiada por diálogos e escolhas?",
+        "perguntas": [
+          "O foco é uma história guiada por diálogos e escolhas?",
+          "Passas o tempo a conversar com personagens e a decidir o rumo do enredo?",
+          "As tuas respostas alteram as relações e o final da narrativa?"
+        ],
+        "dica": "Responde Sim se o texto falar de conversar com moradores, examinar cartas e escolher respostas. Responde Não se estiveres a gerir uma cidade ou a construir livremente.",
+        "sim": {
+          "genero": "aventura-narrativa"
+        },
+        "nao": {
+          "no": "n7_g"
+        }
+      },
+      "n7_g": {
+        "pergunta": "Tens de gerir orçamento, impostos e serviços de uma cidade?",
+        "perguntas": [
+          "Tens de gerir orçamento, impostos e serviços de uma cidade?",
+          "Planeias estradas, eletricidade, água e satisfação dos habitantes?",
+          "O desafio é manter uma cidade ou sistema económico equilibrado?"
+        ],
+        "dica": "Responde Sim se o texto falar de estradas, energia, água, impostos e habitantes. Responde Não se for um mundo aberto totalmente livre para construir e explorar ao teu ritmo.",
+        "sim": {
+          "genero": "simulacao-gestao"
         },
         "nao": {
           "genero": "sandbox"
