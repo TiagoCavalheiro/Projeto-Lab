@@ -5,132 +5,83 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>GameLens</title>
         <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="settings.css">
         <script src="script.js" defer></script>
+        <script src="settings.js" defer></script>
     </head>
     <body>
-        <header>
-        <img class="logo" src="assets/logo.png">
-        <nav>
-            <ul>
-            <li><a href="#inicio">Inicio</a></li>
-            <li><a href="#servicos">Géneros</a></li>
-            <li><a href="#simao">Histórico</a></li>
-            </ul>
-        </nav>
+        <header class="site-header">
+            <a class="brand-home" href="#inicio" aria-label="Ir para o início">
+                <img class="logo" src="assets/logo.png" alt="GameLens">
+                <span>GameLens</span>
+            </a>
+            <nav aria-label="Navegação principal">
+                <ul>
+                    <li><a href="#inicio">Início</a></li>
+                    <li><a href="#servicos">Géneros</a></li>
+                    <li><a href="#historico">Histórico</a></li>
+                </ul>
+            </nav>
+            <a class="header-profile" href="login.html">
+                <span class="profile-dot"></span>
+                <span id="profileName">Meu perfil</span>
+            </a>
         </header>
-        
-        <!-- Secção 1 -->
-        <section class="secao1" id="inicio">  
-            <h2>GameLens</h2>
-            <div class="conteudoPrincipal">
-                <h1>Ferramenta web feito pelo grupo 3</h1>
-                <p>Classificação de Géneros de Jogos</p>
-                <div class="divBotoes">
-                    <button class="Botaoprimario">let's get started</button>
-                    
-                </div>
-            </div>
-        </section>
 
-        <!-- Secção 2 -->
-         <section class="secao2" id="servicos">
-            <h2 class="tituloSecao">Géneros</h2>
-            <div class="divCards">
-                <div class="card branco">
-                    <img src="assets/generos/01-tiro.jpg">
-                    <h3> FPS / TPS</h3>
-                    
+        <main>
+            <!-- Secção 1 -->
+            <section class="secao1" id="inicio">
+                <div class="hero-glow"></div>
+                <div class="hero-content">
+                    <span class="hero-kicker">Classificador inteligente</span>
+                    <h1>Descobre a identidade do teu jogo.</h1>
+                    <p>Responde a perguntas simples e recebe uma classificação adaptativa entre os géneros disponíveis.</p>
+                    <div class="divBotoes">
+                        <button class="Botaoprimario" id="startQuizButton">Começar classificação <span>→</span></button>
+                    </div>
                 </div>
-                <div class="card">
-                    <img src="assets/generos/02-shoot-em-up.jpg">
-                    <h3>Bullet Hell</h3>
-                    
-                </div>
-                <div class="card branco">
-                    <img src="assets/generos/03-luta.jpg">
-                    <h3>Luta Fighting</h3>
-                    
-                </div>
-                <div class="card">
-                    <img src="assets/generos/04-hack-and-slash.jpg">
-                    <h3>Hack & Slash</h3>
-                    
-                </div>
-                <div class="card branco">
-                    <img src="assets/generos/05-action-rpg.jpg">
-                    <h3>Action RPG</h3>
-                    
-                </div>
-                <div class="card">
-                    <img src="assets/generos/06-rpg-turnos.jpg">
-                    <h3>RPG por turnos</h3>
-                    
-                </div>
-                <div class="card branco">
-                    <img src="assets/generos/07-survival-horror.jpg">
-                    <h3>Survival Horror</h3>
-                    
-                </div>
-                <div class="card">
-                    <img src="assets/generos/08-aventura-narrativa.jpg">
-                    <h3>Aventura Narrativa</h3>
-                    
-                </div>
-                <div class="card branco">
-                    <img src="assets/generos/09-construcao-gestao.jpg">
-                    <h3>Construção e Gestão</h3>
-                    
-                </div>
-                <div class="card">
-                    <img src="assets/generos/10-simulacao-vida.jpg">
-                    <h3>Simulação de vida</h3>
-                    
-                </div>
-                <div class="card branco">
-                    <img src="assets/generos/11-card-game.jpg">
-                    <h3>Card Game</h3>
-                    
-                </div>
-                <div class="card">
-                    <img src="assets/generos/12-estrategia.jpg">
-                    <h3>Estratégio militar</h3>
-                    
-                </div>
-                <div class="card branco">
-                    <img src="assets/generos/13-corrida.jpg">
-                    <h3>Corrida</h3>
-                    
-                </div>
-                <div class="card">
-                    <img src="assets/generos/14-desportos.jpg">
-                    <h3>Desportos</h3>
-                    
-                </div>
-                <div class="card branco">
-                    <img src="assets/generos/15-ritmo.jpg">
-                    <h3>Ritmo</h3>
-                    
-                </div>
-                <div class="card">
-                    <img src="assets/generos/16-puzzle.jpg">
-                    <h3>Puzzle</h3>
-                    
-                </div>
-            </div>
+            </section>
 
-            <!--Secção TRABALHOS-->
-            <h2 class="tituloSecao" id="simao">Histórico</h2>
-            <p>Cocorococo</p>
-            <div class="divImagens">
-                <img src="">
-                <img src="">
-                <img src="">
-                <img src="">
-                <img src="">
-                <img src="">
-                <img src="">
-                <img src="">
-            </div>
-         </section>
+            <!-- Secção 2 -->
+            <section class="secao2" id="servicos">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">Catálogo</span>
+                        <h2 class="tituloSecao">Géneros</h2>
+                    </div>
+                    <span class="genre-count">16 categorias</span>
+                </div>
+
+                <div class="divCards">
+                    <article class="card"><img src="assets/generos/01-tiro.jpg" alt="FPS e TPS"><div class="card-content"><span>01</span><h3>FPS / TPS</h3></div></article>
+                    <article class="card"><img src="assets/generos/02-shoot-em-up.jpg" alt="Shoot em up"><div class="card-content"><span>02</span><h3>Bullet Hell</h3></div></article>
+                    <article class="card"><img src="assets/generos/03-luta.jpg" alt="Jogos de luta"><div class="card-content"><span>03</span><h3>Luta Fighting</h3></div></article>
+                    <article class="card"><img src="assets/generos/04-hack-and-slash.jpg" alt="Hack and slash"><div class="card-content"><span>04</span><h3>Hack &amp; Slash</h3></div></article>
+                    <article class="card"><img src="assets/generos/05-action-rpg.jpg" alt="Action RPG"><div class="card-content"><span>05</span><h3>Action RPG</h3></div></article>
+                    <article class="card"><img src="assets/generos/06-rpg-turnos.jpg" alt="RPG por turnos"><div class="card-content"><span>06</span><h3>RPG por turnos</h3></div></article>
+                    <article class="card"><img src="assets/generos/07-survival-horror.jpg" alt="Survival horror"><div class="card-content"><span>07</span><h3>Survival Horror</h3></div></article>
+                    <article class="card"><img src="assets/generos/08-aventura-narrativa.jpg" alt="Aventura narrativa"><div class="card-content"><span>08</span><h3>Aventura Narrativa</h3></div></article>
+                    <article class="card"><img src="assets/generos/09-construcao-gestao.jpg" alt="Construção e gestão"><div class="card-content"><span>09</span><h3>Construção e Gestão</h3></div></article>
+                    <article class="card"><img src="assets/generos/10-simulacao-vida.jpg" alt="Simulação de vida"><div class="card-content"><span>10</span><h3>Simulação de vida</h3></div></article>
+                    <article class="card"><img src="assets/generos/11-card-game.jpg" alt="Card game"><div class="card-content"><span>11</span><h3>Card Game</h3></div></article>
+                    <article class="card"><img src="assets/generos/12-estrategia.jpg" alt="Estratégia militar"><div class="card-content"><span>12</span><h3>Estratégia militar</h3></div></article>
+                    <article class="card"><img src="assets/generos/13-corrida.jpg" alt="Corrida"><div class="card-content"><span>13</span><h3>Corrida</h3></div></article>
+                    <article class="card"><img src="assets/generos/14-desportos.jpg" alt="Desportos"><div class="card-content"><span>14</span><h3>Desportos</h3></div></article>
+                    <article class="card"><img src="assets/generos/15-ritmo.jpg" alt="Jogos de ritmo"><div class="card-content"><span>15</span><h3>Ritmo</h3></div></article>
+                    <article class="card"><img src="assets/generos/16-puzzle.jpg" alt="Puzzle"><div class="card-content"><span>16</span><h3>Puzzle</h3></div></article>
+                </div>
+
+                <div class="history-heading" id="historico">
+                    <div>
+                        <span class="section-kicker">A tua atividade</span>
+                        <h2 class="tituloSecao">Histórico</h2>
+                    </div>
+                </div>
+                <div class="history-empty" id="historyEmpty">
+                    <span>—</span>
+                    <p>Ainda não existem classificações neste dispositivo.</p>
+                </div>
+            </section>
+        </main>
     </body>
 </html>
