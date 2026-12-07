@@ -5,7 +5,6 @@ const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
 let historicoAtual = [];
 let abaHistorico = "pessoal";
-let sessaoAberta = null;
 
 function escaparHtml(texto) {
   return String(texto)
@@ -297,17 +296,12 @@ function desenharHistorico(sessaoNova) {
   const container = document.querySelector("#historyEmpty");
   const comparison = document.querySelector("#historyComparison");
   const controls = document.querySelector("#historyControls");
-  const clearBtn = document.querySelector("#clearHistoryButton");
   if (!container) return;
 
   historicoAtual = lerHistoricoSeguro(sessaoNova);
   desenharRanking();
 
   const visivel = obterHistoricoVisivel();
-
-  if (clearBtn) {
-    clearBtn.hidden = abaHistorico !== "pessoal";
-  }
 
   if (visivel.length === 0) {
     container.className = "history-empty";
@@ -375,12 +369,10 @@ function definirAbaHistorico(aba) {
 }
 
 const sessionModal = document.querySelector("#sessionModal");
-const deleteSessionBtn = document.querySelector("#deleteSessionModalButton");
 
 function abrirDetalheSessao(sessao) {
   if (!sessao || !sessionModal) return;
 
-  sessaoAberta = sessao;
   const nomeMostrar = sessao.nomeCompleto
     ? sessao.utilizador + " (" + sessao.nomeCompleto + ")"
     : sessao.utilizador;
@@ -426,28 +418,14 @@ function abrirDetalheSessao(sessao) {
     tableWrap.innerHTML = '<p class="extra-note">Sem detalhe por cenário guardado nesta sessão.</p>';
   }
 
-  deleteSessionBtn.hidden = !pertenceAoUtilizadorAtual(sessao);
-
   sessionModal.classList.add("is-open");
   sessionModal.setAttribute("aria-hidden", "false");
 }
 
 function fecharDetalheSessao() {
   if (!sessionModal) return;
-  sessaoAberta = null;
   sessionModal.classList.remove("is-open");
   sessionModal.setAttribute("aria-hidden", "true");
-}
-
-function eliminarSessaoAberta() {
-  if (!sessaoAberta || !pertenceAoUtilizadorAtual(sessaoAberta)) return;
-  const idx = historicoAtual.indexOf(sessaoAberta);
-  if (idx >= 0) {
-    historicoAtual.splice(idx, 1);
-    guardarHistorico(historicoAtual);
-  }
-  fecharDetalheSessao();
-  desenharHistorico();
 }
 
 function descarregarFicheiro(nome, conteudo, tipo) {
@@ -546,7 +524,6 @@ document.querySelector("#historyTabPersonal").addEventListener("click", function
 document.querySelector("#historyTabGlobal").addEventListener("click", function () { definirAbaHistorico("geral"); });
 
 document.querySelector("#closeSessionModal").addEventListener("click", fecharDetalheSessao);
-deleteSessionBtn.addEventListener("click", eliminarSessaoAberta);
 sessionModal.addEventListener("click", function (event) {
   if (event.target === sessionModal) fecharDetalheSessao();
 });
@@ -555,11 +532,6 @@ document.addEventListener("keydown", function (event) {
 });
 
 document.querySelector("#exportHistoryButton").addEventListener("click", exportarHistoricoVisivel);
-document.querySelector("#clearHistoryButton").addEventListener("click", function () {
-  const restantes = historicoAtual.filter(function (s) { return !pertenceAoUtilizadorAtual(s); });
-  guardarHistorico(restantes);
-  desenharHistorico();
-});
 
 const validationFeedback = document.querySelector("#validationFeedback");
 
