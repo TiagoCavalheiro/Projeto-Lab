@@ -524,10 +524,8 @@ document.querySelector("#restartButton").addEventListener("click", function () {
   mostrarPerguntaAtual();
   guardarProgressoEmCurso();
 });
-document.querySelector("#finishButton").addEventListener("click", terminarSessao);
 document.querySelector("#nextScenarioButton").addEventListener("click", proximoCenario);
 document.querySelector("#newMatchAfterResultButton").addEventListener("click", iniciarSessao);
-document.querySelector("#finishAfterResultButton").addEventListener("click", terminarSessao);
 document.querySelector("#restartResultsButton").addEventListener("click", iniciarSessao);
 document.querySelector("#exportButton").addEventListener("click", exportarResultados);
 
