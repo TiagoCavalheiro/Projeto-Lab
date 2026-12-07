@@ -17,9 +17,8 @@ Aplicação web desenvolvida pelo Grupo 3 para identificar géneros de videojogo
 
 ## Estrutura do projeto
 
-- `index.html`, `style.css`, `script.js`: página inicial com os 16 géneros (4 famílias), ranking de jogadores, histórico clicável (Pessoal e Geral), importação/exportação em PDF, JSON e CSV, e créditos.
-- `login.html`, `login.css`, `login.js`: seleção de jogador em modo arcade (nome, alcunha e jogadores recentes guardados localmente).
-- `quiz.html`, `quiz.css`, `quiz.js`: ecrã da chave dicotómica (jogo misterioso, perguntas variadas de Sim/Não, dica opcional, lista de géneros restantes, recuar/reiniciar, resumo com gráfico por família, tabela de observações e exportação).
+- `index.html`, `style.css`, `script.js`: página inicial com os 16 géneros (4 famílias), retomar partida a meio, ranking de jogadores, histórico clicável com importação/exportação em PDF, JSON e CSV, e créditos.
+- `quiz.html`, `quiz.css`, `quiz.js`: ecrã da chave dicotómica (jogo misterioso, perguntas variadas de Sim/Não, dica opcional, lista de géneros restantes, recuar/reiniciar, resumo com gráfico por família, tabela de observações, registo no placar estilo arcade e exportação).
 - `dados.json`: dados da aplicação separados do código (4 famílias, 16 géneros, 16 cenários e árvore dicotómica).
 - `dados-padrao.js`: cópia automática de `dados.json` usada como alternativa ao abrir `index.html` diretamente sem servidor.
 - `logica.js`: regras puras sem HTML (validação, baralhar cenários, percorrer/recuar na árvore e estatísticas).

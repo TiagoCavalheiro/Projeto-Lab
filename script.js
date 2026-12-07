@@ -1,10 +1,8 @@
 const CHAVE_HISTORICO = "gamelens_sessoes";
-const CHAVE_PERFIL = "gamelens_session";
 const CHAVE_EM_CURSO = "gamelens_em_curso";
 const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
 let historicoAtual = [];
-let abaHistorico = "geral";
 
 function escaparHtml(texto) {
   return String(texto)
@@ -15,7 +13,7 @@ function escaparHtml(texto) {
 }
 
 // Em file://, os navegadores isolam o localStorage entre ficheiros HTML diferentes.
-// Por isso recebemos o perfil e as sessoes concluidas atraves do hash do URL.
+// Por isso recebemos as sessoes concluidas e o estado em curso atraves do hash do URL.
 function processarHashInicial() {
   const hash = window.location.hash || "";
   let sessaoDoHash = null;
@@ -23,9 +21,6 @@ function processarHashInicial() {
   try {
     if (hash.startsWith("#volta=")) {
       const pacote = JSON.parse(decodeURIComponent(hash.slice(7)));
-      if (pacote && pacote.perfil && pacote.perfil.name && pacote.perfil.nickname) {
-        guardarPerfilLocal(pacote.perfil);
-      }
       if (pacote && pacote.sessoes) {
         sessaoDoHash = pacote.sessoes;
       } else if (pacote && pacote.sessao) {
@@ -33,12 +28,6 @@ function processarHashInicial() {
       }
       if (pacote && "emCurso" in pacote) {
         guardarEmCursoLocal(pacote.emCurso);
-      }
-      limparHashUrl();
-    } else if (hash.startsWith("#perfil=")) {
-      const perfil = JSON.parse(decodeURIComponent(hash.slice(8)));
-      if (perfil && perfil.name && perfil.nickname) {
-        guardarPerfilLocal(perfil);
       }
       limparHashUrl();
     } else if (hash.startsWith("#hist=")) {
@@ -56,33 +45,6 @@ function limparHashUrl() {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   } catch (erro) {}
-}
-
-function guardarPerfilLocal(perfil) {
-  try {
-    localStorage.removeItem(CHAVE_PERFIL);
-    sessionStorage.removeItem(CHAVE_PERFIL);
-    const storage = perfil.remember === false ? sessionStorage : localStorage;
-    storage.setItem(CHAVE_PERFIL, JSON.stringify(perfil));
-  } catch (erro) {}
-}
-
-function lerPerfilAtual() {
-  try {
-    const perfil = JSON.parse(
-      localStorage.getItem(CHAVE_PERFIL) ||
-      sessionStorage.getItem(CHAVE_PERFIL) ||
-      "null"
-    );
-    if (perfil && perfil.name && perfil.nickname) return perfil;
-  } catch (erro) {}
-  return null;
-}
-
-function pertenceAoUtilizadorAtual(sessao) {
-  const perfil = lerPerfilAtual();
-  if (!perfil || !sessao) return false;
-  return sessao.utilizador.trim().toLowerCase() === perfil.nickname.trim().toLowerCase();
 }
 
 function guardarEmCursoLocal(emCurso) {
@@ -122,28 +84,6 @@ function atualizarBotaoContinuar() {
     resumeBtn.hidden = true;
     startBtn.innerHTML = "Começar partida <span>→</span>";
     startBtn.classList.remove("is-secondary-action");
-  }
-}
-
-function atualizarCabecalhoPerfil(perfil) {
-  const profileName = document.querySelector("#profileName");
-  const profileLink = document.querySelector("#profileLink");
-  const profileDot = document.querySelector("#profileDot");
-  const logoutButton = document.querySelector("#logoutButton");
-  if (!profileName || !profileLink) return;
-
-  if (perfil) {
-    profileName.textContent = "Bem-vindo, " + perfil.nickname;
-    profileLink.title = perfil.name + " (" + perfil.nickname + ")";
-    profileLink.classList.add("is-logged");
-    if (profileDot) profileDot.classList.add("is-online");
-    if (logoutButton) logoutButton.hidden = false;
-  } else {
-    profileName.textContent = "Escolher jogador";
-    profileLink.title = "Escolhe ou troca de jogador (opcional antes de jogar)";
-    profileLink.classList.remove("is-logged");
-    if (profileDot) profileDot.classList.remove("is-online");
-    if (logoutButton) logoutButton.hidden = true;
   }
 }
 
@@ -272,13 +212,6 @@ function lerHistoricoSeguro(sessaoNova) {
   return listaFinal;
 }
 
-function obterHistoricoVisivel() {
-  if (abaHistorico === "pessoal") {
-    return historicoAtual.filter(pertenceAoUtilizadorAtual);
-  }
-  return historicoAtual;
-}
-
 function desenharRanking() {
   const container = document.querySelector("#rankingContainer");
   if (!container) return;
@@ -345,14 +278,9 @@ function desenharHistorico(sessaoNova) {
   historicoAtual = lerHistoricoSeguro(sessaoNova);
   desenharRanking();
 
-  const visivel = obterHistoricoVisivel();
-
-  if (visivel.length === 0) {
+  if (historicoAtual.length === 0) {
     container.className = "history-empty";
-    container.innerHTML =
-      abaHistorico === "pessoal"
-        ? "<p>Ainda não tens sessões guardadas nesta conta.</p>"
-        : "<p>Ainda não existem sessões guardadas neste dispositivo.</p>";
+    container.innerHTML = "<p>Ainda não existem sessões guardadas neste dispositivo.</p>";
     if (comparison) comparison.textContent = "";
     if (exportGroup) exportGroup.hidden = true;
     return;
@@ -361,13 +289,13 @@ function desenharHistorico(sessaoNova) {
   if (exportGroup) exportGroup.hidden = false;
 
   if (comparison) {
-    if (visivel.length >= 2) {
-      const diff = visivel[0].percentagemAcerto - visivel[1].percentagemAcerto;
+    if (historicoAtual.length >= 2) {
+      const diff = historicoAtual[0].percentagemAcerto - historicoAtual[1].percentagemAcerto;
       let textoDiff = "igual à sessão anterior";
       if (diff > 0) textoDiff = "+" + diff + " pontos percentuais face à sessão anterior";
       if (diff < 0) textoDiff = diff + " pontos percentuais face à sessão anterior";
       comparison.textContent =
-        "Última sessão: " + visivel[0].percentagemAcerto + "% de acerto (" + textoDiff + "). Clica numa sessão para abrir o resumo.";
+        "Última sessão: " + historicoAtual[0].percentagemAcerto + "% de acerto (" + textoDiff + "). Clica numa sessão para abrir o resumo.";
     } else {
       comparison.textContent = "Clica numa sessão abaixo para abrir o resumo completo.";
     }
@@ -375,8 +303,8 @@ function desenharHistorico(sessaoNova) {
 
   container.className = "history-list";
   let html = "";
-  for (let i = 0; i < visivel.length; i++) {
-    const item = visivel[i];
+  for (let i = 0; i < historicoAtual.length; i++) {
+    const item = historicoAtual[i];
     const numero = String(i + 1).padStart(2, "0");
     html +=
       '<button type="button" class="history-item" data-index="' + i + '">' +
@@ -396,20 +324,9 @@ function desenharHistorico(sessaoNova) {
   const botoesAbrir = container.querySelectorAll(".history-item");
   for (let i = 0; i < botoesAbrir.length; i++) {
     botoesAbrir[i].addEventListener("click", function () {
-      abrirDetalheSessao(visivel[Number(this.getAttribute("data-index"))]);
+      abrirDetalheSessao(historicoAtual[Number(this.getAttribute("data-index"))]);
     });
   }
-}
-
-function definirAbaHistorico(aba) {
-  abaHistorico = aba;
-  const tabPessoal = document.querySelector("#historyTabPersonal");
-  const tabGeral = document.querySelector("#historyTabGlobal");
-  tabPessoal.classList.toggle("is-active", aba === "pessoal");
-  tabPessoal.setAttribute("aria-selected", String(aba === "pessoal"));
-  tabGeral.classList.toggle("is-active", aba === "geral");
-  tabGeral.setAttribute("aria-selected", String(aba === "geral"));
-  desenharHistorico();
 }
 
 const sessionModal = document.querySelector("#sessionModal");
@@ -484,28 +401,24 @@ function descarregarFicheiro(nome, conteudo, tipo) {
   URL.revokeObjectURL(url);
 }
 
-function exportarHistoricoVisivel() {
-  const lista = obterHistoricoVisivel();
-  if (lista.length === 0) return;
-
+function exportarHistorico() {
+  if (historicoAtual.length === 0) return;
   const formato = document.querySelector("#historyExportFormat").value;
-  const sufixo = abaHistorico === "pessoal" ? "pessoal" : "geral";
 
   if (formato === "json") {
     const pacote = {
-      tipo: sufixo,
       exportadoEm: new Date().toISOString(),
-      totalSessoes: lista.length,
-      sessoes: lista
+      totalSessoes: historicoAtual.length,
+      sessoes: historicoAtual
     };
-    descarregarFicheiro("gamelens-historico-" + sufixo + ".json", JSON.stringify(pacote, null, 2), "application/json");
+    descarregarFicheiro("gamelens-historico.json", JSON.stringify(pacote, null, 2), "application/json");
     return;
   }
 
   if (formato === "csv") {
     const linhas = [["Sessao", "Data", "Utilizador", "Nome", "Corretos", "Total", "Acerto (%)"]];
-    for (let i = 0; i < lista.length; i++) {
-      const s = lista[i];
+    for (let i = 0; i < historicoAtual.length; i++) {
+      const s = historicoAtual[i];
       linhas.push([i + 1, s.data, s.utilizador, s.nomeCompleto || "", s.corretos, s.total, s.percentagemAcerto]);
     }
     const csv = linhas
@@ -513,7 +426,7 @@ function exportarHistoricoVisivel() {
         return linha.map(function (v) { return '"' + String(v).replaceAll('"', '""') + '"'; }).join(",");
       })
       .join("\n");
-    descarregarFicheiro("gamelens-historico-" + sufixo + ".csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
+    descarregarFicheiro("gamelens-historico.csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
     return;
   }
 
@@ -524,8 +437,8 @@ function exportarHistoricoVisivel() {
   }
 
   let linhasHtml = "";
-  for (let i = 0; i < lista.length; i++) {
-    const s = lista[i];
+  for (let i = 0; i < historicoAtual.length; i++) {
+    const s = historicoAtual[i];
     linhasHtml +=
       "<tr><td>" + (i + 1) + "</td>" +
       "<td>" + escaparHtml(s.data) + "</td>" +
@@ -537,8 +450,8 @@ function exportarHistoricoVisivel() {
   janela.document.write(
     '<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><title>Histórico GameLens</title>' +
     "<style>body{font-family:Arial,sans-serif;color:#111827;padding:36px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:8px;border:1px solid #cbd5e1;text-align:left}th{background:#f1f5f9}</style>" +
-    "</head><body><h1>Histórico " + (abaHistorico === "pessoal" ? "Pessoal" : "Geral") + " GameLens</h1>" +
-    "<p><strong>Total de sessões:</strong> " + lista.length + "</p>" +
+    "</head><body><h1>Histórico de Sessões GameLens</h1>" +
+    "<p><strong>Total de sessões:</strong> " + historicoAtual.length + "</p>" +
     "<table><thead><tr><th>#</th><th>Data</th><th>Utilizador</th><th>Corretos</th><th>Acerto</th></tr></thead>" +
     "<tbody>" + linhasHtml + "</tbody></table></body></html>"
   );
@@ -651,7 +564,6 @@ function extrairSessoesDeCsv(texto) {
   }
 
   if (cabecalho.includes("cenario") && cabecalho.includes("correto")) {
-    const perfil = lerPerfilAtual();
     const registos = [];
     let corretos = 0;
 
@@ -674,8 +586,8 @@ function extrairSessoesDeCsv(texto) {
       sessoes.push({
         id: "imp_csv_sessao_" + Date.now(),
         data: new Date().toLocaleString("pt-PT"),
-        utilizador: perfil ? perfil.nickname : "Jogador",
-        nomeCompleto: perfil ? perfil.name : "",
+        utilizador: "Jogador",
+        nomeCompleto: "",
         corretos: corretos,
         total: registos.length,
         percentagemAcerto: Math.round((corretos / registos.length) * 100),
@@ -803,36 +715,20 @@ document.querySelector("#importHistoryInput").addEventListener("change", async f
   }
 });
 
-document.querySelector("#logoutButton").addEventListener("click", function () {
-  try {
-    localStorage.removeItem(CHAVE_PERFIL);
-    sessionStorage.removeItem(CHAVE_PERFIL);
-  } catch (erro) {}
-  window.location.replace("login.html?logout=1");
-});
-
 document.querySelector("#resumeQuizButton").addEventListener("click", function () {
   const emCurso = lerEmCursoAtual();
   if (!emCurso) {
     window.location.href = "quiz.html";
     return;
   }
-  const pacote = { perfil: lerPerfilAtual(), emCurso: emCurso };
+  const pacote = { emCurso: emCurso };
   window.location.href = "quiz.html?retomar=1#retomar=" + encodeURIComponent(JSON.stringify(pacote));
 });
 
 document.querySelector("#startQuizButton").addEventListener("click", function () {
   guardarEmCursoLocal(null);
-  const perfil = lerPerfilAtual();
-  if (perfil) {
-    window.location.href = "quiz.html#perfil=" + encodeURIComponent(JSON.stringify(perfil));
-  } else {
-    window.location.href = "quiz.html";
-  }
+  window.location.href = "quiz.html";
 });
-
-document.querySelector("#historyTabPersonal").addEventListener("click", function () { definirAbaHistorico("pessoal"); });
-document.querySelector("#historyTabGlobal").addEventListener("click", function () { definirAbaHistorico("geral"); });
 
 document.querySelector("#closeSessionModal").addEventListener("click", fecharDetalheSessao);
 sessionModal.addEventListener("click", function (event) {
@@ -842,15 +738,11 @@ document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") fecharDetalheSessao();
 });
 
-document.querySelector("#exportHistoryButton").addEventListener("click", exportarHistoricoVisivel);
+document.querySelector("#exportHistoryButton").addEventListener("click", exportarHistorico);
 
 window.addEventListener("DOMContentLoaded", async function () {
   const sessaoDoHash = processarHashInicial();
-  const perfil = lerPerfilAtual();
-
-  atualizarCabecalhoPerfil(perfil);
   atualizarBotaoContinuar();
-  definirAbaHistorico(perfil ? "pessoal" : "geral");
 
   const dados = await carregarDados();
   desenharGeneros(dados);
@@ -859,7 +751,6 @@ window.addEventListener("DOMContentLoaded", async function () {
 });
 
 window.addEventListener("pageshow", function () {
-  atualizarCabecalhoPerfil(lerPerfilAtual());
   atualizarBotaoContinuar();
   desenharHistorico();
 });
@@ -867,8 +758,4 @@ window.addEventListener("pageshow", function () {
 window.addEventListener("storage", function (event) {
   if (event.key === CHAVE_HISTORICO) desenharHistorico();
   if (event.key === CHAVE_EM_CURSO) atualizarBotaoContinuar();
-  if (event.key === CHAVE_PERFIL) {
-    atualizarCabecalhoPerfil(lerPerfilAtual());
-    desenharHistorico();
-  }
 });

@@ -27,11 +27,6 @@
                 </nav>
                 <div class="header-right">
                     <button type="button" class="help-trigger" id="helpButton" aria-label="Como funciona" title="Como funciona">?</button>
-                    <a class="header-profile" id="profileLink" href="login.html">
-                        <span class="profile-dot" id="profileDot"></span>
-                        <span id="profileName">Escolher jogador</span>
-                    </a>
-                    <button type="button" class="header-logout" id="logoutButton" title="Trocar de jogador" hidden>Trocar</button>
                 </div>
             </div>
         </header>
@@ -80,25 +75,19 @@
                 <!-- Histórico de sessões anteriores (RF.14) -->
                 <div class="history-heading" id="historico">
                     <div>
-                        <span class="section-kicker">Atividade</span>
+                        <span class="section-kicker">Registos</span>
                         <h2 class="tituloSecao">Histórico de sessões</h2>
                     </div>
-                    <div class="history-toolbar">
-                        <div class="history-tabs" role="tablist" aria-label="Filtro do histórico">
-                            <button type="button" class="history-tab is-active" id="historyTabPersonal" role="tab" aria-selected="true">Pessoal</button>
-                            <button type="button" class="history-tab" id="historyTabGlobal" role="tab" aria-selected="false">Geral</button>
-                        </div>
-                        <div class="history-controls" id="historyControls">
-                            <input type="file" id="importHistoryInput" accept=".json,.csv,.pdf,application/json,text/csv,application/pdf" hidden>
-                            <button type="button" class="extra-button" id="importHistoryButton">Importar</button>
-                            <div class="history-export-group" id="historyExportGroup" hidden>
-                                <select id="historyExportFormat" class="history-select" aria-label="Formato de exportação do histórico">
-                                    <option value="pdf">PDF</option>
-                                    <option value="json">JSON</option>
-                                    <option value="csv">CSV</option>
-                                </select>
-                                <button type="button" class="extra-button primary-small" id="exportHistoryButton">Exportar</button>
-                            </div>
+                    <div class="history-controls" id="historyControls">
+                        <input type="file" id="importHistoryInput" accept=".json,.csv,.pdf,application/json,text/csv,application/pdf" hidden>
+                        <button type="button" class="extra-button" id="importHistoryButton">Importar</button>
+                        <div class="history-export-group" id="historyExportGroup" hidden>
+                            <select id="historyExportFormat" class="history-select" aria-label="Formato de exportação do histórico">
+                                <option value="pdf">PDF</option>
+                                <option value="json">JSON</option>
+                                <option value="csv">CSV</option>
+                            </select>
+                            <button type="button" class="extra-button primary-small" id="exportHistoryButton">Exportar</button>
                         </div>
                     </div>
                 </div>

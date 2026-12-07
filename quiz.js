@@ -1,5 +1,4 @@
 const CHAVE_HISTORICO = "gamelens_sessoes";
-const CHAVE_PERFIL = "gamelens_session";
 const CHAVE_EM_CURSO = "gamelens_em_curso";
 const CHAVE_JOGADORES = "gamelens_jogadores";
 const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
@@ -10,7 +9,7 @@ let indiceCenario = 0;
 let classificacao = null;
 let registosSessao = [];
 let idSessaoAtual = null;
-let perfilAtual = null;
+let jogadorAtribuido = null;
 let estadoRetomar = null;
 const sessoesDaVisita = [];
 
@@ -22,41 +21,19 @@ function escaparHtml(texto) {
     .replaceAll('"', "&quot;");
 }
 
-// Le perfil opcional ou partida a retomar vindos no hash (para funcionar em file://)
+// Le partida a retomar vinda no hash (para funcionar em file://)
 function processarEntrada() {
   const hash = window.location.hash || "";
 
   try {
     if (hash.startsWith("#retomar=")) {
       const pacote = JSON.parse(decodeURIComponent(hash.slice(9)));
-      if (pacote && pacote.perfil && pacote.perfil.nickname) {
-        perfilAtual = pacote.perfil;
-        guardarPerfilLocal(perfilAtual);
-      }
       if (pacote && pacote.emCurso) {
         estadoRetomar = pacote.emCurso;
       }
       limparHash();
-    } else if (hash.startsWith("#perfil=")) {
-      const p = JSON.parse(decodeURIComponent(hash.slice(8)));
-      if (p && p.nickname) {
-        perfilAtual = p;
-        guardarPerfilLocal(perfilAtual);
-      }
-      limparHash();
     }
   } catch (erro) {}
-
-  if (!perfilAtual) {
-    try {
-      const lido = JSON.parse(
-        localStorage.getItem(CHAVE_PERFIL) ||
-        sessionStorage.getItem(CHAVE_PERFIL) ||
-        "null"
-      );
-      if (lido && lido.nickname) perfilAtual = lido;
-    } catch (erro) {}
-  }
 
   if (!estadoRetomar && window.location.search.includes("retomar=1")) {
     try {
@@ -71,21 +48,6 @@ function limparHash() {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   } catch (erro) {}
-}
-
-function guardarPerfilLocal(perfil) {
-  try {
-    localStorage.removeItem(CHAVE_PERFIL);
-    sessionStorage.removeItem(CHAVE_PERFIL);
-    const storage = perfil.remember === false ? sessionStorage : localStorage;
-    storage.setItem(CHAVE_PERFIL, JSON.stringify(perfil));
-  } catch (erro) {}
-}
-
-function atualizarCabecalho() {
-  const label = document.querySelector("#profileLabel");
-  if (!label) return;
-  label.textContent = perfilAtual ? "Bem-vindo, " + perfilAtual.nickname : "Jogador convidado";
 }
 
 function construirEstadoEmCurso() {
@@ -123,7 +85,6 @@ function limparProgressoEmCurso() {
 
 function atualizarLinksInicio() {
   const pacote = {
-    perfil: perfilAtual,
     sessoes: sessoesDaVisita,
     emCurso: construirEstadoEmCurso()
   };
@@ -148,6 +109,7 @@ function iniciarSessao() {
   cenariosSessao = Logica.baralharLista(dados.cenarios);
   indiceCenario = 0;
   registosSessao = [];
+  jogadorAtribuido = null;
   idSessaoAtual = "sessao_" + Date.now();
   classificacao = Logica.criarClassificacao(dados);
 
@@ -265,10 +227,6 @@ function guardarRegistoDoCenario() {
     correto: identificado.id === correto.id,
     hora: hora
   });
-
-  if (perfilAtual) {
-    guardarSessaoNoHistorico(perfilAtual);
-  }
 }
 
 function guardarSessaoNoHistorico(jogador) {
@@ -380,14 +338,9 @@ function terminarSessao() {
 
   limparProgressoEmCurso();
 
-  if (perfilAtual && registosSessao.length > 0) {
-    guardarSessaoNoHistorico(perfilAtual);
-  }
-
-  const nomeMostrar = perfilAtual ? perfilAtual.nickname : "Jogador convidado";
   document.querySelector("#summaryScoreTitle").textContent = est.percentagemAcerto + "% de acerto";
   document.querySelector("#resultSummary").textContent =
-    "Jogador: " + nomeMostrar + " | " + est.corretos + " corretos em " + est.total + " cenários classificados.";
+    est.corretos + " corretos em " + est.total + " cenários classificados.";
   document.querySelector("#summaryCorrectCount").textContent = est.corretos + " / " + est.total + " corretos";
   document.querySelector("#summaryPercent").textContent = est.percentagemAcerto + "%";
   document.querySelector("#answeredCount").textContent = est.total + " cenários";
@@ -401,16 +354,9 @@ function terminarSessao() {
     const status = document.querySelector("#saveScoreStatus");
     const feedback = document.querySelector("#saveScoreFeedback");
     feedback.hidden = true;
-
-    if (perfilAtual) {
-      nameInput.value = perfilAtual.name || "";
-      nickInput.value = perfilAtual.nickname || "";
-      status.textContent = "Guardado para " + perfilAtual.nickname + " · podes atribuir a outro jogador";
-    } else {
-      nameInput.value = "";
-      nickInput.value = "";
-      status.textContent = "Indica o teu nome e alcunha para entrar no ranking";
-    }
+    nameInput.value = jogadorAtribuido ? jogadorAtribuido.name : "";
+    nickInput.value = jogadorAtribuido ? jogadorAtribuido.nickname : "";
+    status.textContent = "Indica o teu nome e alcunha para registar no placar";
   }
 
   document.querySelector("#familyChartList").innerHTML = est.porFamilia
@@ -458,7 +404,7 @@ function descarregarFicheiro(nome, conteudo, tipo) {
 function exportarResultados() {
   const formato = document.querySelector("#exportFormat").value;
   const est = Logica.calcularEstatisticas(dados, registosSessao);
-  const nome = perfilAtual ? perfilAtual.nickname : "Jogador";
+  const nome = jogadorAtribuido ? jogadorAtribuido.nickname : "Jogador";
 
   if (formato === "json") {
     const pacote = {
@@ -544,10 +490,8 @@ document.querySelector("#saveScoreForm").addEventListener("submit", function (ev
     return;
   }
 
-  perfilAtual = { name: nome, nickname: alcunha, remember: true };
-  guardarPerfilLocal(perfilAtual);
-  atualizarCabecalho();
-  guardarSessaoNoHistorico(perfilAtual);
+  jogadorAtribuido = { name: nome, nickname: alcunha };
+  guardarSessaoNoHistorico(jogadorAtribuido);
 
   try {
     const lista = JSON.parse(localStorage.getItem(CHAVE_JOGADORES) || "[]");
@@ -561,7 +505,7 @@ document.querySelector("#saveScoreForm").addEventListener("submit", function (ev
   const est = Logica.calcularEstatisticas(dados, registosSessao);
   document.querySelector("#resultSummary").textContent =
     "Jogador: " + alcunha + " | " + est.corretos + " corretos em " + est.total + " cenários classificados.";
-  document.querySelector("#saveScoreStatus").textContent = "Atribuído a " + alcunha;
+  document.querySelector("#saveScoreStatus").textContent = "Guardado para " + alcunha;
   feedback.className = "save-score-feedback";
   feedback.textContent = "Pontuação guardada no placar para " + alcunha + ".";
   feedback.hidden = false;
@@ -589,7 +533,6 @@ document.querySelector("#exportButton").addEventListener("click", exportarResult
 
 window.addEventListener("DOMContentLoaded", async function () {
   processarEntrada();
-  atualizarCabecalho();
   dados = await carregarDados();
 
   if (estadoRetomar) {
