@@ -151,11 +151,32 @@ function retomarSessao(salva) {
   }
 }
 
+function atualizarPontuacaoEmJogo() {
+  const el = document.querySelector("#liveScore");
+  if (!el) return;
+  let totalPontos = 0;
+  for (let i = 0; i < registosSessao.length; i++) {
+    const r = registosSessao[i];
+    totalPontos += typeof r.pontos === "number"
+      ? r.pontos
+      : Logica.calcularPontosCenario(r.correto, Boolean(r.usouDica));
+  }
+  el.textContent = totalPontos + " pts";
+}
+
+function atualizarEstadoDica() {
+  const aberta = Boolean(classificacao && classificacao.usouDica);
+  document.querySelector("#hintButton").classList.toggle("d-none", aberta);
+  document.querySelector("#hintConfirm").classList.add("d-none");
+  document.querySelector("#hintPanel").classList.toggle("d-none", !aberta);
+}
+
 function mostrarCenarioAtual() {
   const cenario = cenariosSessao[indiceCenario];
   const numero = indiceCenario + 1;
   const total = cenariosSessao.length;
 
+  atualizarPontuacaoEmJogo();
   document.querySelector("#scenarioCount").textContent = "Jogo misterioso " + numero + " de " + total;
   document.querySelector("#progressBar").style.width = Math.round((numero / total) * 100) + "%";
   document.querySelector("#scenarioTitle").textContent = "Jogo misterioso #" + numero;
@@ -177,7 +198,7 @@ function mostrarPerguntaAtual() {
   document.querySelector("#questionStep").textContent = "Pergunta " + numeroDecisao;
   document.querySelector("#questionText").textContent = textoPergunta;
   document.querySelector("#hintText").textContent = noAtual.dica || "Observa com atenção o objetivo principal descrito no cenário.";
-  document.querySelector("#hintBox").open = false;
+  atualizarEstadoDica();
 
   const possiveis = Logica.obterGenerosPossiveis(dados, classificacao.noAtualId);
   document.querySelector("#candidatesCount").textContent = possiveis.length + " restantes";
@@ -197,6 +218,7 @@ function responder(valor) {
 
   if (classificacao.generoFinalId !== null) {
     guardarRegistoDoCenario();
+    atualizarPontuacaoEmJogo();
     mostrarResultadoDoCenario();
   } else {
     mostrarPerguntaAtual();
@@ -530,11 +552,21 @@ document.querySelector("#saveScoreForm").addEventListener("submit", function (ev
   feedback.hidden = false;
 });
 
-document.querySelector("#hintBox").addEventListener("toggle", function () {
-  if (this.open && classificacao && !classificacao.usouDica) {
-    classificacao.usouDica = true;
-    guardarProgressoEmCurso();
-  }
+document.querySelector("#hintButton").addEventListener("click", function () {
+  document.querySelector("#hintButton").classList.add("d-none");
+  document.querySelector("#hintConfirm").classList.remove("d-none");
+});
+
+document.querySelector("#cancelHintButton").addEventListener("click", function () {
+  document.querySelector("#hintConfirm").classList.add("d-none");
+  document.querySelector("#hintButton").classList.remove("d-none");
+});
+
+document.querySelector("#confirmHintButton").addEventListener("click", function () {
+  if (!classificacao) return;
+  classificacao.usouDica = true;
+  atualizarEstadoDica();
+  guardarProgressoEmCurso();
 });
 
 document.querySelector("#yesButton").addEventListener("click", function () { responder("sim"); });

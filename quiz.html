@@ -29,6 +29,7 @@
         <section class="quiz-stage" id="quizStage">
             <div class="progress-row">
                 <span id="scenarioCount">Jogo misterioso 1 de 16</span>
+                <span class="live-score" id="liveScore">0 pts</span>
                 <span id="stepCount">Pergunta 1</span>
             </div>
             <div class="quiz-progress" role="progressbar" aria-label="Progresso da sessão">
@@ -61,10 +62,20 @@
                     <button type="button" class="answer-button answer-no" id="noButton">Não</button>
                 </div>
 
-                <details class="hint-box" id="hintBox">
-                    <summary>Precisas de ajuda? Ver dica (vale 50 pts em vez de 100)</summary>
-                    <p id="hintText"></p>
-                </details>
+                <div class="hint-area" id="hintArea">
+                    <button type="button" class="hint-button" id="hintButton">Pedir dica (-50% pontos)</button>
+                    <div class="hint-confirm d-none" id="hintConfirm" role="alert">
+                        <p>Tens a certeza que queres abrir a dica? Se confirmares, este jogo misterioso passa a valer <strong>50 pontos</strong> em vez de 100, e a dica fica aberta até terminares este jogo.</p>
+                        <div class="hint-confirm-actions">
+                            <button type="button" class="hint-confirm-yes" id="confirmHintButton">Sim, mostrar dica</button>
+                            <button type="button" class="hint-confirm-no" id="cancelHintButton">Cancelar</button>
+                        </div>
+                    </div>
+                    <div class="hint-panel d-none" id="hintPanel">
+                        <span class="hint-panel-label">Dica ativa (este jogo vale 50 pts)</span>
+                        <p id="hintText"></p>
+                    </div>
+                </div>
 
                 <div class="question-actions">
                     <button type="button" class="text-button" id="backButton" disabled>← Voltar atrás</button>
