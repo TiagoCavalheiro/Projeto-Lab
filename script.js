@@ -119,7 +119,7 @@ function desenharGeneros(dados) {
       return c.generoCorreto === genero.id;
     });
 
-    const ilustracao = cenario ? cenario.ilustracao : "assets/ilustracoes/c01.svg";
+    const ilustracao = cenario ? cenario.ilustracao : "assets/generos/01-tiro.jpg";
     const alt = cenario ? cenario.alt : genero.nome;
 
     html +=
@@ -134,18 +134,18 @@ function desenharGeneros(dados) {
 }
 
 function desenharCreditos(dados) {
-  const corpo = document.querySelector("#creditsTableBody");
-  if (!corpo) return;
+  const box = document.querySelector("#creditsBox");
+  if (!box || !dados.creditos) return;
 
-  const lista = dados.creditos || [];
-  let html = "";
-  for (let i = 0; i < lista.length; i++) {
-    html +=
-      "<tr><td>" + escaparHtml(lista[i].recurso) + "</td>" +
-      "<td>" + escaparHtml(lista[i].autoria) + "</td>" +
-      "<td>" + escaparHtml(lista[i].licenca) + "</td></tr>";
-  }
-  corpo.innerHTML = html;
+  const grupo = dados.creditos.grupo || "";
+  const alunos = Array.isArray(dados.creditos.alunos) ? dados.creditos.alunos : [];
+  const nomes = alunos.length > 1
+    ? alunos.slice(0, -1).join(", ") + " e " + alunos[alunos.length - 1]
+    : alunos.join("");
+
+  box.innerHTML =
+    "<strong>" + escaparHtml(grupo) + "</strong>" +
+    "<span>" + escaparHtml(nomes) + "</span>";
 }
 
 function guardarHistorico(lista) {

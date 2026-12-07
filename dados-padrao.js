@@ -1,4 +1,3 @@
-// Copia embutida de dados.json para funcionar tambem quando aberto via file://
 window.DADOS_PADRAO = {
   "titulo": "Chave Dicotómica de Géneros de Videojogos",
   "versao": "1.0",
@@ -638,11 +637,14 @@ window.DADOS_PADRAO = {
       }
     }
   },
-  "creditos": [
-    {
-      "recurso": "GameLens (código, cenários e árvore de decisão)",
-      "autoria": "Rui Pereira, Tiago Silva, Caio Souza, Rafael Louro e Tiago Cavalheiro",
-      "licenca": "Grupo 3 (ESTGA-UA)"
-    }
-  ]
+  "creditos": {
+    "grupo": "Grupo 3",
+    "alunos": [
+      "Rui Pereira",
+      "Tiago Silva",
+      "Caio Souza",
+      "Rafael Louro",
+      "Tiago Cavalheiro"
+    ]
+  }
 };

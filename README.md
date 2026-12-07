@@ -1,11 +1,11 @@
 # GameLens - Chave Dicotómica de Géneros de Videojogos
 
-Ferramenta web desenvolvida em Laboratórios de Informática (Licenciatura em Engenharia Informática Aplicada, ESTGA-UA, Grupo 3) para identificar géneros de videojogos através de uma chave dicotómica binária.
+Aplicação web desenvolvida pelo Grupo 3 para identificar géneros de videojogos através de uma chave dicotómica binária.
 
 ## Como abrir e testar
 
 - **Abrir diretamente**: abre `index.html` no navegador.
-- **Servidor local (recomendado para ler `dados.json` diretamente)**:
+- **Servidor local (opcional)**:
   ```bash
   python3 -m http.server 8000
   ```
@@ -15,13 +15,14 @@ Ferramenta web desenvolvida em Laboratórios de Informática (Licenciatura em En
   node tests/testes.js
   ```
 
-## Estrutura do projeto (guia rápido para explicar)
+## Estrutura do projeto
 
-- `index.html`, `style.css`, `script.js`: página inicial do GameLens com os 16 géneros (4 famílias), histórico de sessões, carregador/validador de ficheiros JSON e tabela de créditos.
-- `login.html`, `login.css`, `login.js`: criação de perfil opcional (nome e alcunha guardados apenas no dispositivo).
-- `quiz.html`, `quiz.css`, `quiz.js`: ecrã da chave dicotómica (cenário de jogabilidade, perguntas de Sim/Não, dica opcional, recuar/reiniciar, resumo com gráfico por família, tabela de observações e exportação em PDF, JSON e CSV).
-- `dados.json`: ficheiro de dados separado do código com as 4 famílias, os 16 géneros, os 16 cenários e a árvore dicotómica.
-- `dados-padrao.js`: cópia automática de `dados.json` usada apenas como alternativa se `index.html` for aberto diretamente sem servidor local.
-- `logica.js`: regras puras sem HTML (validador de JSON, baralhar cenários, percorrer/recuar na árvore e calcular estatísticas).
-- `assets/ilustracoes/`: 16 ilustrações SVG originais para os cenários.
-- `tests/testes.js`: 8 testes automáticos para a lógica de classificação, validação e estatísticas.
+- `index.html`, `style.css`, `script.js`: página inicial com os 16 géneros (4 famílias), ranking de jogadores, histórico clicável (Pessoal e Geral), importação/exportação em PDF, JSON e CSV, e créditos.
+- `login.html`, `login.css`, `login.js`: seleção de jogador em modo arcade (nome, alcunha e jogadores recentes guardados localmente).
+- `quiz.html`, `quiz.css`, `quiz.js`: ecrã da chave dicotómica (jogo misterioso, perguntas variadas de Sim/Não, dica opcional, lista de géneros restantes, recuar/reiniciar, resumo com gráfico por família, tabela de observações e exportação).
+- `dados.json`: dados da aplicação separados do código (4 famílias, 16 géneros, 16 cenários e árvore dicotómica).
+- `dados-padrao.js`: cópia automática de `dados.json` usada como alternativa ao abrir `index.html` diretamente sem servidor.
+- `logica.js`: regras puras sem HTML (validação, baralhar cenários, percorrer/recuar na árvore e estatísticas).
+- `ajuda.js`: janela de ajuda ("?") presente na página inicial e no jogo.
+- `assets/`: logótipo, fundo principal e imagens dos 16 géneros.
+- `tests/testes.js`: 9 testes automáticos para a lógica de classificação, validação e estatísticas.
