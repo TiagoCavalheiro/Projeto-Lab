@@ -118,19 +118,51 @@ function desenharCreditos(dados) {
 }
 
 // 4. Desenhar o historico de sessoes anteriores e comparacao (RF.14)
+function lerHistoricoSeguro() {
+  try {
+    const bruto = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]");
+    if (!Array.isArray(bruto)) return [];
+    return bruto
+      .filter(function (item) {
+        return item && typeof item === "object" && Number(item.total) > 0;
+      })
+      .map(function (item) {
+        const total = Number(item.total) || 0;
+        const corretos = Number(item.corretos) || 0;
+        const percentagem =
+          typeof item.percentagemAcerto === "number"
+            ? item.percentagemAcerto
+            : Math.round((corretos / total) * 100);
+        return {
+          utilizador: item.utilizador || "Convidado",
+          data: item.data || "",
+          total: total,
+          corretos: corretos,
+          percentagemAcerto: percentagem
+        };
+      });
+  } catch (erro) {
+    return [];
+  }
+}
+
 function desenharHistorico() {
   const historyEmpty = document.querySelector("#historyEmpty");
   const comparison = document.querySelector("#historyComparison");
+  const clearBtn = document.querySelector("#clearHistoryButton");
   if (!historyEmpty) return;
 
-  const history = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]");
+  const history = lerHistoricoSeguro();
 
   if (!history.length) {
     historyEmpty.className = "history-empty";
     historyEmpty.innerHTML = "<p>Ainda não existem sessões guardadas neste dispositivo.</p>";
     if (comparison) comparison.textContent = "";
+    if (clearBtn) clearBtn.hidden = true;
     return;
   }
+
+  if (clearBtn) clearBtn.hidden = false;
 
   if (comparison && history.length >= 2) {
     const diff = history[0].percentagemAcerto - history[1].percentagemAcerto;
@@ -151,8 +183,8 @@ function desenharHistorico() {
       '<article class="history-item">' +
       '<div class="history-item-main">' +
       '<span class="history-number">' + numero + "</span>" +
-      "<div>" +
-      "<strong>" + escaparHtml(item.utilizador) + " (" + item.corretos + "/" + item.total + " corretos)</strong>" +
+      '<div class="history-meta">' +
+      "<strong>" + escaparHtml(item.utilizador) + " · " + item.corretos + "/" + item.total + " corretos</strong>" +
       "<small>" + escaparHtml(item.data) + "</small>" +
       "</div>" +
       "</div>" +
@@ -160,6 +192,14 @@ function desenharHistorico() {
       "</article>";
   }
   historyEmpty.innerHTML = html;
+}
+
+const clearHistoryButton = document.querySelector("#clearHistoryButton");
+if (clearHistoryButton) {
+  clearHistoryButton.addEventListener("click", function () {
+    localStorage.removeItem(CHAVE_HISTORICO);
+    desenharHistorico();
+  });
 }
 
 // 5. Carregar e validar ficheiro JSON de regras (RF.13 e RNF.8)
@@ -215,10 +255,20 @@ if (resetRulesButton) {
   });
 }
 
-// Iniciar pagina
+// Iniciar pagina e atualizar historico sempre que regressa de quiz.html
 window.addEventListener("DOMContentLoaded", async function () {
   const dados = await carregarDados();
   desenharGeneros(dados);
   desenharCreditos(dados);
   desenharHistorico();
+});
+
+window.addEventListener("pageshow", function () {
+  desenharHistorico();
+});
+
+window.addEventListener("storage", function (event) {
+  if (event.key === CHAVE_HISTORICO) {
+    desenharHistorico();
+  }
 });

@@ -11,7 +11,7 @@ let cenariosSessao = [];
 let indiceCenario = 0;
 let classificacao = null;
 let registosSessao = [];
-let sessaoGuardada = false;
+let idSessaoAtual = null;
 
 // Ler perfil do utilizador (opcional - RF.1)
 const storedSession = JSON.parse(
@@ -58,7 +58,7 @@ function iniciarSessao() {
   cenariosSessao = Logica.baralharLista(dados.cenarios);
   indiceCenario = 0;
   registosSessao = [];
-  sessaoGuardada = false;
+  idSessaoAtual = "sessao_" + Date.now();
   classificacao = Logica.criarClassificacao(dados);
 
   document.querySelector("#resultsStage").classList.add("d-none");
@@ -147,6 +147,47 @@ function guardarRegistoDoCenario() {
     correto: acertou,
     hora: hora
   });
+
+  guardarSessaoNoHistorico();
+}
+
+// Guarda ou atualiza a sessao atual no localStorage a cada cenario classificado
+function guardarSessaoNoHistorico() {
+  if (registosSessao.length === 0) return;
+
+  const est = Logica.calcularEstatisticas(dados, registosSessao);
+  const entrada = {
+    id: idSessaoAtual,
+    data: new Date().toLocaleString("pt-PT"),
+    utilizador: nomeUtilizador,
+    total: est.total,
+    corretos: est.corretos,
+    percentagemAcerto: est.percentagemAcerto
+  };
+
+  let historico = [];
+  try {
+    historico = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]");
+    if (!Array.isArray(historico)) historico = [];
+  } catch (erro) {
+    historico = [];
+  }
+
+  const indiceExistente = historico.findIndex(function (item) {
+    return item && item.id === idSessaoAtual;
+  });
+
+  if (indiceExistente >= 0) {
+    historico[indiceExistente] = entrada;
+  } else {
+    historico.unshift(entrada);
+  }
+
+  try {
+    localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(historico.slice(0, 30)));
+  } catch (erro) {
+    // Ignorar se o navegador bloquear localStorage
+  }
 }
 
 function mostrarResultadoDoCenario() {
@@ -202,19 +243,7 @@ function proximoCenario() {
 // Mostrar resumo, grafico e tabela (RF.2, RF.10, RF.11)
 function terminarSessao() {
   const est = Logica.calcularEstatisticas(dados, registosSessao);
-
-  if (!sessaoGuardada && registosSessao.length > 0) {
-    const historico = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]");
-    historico.unshift({
-      data: new Date().toLocaleString("pt-PT"),
-      utilizador: nomeUtilizador,
-      total: est.total,
-      corretos: est.corretos,
-      percentagemAcerto: est.percentagemAcerto
-    });
-    localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(historico.slice(0, 30)));
-    sessaoGuardada = true;
-  }
+  guardarSessaoNoHistorico();
 
   document.querySelector("#quizStage").classList.add("d-none");
   document.querySelector("#resultsStage").classList.remove("d-none");

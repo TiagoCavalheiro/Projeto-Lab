@@ -42,7 +42,7 @@
                     <div class="hero-content">
                         <span class="hero-kicker">Chave dicotómica</span>
                         <h1>Descobre o género de cada jogo.</h1>
-                        <p>Lê a descrição de um jogo misterioso e responde a 4 perguntas de Sim ou Não para eliminar opções até chegar ao género certo.</p>
+                        <p>Lê a descrição de um jogo misterioso e responde a perguntas de Sim ou Não para eliminar opções até chegar ao género certo.</p>
                         <div class="divBotoes">
                             <button class="Botaoprimario" id="startQuizButton" type="button">Começar partida <span>→</span></button>
                             <button class="Botaosecundario" id="heroHelpButton" type="button">Como funciona?</button>
@@ -70,6 +70,7 @@
                         <span class="section-kicker">A tua atividade</span>
                         <h2 class="tituloSecao">Histórico de sessões</h2>
                     </div>
+                    <button type="button" class="extra-button history-clear-btn" id="clearHistoryButton" hidden>Limpar histórico</button>
                 </div>
                 <p class="extra-note" id="historyComparison"></p>
                 <div class="history-empty" id="historyEmpty">
@@ -89,9 +90,9 @@
                     <div id="validationFeedback" class="validation-box" role="alert"></div>
                 </div>
 
-                <!-- Tabela de créditos das ilustrações (RNF.10) -->
+                <!-- Tabela de créditos (RNF.10) -->
                 <div class="extra-panel">
-                    <h3>Créditos das ilustrações e conteúdos</h3>
+                    <h3>Créditos</h3>
                     <table class="extra-table">
                         <thead>
                             <tr>
@@ -118,8 +119,8 @@
                 </p>
                 <ol class="help-steps">
                     <li><strong>Lê o cenário:</strong> aparece uma descrição de jogabilidade (sem dizer o nome nem o género do jogo).</li>
-                    <li><strong>Responde Sim ou Não:</strong> em 4 perguntas rápidas vais filtrando as possibilidades. Se precisares, abre a dica.</li>
-                    <li><strong>Confirma o resultado:</strong> no fim das 4 respostas vês o género a que chegaste, se acertaste e exemplos de jogos desse género.</li>
+                    <li><strong>Responde Sim ou Não:</strong> vais eliminando géneros a cada pergunta até sobrar apenas um. Se precisares, abre a dica.</li>
+                    <li><strong>Confirma o resultado:</strong> no fim das perguntas vês o género a que chegaste, se acertaste e exemplos de jogos desse género.</li>
                     <li><strong>Vê as estatísticas:</strong> podes terminar quando quiseres para ver o teu acerto por família e exportar em PDF, JSON ou CSV.</li>
                 </ol>
             </div>

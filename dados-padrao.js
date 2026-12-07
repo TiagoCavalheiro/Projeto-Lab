@@ -640,11 +640,6 @@ window.DADOS_PADRAO = {
   },
   "creditos": [
     {
-      "recurso": "Imagens dos 16 géneros (assets/generos/)",
-      "autoria": "Grupo 3 (GameLens)",
-      "licenca": "Acervo do projeto"
-    },
-    {
       "recurso": "Textos dos cenários e árvore de decisão",
       "autoria": "Grupo 3 (ESTGA-UA)",
       "licenca": "Original"
