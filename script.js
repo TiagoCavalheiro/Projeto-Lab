@@ -1,5 +1,4 @@
 const CHAVE_HISTORICO = "gamelens_sessoes";
-const CHAVE_REGRAS_JSON = "gamelens_dados_json";
 const CHAVE_PERFIL = "gamelens_session";
 const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
@@ -95,15 +94,6 @@ function atualizarCabecalhoPerfil(perfil) {
 }
 
 async function carregarDados() {
-  try {
-    const guardado = localStorage.getItem(CHAVE_REGRAS_JSON);
-    if (guardado) {
-      const jsonGuardado = JSON.parse(guardado);
-      if (Logica.validarDados(jsonGuardado).valido) return jsonGuardado;
-      localStorage.removeItem(CHAVE_REGRAS_JSON);
-    }
-  } catch (erro) {}
-
   try {
     const resposta = await fetch("dados.json");
     if (!resposta.ok) throw new Error();
@@ -295,7 +285,7 @@ function desenharRanking() {
 function desenharHistorico(sessaoNova) {
   const container = document.querySelector("#historyEmpty");
   const comparison = document.querySelector("#historyComparison");
-  const controls = document.querySelector("#historyControls");
+  const exportGroup = document.querySelector("#historyExportGroup");
   if (!container) return;
 
   historicoAtual = lerHistoricoSeguro(sessaoNova);
@@ -310,11 +300,11 @@ function desenharHistorico(sessaoNova) {
         ? "<p>Ainda não tens sessões guardadas nesta conta.</p>"
         : "<p>Ainda não existem sessões guardadas neste dispositivo.</p>";
     if (comparison) comparison.textContent = "";
-    if (controls) controls.hidden = true;
+    if (exportGroup) exportGroup.hidden = true;
     return;
   }
 
-  if (controls) controls.hidden = false;
+  if (exportGroup) exportGroup.hidden = false;
 
   if (comparison) {
     if (visivel.length >= 2) {
@@ -503,6 +493,262 @@ function exportarHistoricoVisivel() {
   janela.print();
 }
 
+function mostrarFeedbackImportacao(texto, ok) {
+  const box = document.querySelector("#importFeedback");
+  if (!box) return;
+  box.className = "validation-box " + (ok ? "is-ok" : "is-error");
+  box.textContent = texto;
+}
+
+function lerLinhasCsv(texto) {
+  const limpo = texto.replace(/^\uFEFF/, "").trim();
+  if (!limpo) return [];
+
+  const linhas = [];
+  let linhaAtual = [];
+  let campo = "";
+  let dentroAspas = false;
+
+  for (let i = 0; i < limpo.length; i++) {
+    const ch = limpo[i];
+    if (dentroAspas) {
+      if (ch === '"' && limpo[i + 1] === '"') {
+        campo += '"';
+        i++;
+      } else if (ch === '"') {
+        dentroAspas = false;
+      } else {
+        campo += ch;
+      }
+    } else if (ch === '"') {
+      dentroAspas = true;
+    } else if (ch === ",") {
+      linhaAtual.push(campo.trim());
+      campo = "";
+    } else if (ch === "\n") {
+      linhaAtual.push(campo.trim());
+      linhas.push(linhaAtual);
+      linhaAtual = [];
+      campo = "";
+    } else if (ch !== "\r") {
+      campo += ch;
+    }
+  }
+  linhaAtual.push(campo.trim());
+  linhas.push(linhaAtual);
+  return linhas;
+}
+
+function extrairSessoesDeJson(texto) {
+  const dados = JSON.parse(texto);
+  if (Array.isArray(dados)) return dados;
+  if (dados && Array.isArray(dados.sessoes)) return dados.sessoes;
+
+  if (dados && dados.estatisticas && Array.isArray(dados.registos)) {
+    return [{
+      id: "imp_" + Date.now(),
+      data: dados.data ? new Date(dados.data).toLocaleString("pt-PT") : new Date().toLocaleString("pt-PT"),
+      utilizador: dados.utilizador || "Jogador",
+      nomeCompleto: "",
+      total: Number(dados.estatisticas.total) || dados.registos.length,
+      corretos: Number(dados.estatisticas.corretos) || 0,
+      percentagemAcerto: Number(dados.estatisticas.percentagemAcerto) || 0,
+      porFamilia: Array.isArray(dados.estatisticas.porFamilia) ? dados.estatisticas.porFamilia : [],
+      registos: dados.registos
+    }];
+  }
+  return [];
+}
+
+function extrairSessoesDeCsv(texto) {
+  const linhas = lerLinhasCsv(texto);
+  if (linhas.length < 2) return [];
+
+  const cabecalho = linhas[0].map(function (c) { return c.toLowerCase(); });
+  const sessoes = [];
+
+  if (cabecalho.includes("utilizador") && cabecalho.includes("corretos") && cabecalho.includes("total")) {
+    const idxData = cabecalho.indexOf("data");
+    const idxUser = cabecalho.indexOf("utilizador");
+    const idxNome = cabecalho.indexOf("nome");
+    const idxCorretos = cabecalho.indexOf("corretos");
+    const idxTotal = cabecalho.indexOf("total");
+    const idxAcerto = cabecalho.findIndex(function (c) { return c.startsWith("acerto"); });
+
+    for (let i = 1; i < linhas.length; i++) {
+      const col = linhas[i];
+      const total = Number(col[idxTotal]);
+      if (!(total > 0)) continue;
+      const corretos = Number(col[idxCorretos]) || 0;
+      const acerto = idxAcerto >= 0 && col[idxAcerto] !== "" ? Number(col[idxAcerto]) : Math.round((corretos / total) * 100);
+      sessoes.push({
+        id: "imp_csv_" + Date.now() + "_" + i,
+        data: idxData >= 0 ? col[idxData] : "",
+        utilizador: idxUser >= 0 && col[idxUser] ? col[idxUser] : "Jogador",
+        nomeCompleto: idxNome >= 0 ? col[idxNome] : "",
+        corretos: corretos,
+        total: total,
+        percentagemAcerto: acerto,
+        porFamilia: [],
+        registos: []
+      });
+    }
+    return sessoes;
+  }
+
+  if (cabecalho.includes("cenario") && cabecalho.includes("correto")) {
+    const perfil = lerPerfilAtual();
+    const registos = [];
+    let corretos = 0;
+
+    for (let i = 1; i < linhas.length; i++) {
+      const col = linhas[i];
+      if (col.length < 5) continue;
+      const acertou = col[4].toLowerCase() === "sim" || col[4].toLowerCase() === "correto";
+      if (acertou) corretos++;
+      registos.push({
+        cenarioTitulo: col[0],
+        familiaNome: col[1],
+        generoIdentificadoNome: col[2],
+        generoCorretoNome: col[3],
+        correto: acertou,
+        hora: col[5] || ""
+      });
+    }
+
+    if (registos.length > 0) {
+      sessoes.push({
+        id: "imp_csv_sessao_" + Date.now(),
+        data: new Date().toLocaleString("pt-PT"),
+        utilizador: perfil ? perfil.nickname : "Jogador",
+        nomeCompleto: perfil ? perfil.name : "",
+        corretos: corretos,
+        total: registos.length,
+        percentagemAcerto: Math.round((corretos / registos.length) * 100),
+        porFamilia: [],
+        registos: registos
+      });
+    }
+  }
+
+  return sessoes;
+}
+
+function carregarPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise(function (resolve, reject) {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+    script.onload = function () {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+      resolve(window.pdfjsLib);
+    };
+    script.onerror = function () {
+      reject(new Error("Sem ligação para carregar o leitor de PDF."));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+async function extrairSessoesDePdf(ficheiro) {
+  const pdfjsLib = await carregarPdfJs();
+  const buffer = await ficheiro.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+
+  let textoCompleto = "";
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const pagina = await pdf.getPage(p);
+    const conteudo = await pagina.getTextContent();
+    textoCompleto += conteudo.items.map(function (it) { return it.str; }).join(" ") + "\n";
+  }
+
+  const sessoes = [];
+  const regexHistorico = /(\d{2}\/\d{2}\/\d{4},?\s*\d{2}:\d{2}:\d{2})\s+(.+?)\s+(\d+)\s*\/\s*(\d+)\s+(\d+)%/g;
+  let match;
+  let idx = 0;
+
+  while ((match = regexHistorico.exec(textoCompleto)) !== null) {
+    const total = Number(match[4]);
+    if (!(total > 0)) continue;
+    sessoes.push({
+      id: "imp_pdf_" + Date.now() + "_" + idx++,
+      data: match[1].trim(),
+      utilizador: match[2].trim(),
+      nomeCompleto: "",
+      corretos: Number(match[3]) || 0,
+      total: total,
+      percentagemAcerto: Number(match[5]) || 0,
+      porFamilia: [],
+      registos: []
+    });
+  }
+
+  if (sessoes.length === 0) {
+    const regexResumo = /Utilizador:\s*(.+?)\s*\|\s*Classificados:\s*(\d+)\s*\|\s*Corretos:\s*(\d+)\s*\|\s*Acerto:\s*(\d+)%/i;
+    const resumo = textoCompleto.match(regexResumo);
+    if (resumo && Number(resumo[2]) > 0) {
+      sessoes.push({
+        id: "imp_pdf_resumo_" + Date.now(),
+        data: new Date().toLocaleString("pt-PT"),
+        utilizador: resumo[1].trim(),
+        nomeCompleto: "",
+        total: Number(resumo[2]),
+        corretos: Number(resumo[3]) || 0,
+        percentagemAcerto: Number(resumo[4]) || 0,
+        porFamilia: [],
+        registos: []
+      });
+    }
+  }
+
+  return sessoes;
+}
+
+document.querySelector("#importHistoryButton").addEventListener("click", function () {
+  document.querySelector("#importHistoryInput").click();
+});
+
+document.querySelector("#importHistoryInput").addEventListener("change", async function (event) {
+  const ficheiro = event.target.files[0];
+  if (!ficheiro) return;
+
+  try {
+    const nome = ficheiro.name.toLowerCase();
+    let importadas = [];
+
+    if (nome.endsWith(".json")) {
+      importadas = extrairSessoesDeJson(await ficheiro.text());
+    } else if (nome.endsWith(".csv")) {
+      importadas = extrairSessoesDeCsv(await ficheiro.text());
+    } else if (nome.endsWith(".pdf")) {
+      importadas = await extrairSessoesDePdf(ficheiro);
+    } else {
+      mostrarFeedbackImportacao("Formato não suportado. Usa ficheiros JSON, CSV ou PDF exportados pelo GameLens.", false);
+      return;
+    }
+
+    if (importadas.length === 0) {
+      mostrarFeedbackImportacao("Não foram encontradas sessões válidas nesse ficheiro.", false);
+      return;
+    }
+
+    const antes = historicoAtual.length;
+    desenharHistorico(importadas);
+    const adicionadas = Math.max(0, historicoAtual.length - antes);
+    mostrarFeedbackImportacao(
+      adicionadas > 0
+        ? "Histórico importado: " + adicionadas + (adicionadas === 1 ? " sessão adicionada." : " sessões adicionadas.")
+        : "As sessões desse ficheiro já estavam guardadas no histórico.",
+      true
+    );
+  } catch (erro) {
+    mostrarFeedbackImportacao("Erro ao importar o ficheiro. Verifica se foi exportado pelo GameLens.", false);
+  } finally {
+    event.target.value = "";
+  }
+});
+
 document.querySelector("#logoutButton").addEventListener("click", function () {
   try {
     localStorage.removeItem(CHAVE_PERFIL);
@@ -532,45 +778,6 @@ document.addEventListener("keydown", function (event) {
 });
 
 document.querySelector("#exportHistoryButton").addEventListener("click", exportarHistoricoVisivel);
-
-const validationFeedback = document.querySelector("#validationFeedback");
-
-document.querySelector("#jsonFileInput").addEventListener("change", async function (event) {
-  const ficheiro = event.target.files[0];
-  if (!ficheiro) return;
-
-  try {
-    const novoJson = JSON.parse(await ficheiro.text());
-    const validacao = Logica.validarDados(novoJson);
-
-    if (!validacao.valido) {
-      const listaErros = validacao.erros.map(function (e) { return "<li>" + escaparHtml(e) + "</li>"; }).join("");
-      validationFeedback.className = "validation-box is-error";
-      validationFeedback.innerHTML = "<strong>Ficheiro rejeitado.</strong> As regras atuais mantiveram-se:<ul>" + listaErros + "</ul>";
-      return;
-    }
-
-    localStorage.setItem(CHAVE_REGRAS_JSON, JSON.stringify(novoJson));
-    desenharGeneros(novoJson);
-    desenharCreditos(novoJson);
-    validationFeedback.className = "validation-box is-ok";
-    validationFeedback.textContent = "Ficheiro JSON validado e carregado com sucesso.";
-  } catch (erro) {
-    validationFeedback.className = "validation-box is-error";
-    validationFeedback.textContent = "Erro ao ler o ficheiro JSON. Verifica a sintaxe.";
-  } finally {
-    event.target.value = "";
-  }
-});
-
-document.querySelector("#resetRulesButton").addEventListener("click", async function () {
-  localStorage.removeItem(CHAVE_REGRAS_JSON);
-  const dados = await carregarDados();
-  desenharGeneros(dados);
-  desenharCreditos(dados);
-  validationFeedback.className = "validation-box is-ok";
-  validationFeedback.textContent = "Foram repostas as regras originais (dados.json).";
-});
 
 window.addEventListener("DOMContentLoaded", async function () {
   const sessaoDoHash = processarHashInicial();

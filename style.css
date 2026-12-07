@@ -555,14 +555,16 @@ input {
   font-weight: 700;
 }
 
-.history-controls {
+.history-controls,
+.history-export-group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.history-controls[hidden] {
+.history-controls[hidden],
+.history-export-group[hidden] {
   display: none;
 }
 

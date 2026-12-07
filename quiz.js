@@ -1,5 +1,4 @@
 const CHAVE_HISTORICO = "gamelens_sessoes";
-const CHAVE_REGRAS_JSON = "gamelens_dados_json";
 const CHAVE_PERFIL = "gamelens_session";
 const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
@@ -74,15 +73,6 @@ if (perfilAtual) {
 }
 
 async function carregarDados() {
-  try {
-    const guardado = localStorage.getItem(CHAVE_REGRAS_JSON);
-    if (guardado) {
-      const jsonGuardado = JSON.parse(guardado);
-      if (Logica.validarDados(jsonGuardado).valido) return jsonGuardado;
-      localStorage.removeItem(CHAVE_REGRAS_JSON);
-    }
-  } catch (erro) {}
-
   try {
     const resposta = await fetch("dados.json");
     if (!resposta.ok) throw new Error();

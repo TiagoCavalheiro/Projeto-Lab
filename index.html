@@ -87,32 +87,24 @@
                             <button type="button" class="history-tab is-active" id="historyTabPersonal" role="tab" aria-selected="true">Pessoal</button>
                             <button type="button" class="history-tab" id="historyTabGlobal" role="tab" aria-selected="false">Geral</button>
                         </div>
-                        <div class="history-controls" id="historyControls" hidden>
-                            <select id="historyExportFormat" class="history-select" aria-label="Formato de exportação do histórico">
-                                <option value="pdf">PDF</option>
-                                <option value="json">JSON</option>
-                                <option value="csv">CSV</option>
-                            </select>
-                            <button type="button" class="extra-button primary-small" id="exportHistoryButton">Exportar</button>
+                        <div class="history-controls" id="historyControls">
+                            <input type="file" id="importHistoryInput" accept=".json,.csv,.pdf,application/json,text/csv,application/pdf" hidden>
+                            <button type="button" class="extra-button" id="importHistoryButton">Importar</button>
+                            <div class="history-export-group" id="historyExportGroup" hidden>
+                                <select id="historyExportFormat" class="history-select" aria-label="Formato de exportação do histórico">
+                                    <option value="pdf">PDF</option>
+                                    <option value="json">JSON</option>
+                                    <option value="csv">CSV</option>
+                                </select>
+                                <button type="button" class="extra-button primary-small" id="exportHistoryButton">Exportar</button>
+                            </div>
                         </div>
                     </div>
                 </div>
+                <div id="importFeedback" class="validation-box" role="alert"></div>
                 <p class="extra-note" id="historyComparison"></p>
                 <div class="history-empty" id="historyEmpty">
                     <p>Ainda não existem sessões guardadas neste dispositivo.</p>
-                </div>
-
-                <!-- Gestor de conteúdos: carregar ficheiro JSON (RF.13 / RNF.8) -->
-                <div class="extra-panel" id="regras">
-                    <h3>Carregar regras em JSON</h3>
-                    <p class="extra-note">
-                        Os géneros, cenários e perguntas vivem em <code>dados.json</code>. Podes carregar outro ficheiro JSON para testar novas regras.
-                    </p>
-                    <div class="extra-actions">
-                        <input type="file" id="jsonFileInput" accept=".json,application/json">
-                        <button type="button" class="extra-button" id="resetRulesButton">Repor regras originais</button>
-                    </div>
-                    <div id="validationFeedback" class="validation-box" role="alert"></div>
                 </div>
 
                 <!-- Tabela de créditos (RNF.10) -->
