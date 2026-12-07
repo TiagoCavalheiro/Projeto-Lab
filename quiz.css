@@ -92,27 +92,6 @@ select {
   background: rgba(74, 222, 128, 0.1);
 }
 
-.session-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 14px;
-  border-radius: 10px;
-  border: 1px solid #334155;
-  background: #1e293b;
-  font-size: 13px;
-  font-weight: 600;
-  color: #e2e8f0;
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #4ade80;
-}
-
 /* --- Contentor principal --- */
 .quiz-stage,
 .results-stage {
@@ -443,22 +422,6 @@ select {
   cursor: not-allowed;
 }
 
-.finish-button {
-  padding: 9px 16px;
-  border-radius: 8px;
-  border: 1px solid #334155;
-  background: #1e293b;
-  color: #e2e8f0;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.finish-button:hover {
-  border-color: #64748b;
-  background: #273449;
-}
-
 /* --- Resultado de cada cenario --- */
 .scenario-feedback {
   padding: 12px 16px;
@@ -731,6 +694,13 @@ select {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+}
+
+.export-note {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fda4af;
 }
 
 .export-panel label {

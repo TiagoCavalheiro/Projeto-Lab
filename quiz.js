@@ -418,6 +418,9 @@ function terminarSessao() {
   document.querySelector("#answeredCount").textContent = est.total + " cenários";
   document.querySelector("#topResultBar").style.width = est.percentagemAcerto + "%";
 
+  const exportNote = document.querySelector("#exportNote");
+  if (exportNote) exportNote.hidden = true;
+
   const saveCard = document.querySelector("#saveScoreCard");
   if (saveCard) {
     saveCard.classList.toggle("d-none", registosSessao.length === 0);
@@ -478,10 +481,61 @@ function descarregarFicheiro(nome, conteudo, tipo) {
   URL.revokeObjectURL(url);
 }
 
+function atribuirJogadorAtual(nome, alcunha) {
+  jogadorAtribuido = { name: nome, nickname: alcunha };
+  guardarSessaoNoHistorico(jogadorAtribuido);
+
+  try {
+    const lista = JSON.parse(localStorage.getItem(CHAVE_JOGADORES) || "[]");
+    const filtrada = Array.isArray(lista)
+      ? lista.filter(function (j) { return j.nickname.trim().toLowerCase() !== alcunha.toLowerCase(); })
+      : [];
+    filtrada.unshift({ name: nome, nickname: alcunha });
+    localStorage.setItem(CHAVE_JOGADORES, JSON.stringify(filtrada.slice(0, 8)));
+  } catch (erro) {}
+
+  const est = Logica.calcularEstatisticas(dados, registosSessao);
+  document.querySelector("#resultSummary").textContent =
+    "Jogador: " + alcunha + " | " + est.corretos + " corretos em " + est.total + " cenários (" + est.percentagemAcerto + "% de acerto).";
+  document.querySelector("#saveScoreStatus").textContent = "Guardado para " + alcunha;
+
+  const feedback = document.querySelector("#saveScoreFeedback");
+  feedback.className = "save-score-feedback";
+  feedback.textContent = "Pontuação (" + est.pontos + " pts) guardada no placar para " + alcunha + ".";
+  feedback.hidden = false;
+
+  const exportNote = document.querySelector("#exportNote");
+  if (exportNote) exportNote.hidden = true;
+}
+
 function exportarResultados() {
+  const exportNote = document.querySelector("#exportNote");
+  if (!jogadorAtribuido || !jogadorAtribuido.nickname) {
+    const nomeInput = document.querySelector("#scoreNameInput");
+    const nickInput = document.querySelector("#scoreNicknameInput");
+    const nomeDigitado = nomeInput ? nomeInput.value.trim() : "";
+    const alcunhaDigitada = nickInput ? nickInput.value.trim() : "";
+
+    if (nomeDigitado && alcunhaDigitada) {
+      atribuirJogadorAtual(nomeDigitado, alcunhaDigitada);
+    } else {
+      if (exportNote) {
+        exportNote.textContent = "Indica primeiro o teu nome e alcunha no placar acima para poderes exportar.";
+        exportNote.hidden = false;
+      }
+      const alvo = !nomeDigitado ? nomeInput : nickInput;
+      if (alvo) {
+        alvo.scrollIntoView({ behavior: "smooth", block: "center" });
+        alvo.focus();
+      }
+      return;
+    }
+  }
+
+  if (exportNote) exportNote.hidden = true;
   const formato = document.querySelector("#exportFormat").value;
   const est = Logica.calcularEstatisticas(dados, registosSessao);
-  const nome = jogadorAtribuido ? jogadorAtribuido.nickname : "Jogador";
+  const nome = jogadorAtribuido.nickname;
 
   if (formato === "json") {
     const pacote = {
@@ -572,25 +626,7 @@ document.querySelector("#saveScoreForm").addEventListener("submit", function (ev
     return;
   }
 
-  jogadorAtribuido = { name: nome, nickname: alcunha };
-  guardarSessaoNoHistorico(jogadorAtribuido);
-
-  try {
-    const lista = JSON.parse(localStorage.getItem(CHAVE_JOGADORES) || "[]");
-    const filtrada = Array.isArray(lista)
-      ? lista.filter(function (j) { return j.nickname.trim().toLowerCase() !== alcunha.toLowerCase(); })
-      : [];
-    filtrada.unshift({ name: nome, nickname: alcunha });
-    localStorage.setItem(CHAVE_JOGADORES, JSON.stringify(filtrada.slice(0, 8)));
-  } catch (erro) {}
-
-  const est = Logica.calcularEstatisticas(dados, registosSessao);
-  document.querySelector("#resultSummary").textContent =
-    "Jogador: " + alcunha + " | " + est.corretos + " corretos em " + est.total + " cenários (" + est.percentagemAcerto + "% de acerto).";
-  document.querySelector("#saveScoreStatus").textContent = "Guardado para " + alcunha;
-  feedback.className = "save-score-feedback";
-  feedback.textContent = "Pontuação (" + est.pontos + " pts) guardada no placar para " + alcunha + ".";
-  feedback.hidden = false;
+  atribuirJogadorAtual(nome, alcunha);
 });
 
 document.querySelector("#hintButton").addEventListener("click", function () {
