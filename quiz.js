@@ -1,10 +1,6 @@
-// ============================================================================
-// quiz.js
-// Controla a sessao de classificacao em quiz.html usando as funcoes de logica.js.
-// ============================================================================
-
 const CHAVE_HISTORICO = "gamelens_sessoes";
 const CHAVE_REGRAS_JSON = "gamelens_dados_json";
+const CHAVE_PERFIL = "gamelens_session";
 const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
 let dados = null;
@@ -14,16 +10,23 @@ let classificacao = null;
 let registosSessao = [];
 let idSessaoAtual = null;
 
-// Ler perfil obrigatorio (nome e alcunha) via hash (#perfil=...) ou armazenamento local
+function escaparHtml(texto) {
+  return String(texto)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function lerPerfilObrigatorio() {
   let perfil = null;
 
   try {
-    if (window.location.hash && window.location.hash.indexOf("#perfil=") === 0) {
+    if (window.location.hash.startsWith("#perfil=")) {
       perfil = JSON.parse(decodeURIComponent(window.location.hash.slice(8)));
       if (perfil && perfil.name && perfil.nickname) {
         const storage = perfil.remember === false ? sessionStorage : localStorage;
-        storage.setItem("gamelens_session", JSON.stringify(perfil));
+        storage.setItem(CHAVE_PERFIL, JSON.stringify(perfil));
       }
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -36,8 +39,8 @@ function lerPerfilObrigatorio() {
   if (!perfil) {
     try {
       perfil = JSON.parse(
-        localStorage.getItem("gamelens_session") ||
-        sessionStorage.getItem("gamelens_session") ||
+        localStorage.getItem(CHAVE_PERFIL) ||
+        sessionStorage.getItem(CHAVE_PERFIL) ||
         "null"
       );
     } catch (erro) {
@@ -57,51 +60,37 @@ const perfilAtual = lerPerfilObrigatorio();
 const nomeUtilizador = perfilAtual ? perfilAtual.nickname : "";
 const nomeCompletoUtilizador = perfilAtual ? perfilAtual.name : "";
 
+function atualizarLinksInicio(hashExtra) {
+  const links = document.querySelectorAll('a[href^="index.html"]');
+  for (let i = 0; i < links.length; i++) {
+    links[i].setAttribute("href", "index.html" + hashExtra);
+  }
+}
+
 if (perfilAtual) {
   document.querySelector("#profileLabel").textContent = "Bem-vindo, " + nomeUtilizador;
-  try {
-    const hashPerfil = "#perfil=" + encodeURIComponent(JSON.stringify(perfilAtual));
-    const linksInicio = document.querySelectorAll('a[href^="index.html"]');
-    for (let i = 0; i < linksInicio.length; i++) {
-      linksInicio[i].setAttribute("href", "index.html" + hashPerfil);
-    }
-  } catch (erro) {
-    // Ignorar
-  }
+  atualizarLinksInicio("#perfil=" + encodeURIComponent(JSON.stringify(perfilAtual)));
 }
 
-function escaparHtml(texto) {
-  return String(texto)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-// Carregar dados.json (ou regras personalizadas validadas)
 async function carregarDados() {
-  const guardado = localStorage.getItem(CHAVE_REGRAS_JSON);
-  if (guardado) {
-    try {
+  try {
+    const guardado = localStorage.getItem(CHAVE_REGRAS_JSON);
+    if (guardado) {
       const jsonGuardado = JSON.parse(guardado);
-      if (Logica.validarDados(jsonGuardado).valido) {
-        return jsonGuardado;
-      }
-    } catch (erro) {
+      if (Logica.validarDados(jsonGuardado).valido) return jsonGuardado;
       localStorage.removeItem(CHAVE_REGRAS_JSON);
     }
-  }
+  } catch (erro) {}
 
   try {
     const resposta = await fetch("dados.json");
-    if (!resposta.ok) throw new Error("Erro ao ler dados.json");
+    if (!resposta.ok) throw new Error();
     return await resposta.json();
   } catch (erro) {
     return window.DADOS_PADRAO;
   }
 }
 
-// Iniciar uma nova sessao baralhando os 16 cenarios (RF.3)
 function iniciarSessao() {
   cenariosSessao = Logica.baralharLista(dados.cenarios);
   indiceCenario = 0;
@@ -111,7 +100,6 @@ function iniciarSessao() {
 
   document.querySelector("#resultsStage").classList.add("d-none");
   document.querySelector("#quizStage").classList.remove("d-none");
-
   mostrarCenarioAtual();
 }
 
@@ -122,7 +110,6 @@ function mostrarCenarioAtual() {
 
   document.querySelector("#scenarioCount").textContent = "Jogo misterioso " + numero + " de " + total;
   document.querySelector("#progressBar").style.width = Math.round((numero / total) * 100) + "%";
-
   document.querySelector("#scenarioTitle").textContent = "Jogo misterioso #" + numero;
   document.querySelector("#scenarioText").textContent = cenario.texto;
 
@@ -144,14 +131,11 @@ function mostrarPerguntaAtual() {
   document.querySelector("#hintText").textContent = noAtual.dica || "Observa com atenção o objetivo principal descrito no cenário.";
   document.querySelector("#hintBox").open = false;
 
-  // Mostrar os generos que ainda sao possiveis (16 -> 8 -> 4 -> 2)
   const possiveis = Logica.obterGenerosPossiveis(dados, classificacao.noAtualId);
   document.querySelector("#candidatesCount").textContent = possiveis.length + " restantes";
-  let htmlChips = "";
-  for (let i = 0; i < possiveis.length; i++) {
-    htmlChips += '<span class="candidate-chip">' + escaparHtml(possiveis[i].nome) + "</span>";
-  }
-  document.querySelector("#candidatesChips").innerHTML = htmlChips;
+  document.querySelector("#candidatesChips").innerHTML = possiveis
+    .map(function (g) { return '<span class="candidate-chip">' + escaparHtml(g.nome) + "</span>"; })
+    .join("");
 
   const semPassos = classificacao.passos.length === 0;
   document.querySelector("#backButton").disabled = semPassos;
@@ -175,7 +159,6 @@ function guardarRegistoDoCenario() {
   const cenario = cenariosSessao[indiceCenario];
   const identificado = Logica.encontrarGenero(dados, classificacao.generoFinalId);
   const correto = Logica.encontrarGenero(dados, cenario.generoCorreto);
-  const acertou = identificado.id === correto.id;
 
   const hora = new Date().toLocaleTimeString("pt-PT", {
     hour: "2-digit",
@@ -192,63 +175,17 @@ function guardarRegistoDoCenario() {
     generoCorretoNome: correto.nome,
     familiaNome: Logica.nomeDaFamilia(dados, correto.familia),
     percurso: classificacao.passos.slice(),
-    correto: acertou,
+    correto: identificado.id === correto.id,
     hora: hora
   });
 
   guardarSessaoNoHistorico();
 }
 
-// Guarda ou atualiza a sessao atual em localStorage e window.name (funciona tambem em file://)
-function lerHistoricoAtual() {
-  const mapa = {};
-  const resultado = [];
-
-  function juntar(lista) {
-    if (!Array.isArray(lista)) return;
-    for (let i = 0; i < lista.length; i++) {
-      const item = lista[i];
-      if (!item || typeof item !== "object" || !(Number(item.total) > 0)) continue;
-      const chave = item.id || (item.data + "|" + item.utilizador + "|" + item.total + "|" + item.corretos);
-      if (!mapa[chave]) {
-        mapa[chave] = true;
-        resultado.push(item);
-      }
-    }
-  }
-
-  try {
-    juntar(JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]"));
-  } catch (erro) {
-    // Ignorar se localStorage nao estiver acessivel
-  }
-
-  try {
-    if (typeof window.name === "string" && window.name.indexOf(PREFIXO_WINDOW_NAME) === 0) {
-      juntar(JSON.parse(window.name.slice(PREFIXO_WINDOW_NAME.length)));
-    }
-  } catch (erro) {
-    // Ignorar se window.name tiver outro conteudo
-  }
-
-  return resultado;
-}
-
 function guardarSessaoNoHistorico() {
   if (registosSessao.length === 0) return;
 
   const est = Logica.calcularEstatisticas(dados, registosSessao);
-  const registosCompactos = registosSessao.map(function (r) {
-    return {
-      cenarioTitulo: r.cenarioTitulo,
-      familiaNome: r.familiaNome,
-      generoIdentificadoNome: r.generoIdentificadoNome,
-      generoCorretoNome: r.generoCorretoNome,
-      correto: r.correto,
-      hora: r.hora
-    };
-  });
-
   const entrada = {
     id: idSessaoAtual,
     data: new Date().toLocaleString("pt-PT"),
@@ -258,48 +195,42 @@ function guardarSessaoNoHistorico() {
     corretos: est.corretos,
     percentagemAcerto: est.percentagemAcerto,
     porFamilia: est.porFamilia,
-    registos: registosCompactos
+    registos: registosSessao.map(function (r) {
+      return {
+        cenarioTitulo: r.cenarioTitulo,
+        familiaNome: r.familiaNome,
+        generoIdentificadoNome: r.generoIdentificadoNome,
+        generoCorretoNome: r.generoCorretoNome,
+        correto: r.correto,
+        hora: r.hora
+      };
+    })
   };
 
-  const historico = lerHistoricoAtual();
-  const indiceExistente = historico.findIndex(function (item) {
-    return item && item.id === idSessaoAtual;
-  });
+  let historico = [];
+  try {
+    const lido = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]");
+    if (Array.isArray(lido)) historico = lido;
+  } catch (erro) {}
 
-  if (indiceExistente >= 0) {
-    historico[indiceExistente] = entrada;
+  const idx = historico.findIndex(function (item) { return item && item.id === idSessaoAtual; });
+  if (idx >= 0) {
+    historico[idx] = entrada;
   } else {
     historico.unshift(entrada);
   }
 
   const listaFinal = historico.slice(0, 30);
-
   try {
     localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(listaFinal));
-  } catch (erro) {
-    // Ignorar se o navegador bloquear localStorage
-  }
-
+  } catch (erro) {}
   try {
     window.name = PREFIXO_WINDOW_NAME + JSON.stringify(listaFinal);
-  } catch (erro) {
-    // Ignorar
-  }
+  } catch (erro) {}
 
-  // Atualizar links de regresso ao inicio com a sessao e o perfil no hash (funciona sempre, mesmo em file://)
-  try {
-    const pacoteHash = {
-      sessao: entrada,
-      perfil: perfilAtual
-    };
-    const hashVolta = "#volta=" + encodeURIComponent(JSON.stringify(pacoteHash));
-    const linksInicio = document.querySelectorAll('a[href^="index.html"]');
-    for (let i = 0; i < linksInicio.length; i++) {
-      linksInicio[i].setAttribute("href", "index.html" + hashVolta);
-    }
-  } catch (erro) {
-    // Ignorar
-  }
+  // Envia a sessao e o perfil no hash dos links de regresso para funcionar em file://
+  const pacote = { sessao: entrada, perfil: perfilAtual };
+  atualizarLinksInicio("#volta=" + encodeURIComponent(JSON.stringify(pacote)));
 }
 
 function mostrarResultadoDoCenario() {
@@ -321,22 +252,16 @@ function mostrarResultadoDoCenario() {
       ", mas este cenário é " + registo.generoCorretoNome + ".";
   }
 
-  document.querySelector("#resultFamilyLabel").textContent =
-    "Família: " + Logica.nomeDaFamilia(dados, genero.familia);
+  document.querySelector("#resultFamilyLabel").textContent = "Família: " + Logica.nomeDaFamilia(dados, genero.familia);
   document.querySelector("#resultGenreName").textContent = genero.nome;
   document.querySelector("#resultGenreDescription").textContent = genero.descricao;
 
-  let htmlCarac = "";
-  for (let i = 0; i < genero.caracteristicas.length; i++) {
-    htmlCarac += "<li>" + escaparHtml(genero.caracteristicas[i]) + "</li>";
-  }
-  document.querySelector("#resultCharacteristics").innerHTML = htmlCarac;
-
-  let htmlEx = "";
-  for (let i = 0; i < genero.exemplos.length; i++) {
-    htmlEx += "<li>" + escaparHtml(genero.exemplos[i]) + "</li>";
-  }
-  document.querySelector("#resultExamples").innerHTML = htmlEx;
+  document.querySelector("#resultCharacteristics").innerHTML = genero.caracteristicas
+    .map(function (c) { return "<li>" + escaparHtml(c) + "</li>"; })
+    .join("");
+  document.querySelector("#resultExamples").innerHTML = genero.exemplos
+    .map(function (e) { return "<li>" + escaparHtml(e) + "</li>"; })
+    .join("");
 
   const ultimo = indiceCenario >= cenariosSessao.length - 1;
   document.querySelector("#nextScenarioButton").textContent = ultimo ? "Ver resumo final" : "Próximo cenário";
@@ -352,7 +277,6 @@ function proximoCenario() {
   mostrarCenarioAtual();
 }
 
-// Mostrar resumo, grafico e tabela (RF.2, RF.10, RF.11)
 function terminarSessao() {
   const est = Logica.calcularEstatisticas(dados, registosSessao);
   guardarSessaoNoHistorico();
@@ -368,42 +292,36 @@ function terminarSessao() {
   document.querySelector("#answeredCount").textContent = est.total + " cenários";
   document.querySelector("#topResultBar").style.width = est.percentagemAcerto + "%";
 
-  // Grafico por familia de generos
-  let htmlGrafico = "";
-  for (let i = 0; i < est.porFamilia.length; i++) {
-    const fam = est.porFamilia[i];
-    htmlGrafico +=
-      '<div class="ranking-row">' +
-      '<span class="ranking-name" title="' + escaparHtml(fam.nome) + '">' + escaparHtml(fam.nome) + " (" + fam.corretos + "/" + fam.total + ")</span>" +
-      '<div class="ranking-track"><div style="width:' + fam.percentagemTotal + '%"></div></div>' +
-      '<span class="ranking-value">' + fam.percentagemTotal + "%</span>" +
-      "</div>";
-  }
-  document.querySelector("#familyChartList").innerHTML = htmlGrafico;
+  document.querySelector("#familyChartList").innerHTML = est.porFamilia
+    .map(function (fam) {
+      return (
+        '<div class="ranking-row">' +
+        '<span class="ranking-name" title="' + escaparHtml(fam.nome) + '">' + escaparHtml(fam.nome) + " (" + fam.corretos + "/" + fam.total + ")</span>" +
+        '<div class="ranking-track"><div style="width:' + fam.percentagemTotal + '%"></div></div>' +
+        '<span class="ranking-value">' + fam.percentagemTotal + "%</span></div>"
+      );
+    })
+    .join("");
 
-  // Tabela de observacoes
   const tbody = document.querySelector("#observationsTableBody");
   if (registosSessao.length === 0) {
     tbody.innerHTML = '<tr><td colspan="5">Nenhum cenário foi classificado nesta sessão.</td></tr>';
     return;
   }
 
-  let htmlObs = "";
-  for (let i = 0; i < registosSessao.length; i++) {
-    const reg = registosSessao[i];
-    htmlObs +=
-      "<tr>" +
-      "<td>" + escaparHtml(reg.cenarioTitulo) + "</td>" +
-      "<td>" + escaparHtml(reg.generoIdentificadoNome) + "</td>" +
-      "<td>" + escaparHtml(reg.generoCorretoNome) + "</td>" +
-      '<td class="' + (reg.correto ? "text-ok" : "text-wrong") + '">' + (reg.correto ? "Correto" : "Incorreto") + "</td>" +
-      "<td>" + escaparHtml(reg.hora) + "</td>" +
-      "</tr>";
-  }
-  tbody.innerHTML = htmlObs;
+  tbody.innerHTML = registosSessao
+    .map(function (reg) {
+      return (
+        "<tr><td>" + escaparHtml(reg.cenarioTitulo) + "</td>" +
+        "<td>" + escaparHtml(reg.generoIdentificadoNome) + "</td>" +
+        "<td>" + escaparHtml(reg.generoCorretoNome) + "</td>" +
+        '<td class="' + (reg.correto ? "text-ok" : "text-wrong") + '">' + (reg.correto ? "Correto" : "Incorreto") + "</td>" +
+        "<td>" + escaparHtml(reg.hora) + "</td></tr>"
+      );
+    })
+    .join("");
 }
 
-// Exportacao em PDF, JSON ou CSV (RF.12)
 function descarregarFicheiro(nome, conteudo, tipo) {
   const blob = new Blob([conteudo], { type: tipo });
   const url = URL.createObjectURL(blob);
@@ -432,9 +350,7 @@ function exportarResultados() {
   }
 
   if (formato === "csv") {
-    const linhas = [
-      ["Cenario", "Familia", "Genero identificado", "Genero correto", "Correto", "Hora", "Percurso"]
-    ];
+    const linhas = [["Cenario", "Familia", "Genero identificado", "Genero correto", "Correto", "Hora", "Percurso"]];
     for (let i = 0; i < registosSessao.length; i++) {
       const reg = registosSessao[i];
       const percurso = reg.percurso
@@ -459,23 +375,23 @@ function exportarResultados() {
     return;
   }
 
-  // PDF via impressao limpa
   const janela = window.open("", "_blank", "width=900,height=700");
   if (!janela) {
     alert("Permite pop-ups no navegador para guardar o resumo em PDF.");
     return;
   }
 
-  let linhasObs = "";
-  for (let i = 0; i < registosSessao.length; i++) {
-    const reg = registosSessao[i];
-    linhasObs +=
-      "<tr><td>" + escaparHtml(reg.cenarioTitulo) + "</td>" +
-      "<td>" + escaparHtml(reg.generoIdentificadoNome) + "</td>" +
-      "<td>" + escaparHtml(reg.generoCorretoNome) + "</td>" +
-      "<td>" + (reg.correto ? "Correto" : "Incorreto") + "</td>" +
-      "<td>" + escaparHtml(reg.hora) + "</td></tr>";
-  }
+  const linhasObs = registosSessao
+    .map(function (reg) {
+      return (
+        "<tr><td>" + escaparHtml(reg.cenarioTitulo) + "</td>" +
+        "<td>" + escaparHtml(reg.generoIdentificadoNome) + "</td>" +
+        "<td>" + escaparHtml(reg.generoCorretoNome) + "</td>" +
+        "<td>" + (reg.correto ? "Correto" : "Incorreto") + "</td>" +
+        "<td>" + escaparHtml(reg.hora) + "</td></tr>"
+      );
+    })
+    .join("");
 
   janela.document.write(
     '<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><title>Resultado GameLens</title>' +
@@ -493,7 +409,6 @@ function exportarResultados() {
   janela.print();
 }
 
-// Ligar eventos dos botoes
 document.querySelector("#yesButton").addEventListener("click", function () { responder("sim"); });
 document.querySelector("#noButton").addEventListener("click", function () { responder("nao"); });
 document.querySelector("#backButton").addEventListener("click", function () {

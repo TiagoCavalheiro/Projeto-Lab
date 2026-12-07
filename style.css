@@ -358,8 +358,15 @@ input {
   gap: 12px;
 }
 
+.history-item-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
 .history-item {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -382,6 +389,27 @@ input {
 .history-item:focus-visible {
   outline: 2px solid #4ade80;
   outline-offset: 2px;
+}
+
+.history-delete-btn {
+  width: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid #1e293b;
+  background: #161f2e;
+  color: #94a3b8;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.history-delete-btn:hover {
+  border-color: #fb7185;
+  color: #fb7185;
+  background: rgba(251, 113, 133, 0.1);
 }
 
 .history-item-main {
@@ -476,6 +504,17 @@ input {
 .extra-button.primary-small:hover {
   background: #4ade80;
   border-color: #4ade80;
+}
+
+.extra-button.danger-small {
+  border-color: rgba(251, 113, 133, 0.45);
+  color: #fda4af;
+}
+
+.extra-button.danger-small:hover {
+  border-color: #fb7185;
+  background: rgba(251, 113, 133, 0.14);
+  color: #fff1f2;
 }
 
 /* --- Paineis de regras JSON e creditos --- */
@@ -717,6 +756,14 @@ input {
 .session-modal-table-wrap {
   margin-top: 12px;
   overflow-x: auto;
+}
+
+.session-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #1e293b;
 }
 
 .text-ok {

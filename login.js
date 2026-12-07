@@ -1,3 +1,5 @@
+const CHAVE_PERFIL = "gamelens_session";
+
 const loginForm = document.querySelector("#loginForm");
 const nameInput = document.querySelector("#name");
 const nicknameInput = document.querySelector("#nickname");
@@ -6,64 +8,76 @@ const loginButton = document.querySelector("#loginButton");
 const loginReason = document.querySelector("#loginReason");
 
 const params = new URLSearchParams(window.location.search);
-const nextTarget = params.get("next") === "quiz.html" ? "quiz.html" : "index.html";
-if (params.get("next") === "quiz.html" && loginReason) {
-    loginReason.classList.remove("d-none");
+const nextParam = params.get("next");
+const nextTarget = nextParam === "quiz.html" ? "quiz.html" : "index.html";
+
+if (nextParam && loginReason) {
+  loginReason.classList.remove("d-none");
 }
 
-let previousSession = null;
-try {
-    previousSession = JSON.parse(
-        localStorage.getItem("gamelens_session") ||
-        sessionStorage.getItem("gamelens_session") ||
-        "null"
+function lerPerfilExistente() {
+  try {
+    if (window.location.hash.startsWith("#perfil=")) {
+      const doHash = JSON.parse(decodeURIComponent(window.location.hash.slice(8)));
+      if (doHash && doHash.name && doHash.nickname) return doHash;
+    }
+  } catch (erro) {}
+
+  try {
+    return JSON.parse(
+      localStorage.getItem(CHAVE_PERFIL) ||
+      sessionStorage.getItem(CHAVE_PERFIL) ||
+      "null"
     );
-} catch (erro) {
-    previousSession = null;
+  } catch (erro) {
+    return null;
+  }
 }
 
-if (previousSession && previousSession.name) nameInput.value = previousSession.name;
-if (previousSession && previousSession.nickname) nicknameInput.value = previousSession.nickname;
+const perfilExistente = lerPerfilExistente();
+if (perfilExistente) {
+  if (perfilExistente.name) nameInput.value = perfilExistente.name;
+  if (perfilExistente.nickname) nicknameInput.value = perfilExistente.nickname;
+}
 
 if (loginForm) {
-    loginForm.addEventListener("submit", (event) => {
-        event.preventDefault();
+  loginForm.addEventListener("submit", function (event) {
+    event.preventDefault();
 
-        const name = nameInput.value.trim();
-        const nickname = nicknameInput.value.trim();
+    const name = nameInput.value.trim();
+    const nickname = nicknameInput.value.trim();
 
-        loginAlert.className = "alert d-none";
-        nameInput.classList.remove("is-invalid");
-        nicknameInput.classList.remove("is-invalid");
+    loginAlert.className = "alert d-none";
+    nameInput.classList.remove("is-invalid");
+    nicknameInput.classList.remove("is-invalid");
 
-        if (!name) nameInput.classList.add("is-invalid");
-        if (!nickname) nicknameInput.classList.add("is-invalid");
-        if (!name || !nickname) return;
+    if (!name) nameInput.classList.add("is-invalid");
+    if (!nickname) nicknameInput.classList.add("is-invalid");
+    if (!name || !nickname) return;
 
-        loginButton.disabled = true;
-        loginButton.querySelector("span").textContent = "A entrar...";
+    loginButton.disabled = true;
+    loginButton.querySelector("span").textContent = "A entrar...";
 
-        const profile = {
-            name,
-            nickname,
-            remember: document.querySelector("#rememberMe").checked
-        };
+    const perfil = {
+      name: name,
+      nickname: nickname,
+      remember: document.querySelector("#rememberMe").checked
+    };
 
-        try {
-            localStorage.removeItem("gamelens_session");
-            sessionStorage.removeItem("gamelens_session");
-            const storage = profile.remember ? localStorage : sessionStorage;
-            storage.setItem("gamelens_session", JSON.stringify(profile));
-        } catch (erro) {
-            // Ignorar se localStorage estiver restrito em file://
-        }
+    try {
+      localStorage.removeItem(CHAVE_PERFIL);
+      sessionStorage.removeItem(CHAVE_PERFIL);
+      const storage = perfil.remember ? localStorage : sessionStorage;
+      storage.setItem(CHAVE_PERFIL, JSON.stringify(perfil));
+    } catch (erro) {}
 
-        loginAlert.className = "alert alert-success";
-        loginAlert.textContent = "Bem-vindo, " + nickname + ".";
+    loginAlert.className = "alert alert-success";
+    loginAlert.textContent = "Bem-vindo, " + nickname + ".";
 
-        const perfilHash = "#perfil=" + encodeURIComponent(JSON.stringify(profile));
-        window.setTimeout(() => {
-            window.location.href = nextTarget + perfilHash;
-        }, 350);
-    });
+    // Passamos o perfil no hash para funcionar entre paginas mesmo quando aberto via file://
+    const perfilHash = "#perfil=" + encodeURIComponent(JSON.stringify(perfil));
+    window.setTimeout(function () {
+      window.location.href = nextTarget + perfilHash;
+    }, 300);
+  });
 }

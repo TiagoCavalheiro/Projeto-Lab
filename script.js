@@ -1,18 +1,10 @@
-// ============================================================================
-// script.js
-// Controla a pagina inicial (index.html):
-// 1. Gere o perfil obrigatorio (nome e alcunha) e mostra "Bem-vindo, ..."
-// 2. Carrega os 16 generos e creditos a partir de dados.json
-// 3. Mostra o historico clicavel (com modal de detalhes) e exportacao global
-// 4. Permite carregar e validar um ficheiro JSON de regras (RF.13)
-// ============================================================================
-
 const CHAVE_HISTORICO = "gamelens_sessoes";
 const CHAVE_REGRAS_JSON = "gamelens_dados_json";
 const CHAVE_PERFIL = "gamelens_session";
 const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
 let historicoAtual = [];
+let indiceSessaoAberta = -1;
 
 function escaparHtml(texto) {
   return String(texto)
@@ -22,37 +14,35 @@ function escaparHtml(texto) {
     .replaceAll('"', "&quot;");
 }
 
-// 1. Processar dados vindos do URL (#volta=..., #perfil=... ou #hist=...)
-// Garante que perfil e historico funcionam entre paginas mesmo em file://
+// Em file://, os navegadores isolam o localStorage entre ficheiros HTML diferentes.
+// Por isso recebemos o perfil e a sessao concluida atraves do hash do URL.
 function processarHashInicial() {
   const hash = window.location.hash || "";
-  let sessaoVindaDoHash = null;
+  let sessaoDoHash = null;
 
   try {
-    if (hash.indexOf("#volta=") === 0) {
+    if (hash.startsWith("#volta=")) {
       const pacote = JSON.parse(decodeURIComponent(hash.slice(7)));
       if (pacote && pacote.perfil && pacote.perfil.name && pacote.perfil.nickname) {
         guardarPerfilLocal(pacote.perfil);
       }
       if (pacote && pacote.sessao) {
-        sessaoVindaDoHash = pacote.sessao;
+        sessaoDoHash = pacote.sessao;
       }
       limparHashUrl();
-    } else if (hash.indexOf("#perfil=") === 0) {
+    } else if (hash.startsWith("#perfil=")) {
       const perfil = JSON.parse(decodeURIComponent(hash.slice(8)));
       if (perfil && perfil.name && perfil.nickname) {
         guardarPerfilLocal(perfil);
       }
       limparHashUrl();
-    } else if (hash.indexOf("#hist=") === 0) {
-      sessaoVindaDoHash = JSON.parse(decodeURIComponent(hash.slice(6)));
+    } else if (hash.startsWith("#hist=")) {
+      sessaoDoHash = JSON.parse(decodeURIComponent(hash.slice(6)));
       limparHashUrl();
     }
-  } catch (erro) {
-    // Ignorar se o hash nao for um JSON nosso
-  }
+  } catch (erro) {}
 
-  return sessaoVindaDoHash;
+  return sessaoDoHash;
 }
 
 function limparHashUrl() {
@@ -60,18 +50,14 @@ function limparHashUrl() {
     if (window.history && window.history.replaceState) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-  } catch (erro) {
-    // Ignorar
-  }
+  } catch (erro) {}
 }
 
 function guardarPerfilLocal(perfil) {
   try {
     const storage = perfil.remember === false ? sessionStorage : localStorage;
     storage.setItem(CHAVE_PERFIL, JSON.stringify(perfil));
-  } catch (erro) {
-    // Ignorar
-  }
+  } catch (erro) {}
 }
 
 function lerPerfilAtual() {
@@ -81,99 +67,61 @@ function lerPerfilAtual() {
       sessionStorage.getItem(CHAVE_PERFIL) ||
       "null"
     );
-    if (perfil && perfil.name && perfil.nickname) {
-      return perfil;
-    }
-  } catch (erro) {
-    // Ignorar
-  }
+    if (perfil && perfil.name && perfil.nickname) return perfil;
+  } catch (erro) {}
   return null;
 }
 
-function atualizarCabecalhoPerfil() {
-  const perfil = lerPerfilAtual();
+function atualizarCabecalhoPerfil(perfil) {
   const profileName = document.querySelector("#profileName");
   const profileLink = document.querySelector("#profileLink");
   const profileDot = document.querySelector("#profileDot");
+  if (!profileName || !profileLink || !perfil) return;
 
-  if (!profileName || !profileLink) return;
-
-  if (perfil) {
-    profileName.textContent = "Bem-vindo, " + perfil.nickname;
-    profileLink.title = perfil.name + " · Clica para editar o perfil";
-    profileLink.classList.add("is-logged");
-    if (profileDot) profileDot.classList.add("is-online");
-  } else {
-    profileName.textContent = "Entrar";
-    profileLink.title = "Cria o teu perfil com nome e alcunha para jogar";
-    profileLink.classList.remove("is-logged");
-    if (profileDot) profileDot.classList.remove("is-online");
-  }
+  profileName.textContent = "Bem-vindo, " + perfil.nickname;
+  profileLink.title = perfil.name + " · Clica para editar o perfil";
+  profileLink.href = "login.html#perfil=" + encodeURIComponent(JSON.stringify(perfil));
+  profileLink.classList.add("is-logged");
+  if (profileDot) profileDot.classList.add("is-online");
 }
 
-// Botao principal exige perfil criado (nome e alcunha)
-const startQuizButton = document.querySelector("#startQuizButton");
-if (startQuizButton) {
-  startQuizButton.addEventListener("click", function () {
-    const perfil = lerPerfilAtual();
-    if (!perfil) {
-      window.location.href = "login.html?next=quiz.html";
-      return;
-    }
-    const perfilHash = "#perfil=" + encodeURIComponent(JSON.stringify(perfil));
-    window.location.href = "quiz.html" + perfilHash;
-  });
-}
-
-// 2. Carregar dados.json (ou regras personalizadas guardadas no navegador)
 async function carregarDados() {
   try {
     const guardado = localStorage.getItem(CHAVE_REGRAS_JSON);
     if (guardado) {
       const jsonGuardado = JSON.parse(guardado);
-      if (Logica.validarDados(jsonGuardado).valido) {
-        return jsonGuardado;
-      }
+      if (Logica.validarDados(jsonGuardado).valido) return jsonGuardado;
       localStorage.removeItem(CHAVE_REGRAS_JSON);
     }
-  } catch (erro) {
-    // Ignorar
-  }
+  } catch (erro) {}
 
   try {
     const resposta = await fetch("dados.json");
-    if (!resposta.ok) throw new Error("Erro ao ler dados.json");
+    if (!resposta.ok) throw new Error();
     return await resposta.json();
   } catch (erro) {
     return window.DADOS_PADRAO;
   }
 }
 
-// 3. Desenhar os 16 cartoes de generos e a tabela de creditos
 function desenharGeneros(dados) {
   const divCards = document.querySelector("#divCards");
   const genreCount = document.querySelector("#genreCount");
   if (!divCards) return;
 
-  if (genreCount) {
-    genreCount.textContent = dados.generos.length + " categorias";
-  }
+  if (genreCount) genreCount.textContent = dados.generos.length + " categorias";
 
   let html = "";
   for (let i = 0; i < dados.generos.length; i++) {
     const genero = dados.generos[i];
     const numero = String(i + 1).padStart(2, "0");
     const familia = Logica.nomeDaFamilia(dados, genero.familia);
+    const cenario = dados.cenarios.find(function (c) {
+      return c.generoCorreto === genero.id;
+    });
 
-    let ilustracao = "assets/ilustracoes/c01.svg";
-    let alt = genero.nome;
-    for (let j = 0; j < dados.cenarios.length; j++) {
-      if (dados.cenarios[j].generoCorreto === genero.id) {
-        ilustracao = dados.cenarios[j].ilustracao;
-        alt = dados.cenarios[j].alt;
-        break;
-      }
-    }
+    const ilustracao = cenario ? cenario.ilustracao : "assets/ilustracoes/c01.svg";
+    const alt = cenario ? cenario.alt : genero.nome;
 
     html +=
       '<article class="card">' +
@@ -181,8 +129,7 @@ function desenharGeneros(dados) {
       '<div class="card-content">' +
       "<span>" + numero + " · " + escaparHtml(familia) + "</span>" +
       "<h3>" + escaparHtml(genero.nome) + "</h3>" +
-      "</div>" +
-      "</article>";
+      "</div></article>";
   }
   divCards.innerHTML = html;
 }
@@ -195,32 +142,45 @@ function desenharCreditos(dados) {
   let html = "";
   for (let i = 0; i < lista.length; i++) {
     html +=
-      "<tr>" +
-      "<td>" + escaparHtml(lista[i].recurso) + "</td>" +
+      "<tr><td>" + escaparHtml(lista[i].recurso) + "</td>" +
       "<td>" + escaparHtml(lista[i].autoria) + "</td>" +
-      "<td>" + escaparHtml(lista[i].licenca) + "</td>" +
-      "</tr>";
+      "<td>" + escaparHtml(lista[i].licenca) + "</td></tr>";
   }
   corpo.innerHTML = html;
 }
 
-// 4. Historico de sessoes (leitura, cartoes clicaveis, modal de detalhe e exportacao global)
-function lerHistoricoSeguro(sessaoNova) {
-  const mapa = {};
-  const combinado = [];
+function guardarHistorico(lista) {
+  try {
+    if (lista.length > 0) {
+      localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(lista));
+    } else {
+      localStorage.removeItem(CHAVE_HISTORICO);
+    }
+  } catch (erro) {}
 
-  function juntar(bruto) {
-    if (!Array.isArray(bruto)) return;
-    for (let i = 0; i < bruto.length; i++) {
-      const item = bruto[i];
+  try {
+    window.name = lista.length > 0 ? PREFIXO_WINDOW_NAME + JSON.stringify(lista) : "";
+  } catch (erro) {}
+}
+
+function lerHistoricoSeguro(sessaoNova) {
+  const vistos = {};
+  const resultado = [];
+
+  function juntar(lista) {
+    if (!Array.isArray(lista)) return;
+    for (let i = 0; i < lista.length; i++) {
+      const item = lista[i];
       if (!item || typeof item !== "object" || !(Number(item.total) > 0)) continue;
+
       const total = Number(item.total) || 0;
       const corretos = Number(item.corretos) || 0;
       const percentagem =
         typeof item.percentagemAcerto === "number"
           ? item.percentagemAcerto
           : Math.round((corretos / total) * 100);
-      const normalizado = {
+
+      const entrada = {
         id: item.id || null,
         utilizador: item.utilizador || "Jogador",
         nomeCompleto: item.nomeCompleto || "",
@@ -231,10 +191,11 @@ function lerHistoricoSeguro(sessaoNova) {
         porFamilia: Array.isArray(item.porFamilia) ? item.porFamilia : [],
         registos: Array.isArray(item.registos) ? item.registos : []
       };
-      const chave = normalizado.id || (normalizado.data + "|" + normalizado.utilizador + "|" + total + "|" + corretos);
-      if (!mapa[chave]) {
-        mapa[chave] = true;
-        combinado.push(normalizado);
+
+      const chave = entrada.id || (entrada.data + "|" + entrada.utilizador + "|" + total + "|" + corretos);
+      if (!vistos[chave]) {
+        vistos[chave] = true;
+        resultado.push(entrada);
       }
     }
   }
@@ -244,48 +205,31 @@ function lerHistoricoSeguro(sessaoNova) {
   }
 
   try {
-    if (typeof window.name === "string" && window.name.indexOf(PREFIXO_WINDOW_NAME) === 0) {
+    if (typeof window.name === "string" && window.name.startsWith(PREFIXO_WINDOW_NAME)) {
       juntar(JSON.parse(window.name.slice(PREFIXO_WINDOW_NAME.length)));
     }
-  } catch (erro) {
-    // Ignorar
-  }
+  } catch (erro) {}
 
   try {
     juntar(JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]"));
-  } catch (erro) {
-    // Ignorar
-  }
+  } catch (erro) {}
 
-  const listaFinal = combinado.slice(0, 30);
-
-  if (listaFinal.length > 0) {
-    try {
-      localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(listaFinal));
-    } catch (erro) {
-      // Ignorar
-    }
-    try {
-      window.name = PREFIXO_WINDOW_NAME + JSON.stringify(listaFinal);
-    } catch (erro) {
-      // Ignorar
-    }
-  }
-
+  const listaFinal = resultado.slice(0, 30);
+  if (listaFinal.length > 0) guardarHistorico(listaFinal);
   return listaFinal;
 }
 
 function desenharHistorico(sessaoNova) {
-  const historyEmpty = document.querySelector("#historyEmpty");
+  const container = document.querySelector("#historyEmpty");
   const comparison = document.querySelector("#historyComparison");
   const controls = document.querySelector("#historyControls");
-  if (!historyEmpty) return;
+  if (!container) return;
 
   historicoAtual = lerHistoricoSeguro(sessaoNova);
 
-  if (!historicoAtual.length) {
-    historyEmpty.className = "history-empty";
-    historyEmpty.innerHTML = "<p>Ainda não existem sessões guardadas neste dispositivo.</p>";
+  if (historicoAtual.length === 0) {
+    container.className = "history-empty";
+    container.innerHTML = "<p>Ainda não existem sessões guardadas neste dispositivo.</p>";
     if (comparison) comparison.textContent = "";
     if (controls) controls.hidden = true;
     return;
@@ -293,77 +237,94 @@ function desenharHistorico(sessaoNova) {
 
   if (controls) controls.hidden = false;
 
-  if (comparison && historicoAtual.length >= 2) {
-    const diff = historicoAtual[0].percentagemAcerto - historicoAtual[1].percentagemAcerto;
-    let textoDiff = "igual à sessão anterior";
-    if (diff > 0) textoDiff = "+" + diff + " pontos percentuais face à sessão anterior";
-    if (diff < 0) textoDiff = diff + " pontos percentuais face à sessão anterior";
-    comparison.textContent =
-      "Última sessão: " + historicoAtual[0].percentagemAcerto + "% de acerto (" + textoDiff + "). Clica numa sessão para ver os detalhes.";
-  } else if (comparison) {
-    comparison.textContent = "Clica numa sessão abaixo para abrir o resumo completo ou faz outra partida para comparar a tua evolução.";
+  if (comparison) {
+    if (historicoAtual.length >= 2) {
+      const diff = historicoAtual[0].percentagemAcerto - historicoAtual[1].percentagemAcerto;
+      let textoDiff = "igual à sessão anterior";
+      if (diff > 0) textoDiff = "+" + diff + " pontos percentuais face à sessão anterior";
+      if (diff < 0) textoDiff = diff + " pontos percentuais face à sessão anterior";
+      comparison.textContent =
+        "Última sessão: " + historicoAtual[0].percentagemAcerto + "% de acerto (" + textoDiff + "). Clica numa sessão para abrir o resumo.";
+    } else {
+      comparison.textContent = "Clica numa sessão abaixo para ver o resumo completo ou faz outra partida para comparar.";
+    }
   }
 
-  historyEmpty.className = "history-list";
+  container.className = "history-list";
   let html = "";
   for (let i = 0; i < historicoAtual.length; i++) {
     const item = historicoAtual[i];
     const numero = String(i + 1).padStart(2, "0");
     html +=
+      '<div class="history-item-wrap">' +
       '<button type="button" class="history-item" data-index="' + i + '">' +
       '<div class="history-item-main">' +
       '<span class="history-number">' + numero + "</span>" +
       '<div class="history-meta">' +
       "<strong>" + escaparHtml(item.utilizador) + " · " + item.corretos + "/" + item.total + " corretos</strong>" +
       "<small>" + escaparHtml(item.data) + "</small>" +
-      "</div>" +
-      "</div>" +
+      "</div></div>" +
       '<div class="history-right">' +
       '<span class="history-percent">' + item.percentagemAcerto + "%</span>" +
       '<span class="history-open-hint">Abrir →</span>' +
-      "</div>" +
-      "</button>";
+      "</div></button>" +
+      '<button type="button" class="history-delete-btn" data-delete-index="' + i + '" title="Eliminar sessão" aria-label="Eliminar sessão">×</button>' +
+      "</div>";
   }
-  historyEmpty.innerHTML = html;
+  container.innerHTML = html;
 
-  const botoesSessao = historyEmpty.querySelectorAll(".history-item");
-  for (let i = 0; i < botoesSessao.length; i++) {
-    botoesSessao[i].addEventListener("click", function () {
-      const idx = Number(this.getAttribute("data-index"));
-      abrirDetalheSessao(historicoAtual[idx]);
+  const botoesAbrir = container.querySelectorAll(".history-item");
+  for (let i = 0; i < botoesAbrir.length; i++) {
+    botoesAbrir[i].addEventListener("click", function () {
+      abrirDetalheSessao(Number(this.getAttribute("data-index")));
+    });
+  }
+
+  const botoesEliminar = container.querySelectorAll(".history-delete-btn");
+  for (let i = 0; i < botoesEliminar.length; i++) {
+    botoesEliminar[i].addEventListener("click", function () {
+      eliminarSessao(Number(this.getAttribute("data-delete-index")));
     });
   }
 }
 
-// Modal de detalhe de uma sessao clicada no historico
-const sessionModal = document.querySelector("#sessionModal");
-const closeSessionModalBtn = document.querySelector("#closeSessionModal");
+function eliminarSessao(indice) {
+  if (indice < 0 || indice >= historicoAtual.length) return;
+  historicoAtual.splice(indice, 1);
+  guardarHistorico(historicoAtual);
+  if (indiceSessaoAberta === indice) {
+    fecharDetalheSessao();
+  }
+  desenharHistorico();
+}
 
-function abrirDetalheSessao(sessao) {
+const sessionModal = document.querySelector("#sessionModal");
+
+function abrirDetalheSessao(indice) {
+  const sessao = historicoAtual[indice];
   if (!sessao || !sessionModal) return;
 
+  indiceSessaoAberta = indice;
   const nomeMostrar = sessao.nomeCompleto
     ? sessao.utilizador + " (" + sessao.nomeCompleto + ")"
     : sessao.utilizador;
 
   document.querySelector("#sessionModalTitle").textContent = "Sessão de " + sessao.utilizador;
   document.querySelector("#sessionModalMeta").textContent = nomeMostrar + (sessao.data ? " · " + sessao.data : "");
-
   document.querySelector("#sessionModalStats").innerHTML =
     '<div class="modal-stat"><span>Acerto</span><strong>' + sessao.percentagemAcerto + "%</strong></div>" +
     '<div class="modal-stat"><span>Corretos</span><strong>' + sessao.corretos + " / " + sessao.total + "</strong></div>";
 
   const familiesEl = document.querySelector("#sessionModalFamilies");
-  if (sessao.porFamilia && sessao.porFamilia.length > 0) {
+  if (sessao.porFamilia.length > 0) {
     let famHtml = '<div class="modal-section-title">Por família de géneros</div>';
     for (let i = 0; i < sessao.porFamilia.length; i++) {
       const f = sessao.porFamilia[i];
       famHtml +=
         '<div class="modal-fam-row">' +
-        '<span>' + escaparHtml(f.nome) + " (" + f.corretos + "/" + f.total + ")</span>" +
+        "<span>" + escaparHtml(f.nome) + " (" + f.corretos + "/" + f.total + ")</span>" +
         '<div class="modal-fam-track"><div style="width:' + f.percentagemTotal + '%"></div></div>' +
-        '<strong>' + f.percentagemTotal + "%</strong>" +
-        "</div>";
+        "<strong>" + f.percentagemTotal + "%</strong></div>";
     }
     familiesEl.innerHTML = famHtml;
   } else {
@@ -371,26 +332,22 @@ function abrirDetalheSessao(sessao) {
   }
 
   const tableWrap = document.querySelector("#sessionModalTableWrap");
-  if (sessao.registos && sessao.registos.length > 0) {
+  if (sessao.registos.length > 0) {
     let rows = "";
     for (let i = 0; i < sessao.registos.length; i++) {
       const r = sessao.registos[i];
       rows +=
-        "<tr>" +
-        "<td>" + escaparHtml(r.cenarioTitulo) + "</td>" +
+        "<tr><td>" + escaparHtml(r.cenarioTitulo) + "</td>" +
         "<td>" + escaparHtml(r.generoIdentificadoNome) + "</td>" +
         "<td>" + escaparHtml(r.generoCorretoNome) + "</td>" +
-        '<td class="' + (r.correto ? "text-ok" : "text-wrong") + '">' + (r.correto ? "Correto" : "Incorreto") + "</td>" +
-        "</tr>";
+        '<td class="' + (r.correto ? "text-ok" : "text-wrong") + '">' + (r.correto ? "Correto" : "Incorreto") + "</td></tr>";
     }
     tableWrap.innerHTML =
       '<div class="modal-section-title">Cenários classificados</div>' +
-      '<table class="extra-table">' +
-      "<thead><tr><th>Cenário</th><th>Identificado</th><th>Correto</th><th>Resultado</th></tr></thead>" +
+      '<table class="extra-table"><thead><tr><th>Cenário</th><th>Identificado</th><th>Correto</th><th>Resultado</th></tr></thead>' +
       "<tbody>" + rows + "</tbody></table>";
   } else {
-    tableWrap.innerHTML =
-      '<p class="extra-note">Esta sessão foi guardada antes dos detalhes por cenário ficarem ativos.</p>';
+    tableWrap.innerHTML = '<p class="extra-note">Sem detalhe por cenário guardado nesta sessão.</p>';
   }
 
   sessionModal.classList.add("is-open");
@@ -399,23 +356,11 @@ function abrirDetalheSessao(sessao) {
 
 function fecharDetalheSessao() {
   if (!sessionModal) return;
+  indiceSessaoAberta = -1;
   sessionModal.classList.remove("is-open");
   sessionModal.setAttribute("aria-hidden", "true");
 }
 
-if (closeSessionModalBtn) {
-  closeSessionModalBtn.addEventListener("click", fecharDetalheSessao);
-}
-if (sessionModal) {
-  sessionModal.addEventListener("click", function (event) {
-    if (event.target === sessionModal) fecharDetalheSessao();
-  });
-}
-document.addEventListener("keydown", function (event) {
-  if (event.key === "Escape") fecharDetalheSessao();
-});
-
-// Exportar todo o historico (PDF, JSON ou CSV)
 function descarregarFicheiro(nome, conteudo, tipo) {
   const blob = new Blob([conteudo], { type: tipo });
   const url = URL.createObjectURL(blob);
@@ -429,7 +374,7 @@ function descarregarFicheiro(nome, conteudo, tipo) {
 }
 
 function exportarHistoricoCompleto() {
-  if (!historicoAtual.length) return;
+  if (historicoAtual.length === 0) return;
   const formato = document.querySelector("#historyExportFormat").value;
 
   if (formato === "json") {
@@ -446,15 +391,7 @@ function exportarHistoricoCompleto() {
     const linhas = [["Sessao", "Data", "Utilizador", "Nome", "Corretos", "Total", "Acerto (%)"]];
     for (let i = 0; i < historicoAtual.length; i++) {
       const s = historicoAtual[i];
-      linhas.push([
-        i + 1,
-        s.data,
-        s.utilizador,
-        s.nomeCompleto || "",
-        s.corretos,
-        s.total,
-        s.percentagemAcerto
-      ]);
+      linhas.push([i + 1, s.data, s.utilizador, s.nomeCompleto || "", s.corretos, s.total, s.percentagemAcerto]);
     }
     const csv = linhas
       .map(function (linha) {
@@ -495,85 +432,81 @@ function exportarHistoricoCompleto() {
   janela.print();
 }
 
-const exportHistoryButton = document.querySelector("#exportHistoryButton");
-if (exportHistoryButton) {
-  exportHistoryButton.addEventListener("click", exportarHistoricoCompleto);
-}
+document.querySelector("#startQuizButton").addEventListener("click", function () {
+  const perfil = lerPerfilAtual();
+  if (!perfil) {
+    window.location.href = "login.html?next=quiz.html";
+    return;
+  }
+  window.location.href = "quiz.html#perfil=" + encodeURIComponent(JSON.stringify(perfil));
+});
 
-const clearHistoryButton = document.querySelector("#clearHistoryButton");
-if (clearHistoryButton) {
-  clearHistoryButton.addEventListener("click", function () {
-    try {
-      localStorage.removeItem(CHAVE_HISTORICO);
-    } catch (erro) {
-      // Ignorar
-    }
-    try {
-      window.name = "";
-    } catch (erro) {
-      // Ignorar
-    }
-    desenharHistorico();
-  });
-}
+document.querySelector("#closeSessionModal").addEventListener("click", fecharDetalheSessao);
+document.querySelector("#deleteSessionModalButton").addEventListener("click", function () {
+  eliminarSessao(indiceSessaoAberta);
+});
+sessionModal.addEventListener("click", function (event) {
+  if (event.target === sessionModal) fecharDetalheSessao();
+});
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") fecharDetalheSessao();
+});
 
-// 5. Carregar e validar ficheiro JSON de regras (RF.13 e RNF.8)
-const jsonFileInput = document.querySelector("#jsonFileInput");
-const resetRulesButton = document.querySelector("#resetRulesButton");
+document.querySelector("#exportHistoryButton").addEventListener("click", exportarHistoricoCompleto);
+document.querySelector("#clearHistoryButton").addEventListener("click", function () {
+  guardarHistorico([]);
+  desenharHistorico();
+});
+
 const validationFeedback = document.querySelector("#validationFeedback");
 
-if (jsonFileInput) {
-  jsonFileInput.addEventListener("change", async function (event) {
-    const ficheiro = event.target.files[0];
-    if (!ficheiro) return;
+document.querySelector("#jsonFileInput").addEventListener("change", async function (event) {
+  const ficheiro = event.target.files[0];
+  if (!ficheiro) return;
 
-    try {
-      const texto = await ficheiro.text();
-      const novoJson = JSON.parse(texto);
-      const validacao = Logica.validarDados(novoJson);
+  try {
+    const novoJson = JSON.parse(await ficheiro.text());
+    const validacao = Logica.validarDados(novoJson);
 
-      if (!validacao.valido) {
-        let errosHtml = "<ul>";
-        for (let i = 0; i < validacao.erros.length; i++) {
-          errosHtml += "<li>" + escaparHtml(validacao.erros[i]) + "</li>";
-        }
-        errosHtml += "</ul>";
-        validationFeedback.className = "validation-box is-error";
-        validationFeedback.innerHTML = "<strong>Ficheiro rejeitado.</strong> As regras atuais mantiveram-se:" + errosHtml;
-        return;
-      }
-
-      localStorage.setItem(CHAVE_REGRAS_JSON, JSON.stringify(novoJson));
-      desenharGeneros(novoJson);
-      desenharCreditos(novoJson);
-      validationFeedback.className = "validation-box is-ok";
-      validationFeedback.textContent = "Ficheiro JSON validado e carregado com sucesso.";
-    } catch (erro) {
+    if (!validacao.valido) {
+      const listaErros = validacao.erros.map(function (e) { return "<li>" + escaparHtml(e) + "</li>"; }).join("");
       validationFeedback.className = "validation-box is-error";
-      validationFeedback.textContent = "Erro ao ler o ficheiro JSON. Verifica a sintaxe.";
-    } finally {
-      event.target.value = "";
+      validationFeedback.innerHTML = "<strong>Ficheiro rejeitado.</strong> As regras atuais mantiveram-se:<ul>" + listaErros + "</ul>";
+      return;
     }
-  });
-}
 
-if (resetRulesButton) {
-  resetRulesButton.addEventListener("click", async function () {
-    localStorage.removeItem(CHAVE_REGRAS_JSON);
-    const dados = await carregarDados();
-    desenharGeneros(dados);
-    desenharCreditos(dados);
-    if (validationFeedback) {
-      validationFeedback.className = "validation-box is-ok";
-      validationFeedback.textContent = "Foram repostas as regras originais (dados.json).";
-    }
-  });
-}
+    localStorage.setItem(CHAVE_REGRAS_JSON, JSON.stringify(novoJson));
+    desenharGeneros(novoJson);
+    desenharCreditos(novoJson);
+    validationFeedback.className = "validation-box is-ok";
+    validationFeedback.textContent = "Ficheiro JSON validado e carregado com sucesso.";
+  } catch (erro) {
+    validationFeedback.className = "validation-box is-error";
+    validationFeedback.textContent = "Erro ao ler o ficheiro JSON. Verifica a sintaxe.";
+  } finally {
+    event.target.value = "";
+  }
+});
 
-// Iniciar pagina
+document.querySelector("#resetRulesButton").addEventListener("click", async function () {
+  localStorage.removeItem(CHAVE_REGRAS_JSON);
+  const dados = await carregarDados();
+  desenharGeneros(dados);
+  desenharCreditos(dados);
+  validationFeedback.className = "validation-box is-ok";
+  validationFeedback.textContent = "Foram repostas as regras originais (dados.json).";
+});
+
 window.addEventListener("DOMContentLoaded", async function () {
   const sessaoDoHash = processarHashInicial();
-  atualizarCabecalhoPerfil();
+  const perfil = lerPerfilAtual();
+
+  if (!perfil) {
+    window.location.replace("login.html?next=index.html");
+    return;
+  }
+
+  atualizarCabecalhoPerfil(perfil);
   const dados = await carregarDados();
   desenharGeneros(dados);
   desenharCreditos(dados);
@@ -581,11 +514,23 @@ window.addEventListener("DOMContentLoaded", async function () {
 });
 
 window.addEventListener("pageshow", function () {
-  atualizarCabecalhoPerfil();
+  const perfil = lerPerfilAtual();
+  if (!perfil) {
+    window.location.replace("login.html?next=index.html");
+    return;
+  }
+  atualizarCabecalhoPerfil(perfil);
   desenharHistorico();
 });
 
 window.addEventListener("storage", function (event) {
   if (event.key === CHAVE_HISTORICO) desenharHistorico();
-  if (event.key === CHAVE_PERFIL) atualizarCabecalhoPerfil();
+  if (event.key === CHAVE_PERFIL) {
+    const perfil = lerPerfilAtual();
+    if (!perfil) {
+      window.location.replace("login.html?next=index.html");
+    } else {
+      atualizarCabecalhoPerfil(perfil);
+    }
+  }
 });
