@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
     <title>Classificar jogo | GameLens</title>
+    <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="stylesheet" href="quiz.css">
     <script src="dados-padrao.js" defer></script>
     <script src="logica.js" defer></script>
@@ -65,14 +66,14 @@
                 <div class="hint-area" id="hintArea">
                     <button type="button" class="hint-button" id="hintButton">Pedir dica (-50% pontos)</button>
                     <div class="hint-confirm d-none" id="hintConfirm" role="alert">
-                        <p>Tens a certeza que queres abrir a dica? Se confirmares, este jogo misterioso passa a valer <strong>50 pontos</strong> em vez de 100, e a dica fica aberta até terminares este jogo.</p>
+                        <p id="hintConfirmText">Tens a certeza que queres abrir a dica? Se confirmares, este jogo misterioso passa a valer <strong>50 pontos</strong> em vez de 100, e esta dica fica aberta nesta pergunta.</p>
                         <div class="hint-confirm-actions">
                             <button type="button" class="hint-confirm-yes" id="confirmHintButton">Sim, mostrar dica</button>
                             <button type="button" class="hint-confirm-no" id="cancelHintButton">Cancelar</button>
                         </div>
                     </div>
                     <div class="hint-panel d-none" id="hintPanel">
-                        <span class="hint-panel-label">Dica ativa (este jogo vale 50 pts)</span>
+                        <span class="hint-panel-label">Dica desta pergunta (este jogo vale 50 pts)</span>
                         <p id="hintText"></p>
                     </div>
                 </div>

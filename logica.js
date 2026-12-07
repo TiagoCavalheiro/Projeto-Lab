@@ -127,6 +127,7 @@ function criarClassificacao(dados) {
     noAtualId: dados.arvore.raiz,
     passos: [],
     textosEscolhidos: {},
+    dicasAbertas: {},
     usouDica: false,
     generoFinalId: null
   };

@@ -165,10 +165,21 @@ function atualizarPontuacaoEmJogo() {
 }
 
 function atualizarEstadoDica() {
-  const aberta = Boolean(classificacao && classificacao.usouDica);
-  document.querySelector("#hintButton").classList.toggle("d-none", aberta);
+  const noId = classificacao ? classificacao.noAtualId : null;
+  const dicasAbertas = (classificacao && classificacao.dicasAbertas) || {};
+  const abertaNestaPergunta = Boolean(noId && dicasAbertas[noId]);
+  const jaUsouNoJogo = Boolean(classificacao && classificacao.usouDica);
+
+  const hintBtn = document.querySelector("#hintButton");
+  hintBtn.textContent = jaUsouNoJogo ? "Pedir dica desta pergunta" : "Pedir dica (-50% pontos)";
+  hintBtn.classList.toggle("d-none", abertaNestaPergunta);
+
+  document.querySelector("#hintConfirmText").innerHTML = jaUsouNoJogo
+    ? "Este jogo já vale <strong>50 pontos</strong> por teres pedido uma dica. Queres abrir também a dica desta pergunta?"
+    : "Tens a certeza que queres abrir a dica? Se confirmares, este jogo misterioso passa a valer <strong>50 pontos</strong> em vez de 100, e esta dica fica aberta nesta pergunta.";
+
   document.querySelector("#hintConfirm").classList.add("d-none");
-  document.querySelector("#hintPanel").classList.toggle("d-none", !aberta);
+  document.querySelector("#hintPanel").classList.toggle("d-none", !abertaNestaPergunta);
 }
 
 function mostrarCenarioAtual() {
@@ -563,7 +574,9 @@ document.querySelector("#cancelHintButton").addEventListener("click", function (
 });
 
 document.querySelector("#confirmHintButton").addEventListener("click", function () {
-  if (!classificacao) return;
+  if (!classificacao || !classificacao.noAtualId) return;
+  if (!classificacao.dicasAbertas) classificacao.dicasAbertas = {};
+  classificacao.dicasAbertas[classificacao.noAtualId] = true;
   classificacao.usouDica = true;
   atualizarEstadoDica();
   guardarProgressoEmCurso();
@@ -579,8 +592,12 @@ document.querySelector("#backButton").addEventListener("click", function () {
 });
 document.querySelector("#restartButton").addEventListener("click", function () {
   const jaUsouDica = Boolean(classificacao && classificacao.usouDica);
+  const dicasAnteriores = classificacao && classificacao.dicasAbertas
+    ? Object.assign({}, classificacao.dicasAbertas)
+    : {};
   classificacao = Logica.criarClassificacao(dados);
   classificacao.usouDica = jaUsouDica;
+  classificacao.dicasAbertas = dicasAnteriores;
   mostrarPerguntaAtual();
   guardarProgressoEmCurso();
 });
