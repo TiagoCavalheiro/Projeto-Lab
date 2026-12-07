@@ -229,6 +229,17 @@ function guardarSessaoNoHistorico() {
   } catch (erro) {
     // Ignorar
   }
+
+  // Atualizar links de regresso ao inicio com a sessao no hash (funciona sempre, mesmo em file://)
+  try {
+    const hashSessao = "#hist=" + encodeURIComponent(JSON.stringify(entrada));
+    const linksInicio = document.querySelectorAll('a[href^="index.html"]');
+    for (let i = 0; i < linksInicio.length; i++) {
+      linksInicio[i].setAttribute("href", "index.html" + hashSessao);
+    }
+  } catch (erro) {
+    // Ignorar
+  }
 }
 
 function mostrarResultadoDoCenario() {

@@ -155,7 +155,21 @@ function lerHistoricoSeguro() {
     }
   }
 
-  // Primeiro le o que veio pela aba (funciona mesmo via file:// no Firefox/Chrome)
+  // Primeiro le uma sessao vinda pelo hash do URL (#hist=...) ao voltar de quiz.html
+  try {
+    if (window.location.hash && window.location.hash.indexOf("#hist=") === 0) {
+      const textoHash = decodeURIComponent(window.location.hash.slice(6));
+      const entradaHash = JSON.parse(textoHash);
+      juntar(Array.isArray(entradaHash) ? entradaHash : [entradaHash]);
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+  } catch (erro) {
+    // Ignorar se o hash nao for valido
+  }
+
+  // Depois le o que veio pela aba (window.name)
   try {
     if (typeof window.name === "string" && window.name.indexOf(PREFIXO_WINDOW_NAME) === 0) {
       juntar(JSON.parse(window.name.slice(PREFIXO_WINDOW_NAME.length)));

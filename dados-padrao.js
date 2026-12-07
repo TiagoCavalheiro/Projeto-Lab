@@ -640,9 +640,9 @@ window.DADOS_PADRAO = {
   },
   "creditos": [
     {
-      "recurso": "Textos dos cenários e árvore de decisão",
-      "autoria": "Grupo 3 (ESTGA-UA)",
-      "licenca": "Original"
+      "recurso": "GameLens (código, cenários e árvore de decisão)",
+      "autoria": "Rui Pereira, Tiago Silva, Caio Souza, Rafael Louro e Tiago Cavalheiro",
+      "licenca": "Grupo 3 (ESTGA-UA)"
     }
   ]
 };
