@@ -27,10 +27,10 @@
                 </nav>
                 <div class="header-right">
                     <button type="button" class="help-trigger" id="helpButton" aria-label="Como funciona" title="Como funciona">?</button>
-                    <a class="header-profile" id="profileLink" href="login.html">
+                    <div class="header-profile" id="profileLink">
                         <span class="profile-dot" id="profileDot"></span>
                         <span id="profileName">Entrar</span>
-                    </a>
+                    </div>
                     <button type="button" class="header-logout" id="logoutButton" title="Sair da conta">Sair</button>
                 </div>
             </div>
@@ -79,17 +79,23 @@
                 <!-- Histórico de sessões anteriores (RF.14) -->
                 <div class="history-heading" id="historico">
                     <div>
-                        <span class="section-kicker">A tua atividade</span>
+                        <span class="section-kicker">Atividade</span>
                         <h2 class="tituloSecao">Histórico de sessões</h2>
                     </div>
-                    <div class="history-controls" id="historyControls" hidden>
-                        <select id="historyExportFormat" class="history-select" aria-label="Formato de exportação do histórico">
-                            <option value="pdf">PDF</option>
-                            <option value="json">JSON</option>
-                            <option value="csv">CSV</option>
-                        </select>
-                        <button type="button" class="extra-button primary-small" id="exportHistoryButton">Exportar tudo</button>
-                        <button type="button" class="extra-button" id="clearHistoryButton">Limpar</button>
+                    <div class="history-toolbar">
+                        <div class="history-tabs" role="tablist" aria-label="Filtro do histórico">
+                            <button type="button" class="history-tab is-active" id="historyTabPersonal" role="tab" aria-selected="true">Pessoal</button>
+                            <button type="button" class="history-tab" id="historyTabGlobal" role="tab" aria-selected="false">Geral</button>
+                        </div>
+                        <div class="history-controls" id="historyControls" hidden>
+                            <select id="historyExportFormat" class="history-select" aria-label="Formato de exportação do histórico">
+                                <option value="pdf">PDF</option>
+                                <option value="json">JSON</option>
+                                <option value="csv">CSV</option>
+                            </select>
+                            <button type="button" class="extra-button primary-small" id="exportHistoryButton">Exportar</button>
+                            <button type="button" class="extra-button" id="clearHistoryButton">Limpar pessoal</button>
+                        </div>
                     </div>
                 </div>
                 <p class="extra-note" id="historyComparison"></p>
@@ -161,6 +167,25 @@
                 <div class="session-modal-footer">
                     <button type="button" class="extra-button danger-small" id="deleteSessionModalButton">Eliminar esta sessão</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Confirmação de palavra-passe para sair da conta -->
+        <div class="help-modal" id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle" aria-hidden="true">
+            <div class="help-card logout-card">
+                <div class="help-header">
+                    <h2 id="logoutModalTitle">Sair da conta</h2>
+                    <button type="button" class="help-close" id="closeLogoutModal" aria-label="Cancelar">×</button>
+                </div>
+                <p class="help-intro" id="logoutModalText">Confirma a tua palavra-passe para terminar sessão.</p>
+                <form id="logoutForm" novalidate>
+                    <input type="password" class="logout-input" id="logoutPassword" placeholder="Palavra-passe da conta atual" autocomplete="current-password" required>
+                    <p class="logout-error" id="logoutError" hidden></p>
+                    <div class="logout-actions">
+                        <button type="button" class="extra-button" id="cancelLogoutButton">Cancelar</button>
+                        <button type="submit" class="extra-button danger-small">Confirmar saída</button>
+                    </div>
+                </form>
             </div>
         </div>
     </body>

@@ -4,7 +4,8 @@ const CHAVE_PERFIL = "gamelens_session";
 const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
 let historicoAtual = [];
-let indiceSessaoAberta = -1;
+let abaHistorico = "pessoal";
+let sessaoAberta = null;
 
 function escaparHtml(texto) {
   return String(texto)
@@ -15,7 +16,7 @@ function escaparHtml(texto) {
 }
 
 // Em file://, os navegadores isolam o localStorage entre ficheiros HTML diferentes.
-// Por isso recebemos o perfil e a sessao concluida atraves do hash do URL.
+// Por isso recebemos o perfil e as sessoes concluidas atraves do hash do URL.
 function processarHashInicial() {
   const hash = window.location.hash || "";
   let sessaoDoHash = null;
@@ -57,6 +58,8 @@ function limparHashUrl() {
 
 function guardarPerfilLocal(perfil) {
   try {
+    localStorage.removeItem(CHAVE_PERFIL);
+    sessionStorage.removeItem(CHAVE_PERFIL);
     const storage = perfil.remember === false ? sessionStorage : localStorage;
     storage.setItem(CHAVE_PERFIL, JSON.stringify(perfil));
   } catch (erro) {}
@@ -74,6 +77,12 @@ function lerPerfilAtual() {
   return null;
 }
 
+function pertenceAoUtilizadorAtual(sessao) {
+  const perfil = lerPerfilAtual();
+  if (!perfil || !sessao) return false;
+  return sessao.utilizador.trim().toLowerCase() === perfil.nickname.trim().toLowerCase();
+}
+
 function atualizarCabecalhoPerfil(perfil) {
   const profileName = document.querySelector("#profileName");
   const profileLink = document.querySelector("#profileLink");
@@ -81,8 +90,7 @@ function atualizarCabecalhoPerfil(perfil) {
   if (!profileName || !profileLink || !perfil) return;
 
   profileName.textContent = "Bem-vindo, " + perfil.nickname;
-  profileLink.title = perfil.name + " · Clica para editar o perfil";
-  profileLink.href = "login.html#perfil=" + encodeURIComponent(JSON.stringify(perfil));
+  profileLink.title = perfil.name + " (" + perfil.nickname + ")";
   profileLink.classList.add("is-logged");
   if (profileDot) profileDot.classList.add("is-online");
 }
@@ -216,9 +224,16 @@ function lerHistoricoSeguro(sessaoNova) {
     juntar(JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]"));
   } catch (erro) {}
 
-  const listaFinal = resultado.slice(0, 30);
+  const listaFinal = resultado.slice(0, 50);
   if (listaFinal.length > 0) guardarHistorico(listaFinal);
   return listaFinal;
+}
+
+function obterHistoricoVisivel() {
+  if (abaHistorico === "pessoal") {
+    return historicoAtual.filter(pertenceAoUtilizadorAtual);
+  }
+  return historicoAtual;
 }
 
 function desenharRanking() {
@@ -282,14 +297,24 @@ function desenharHistorico(sessaoNova) {
   const container = document.querySelector("#historyEmpty");
   const comparison = document.querySelector("#historyComparison");
   const controls = document.querySelector("#historyControls");
+  const clearBtn = document.querySelector("#clearHistoryButton");
   if (!container) return;
 
   historicoAtual = lerHistoricoSeguro(sessaoNova);
   desenharRanking();
 
-  if (historicoAtual.length === 0) {
+  const visivel = obterHistoricoVisivel();
+
+  if (clearBtn) {
+    clearBtn.hidden = abaHistorico !== "pessoal";
+  }
+
+  if (visivel.length === 0) {
     container.className = "history-empty";
-    container.innerHTML = "<p>Ainda não existem sessões guardadas neste dispositivo.</p>";
+    container.innerHTML =
+      abaHistorico === "pessoal"
+        ? "<p>Ainda não tens sessões guardadas nesta conta.</p>"
+        : "<p>Ainda não existem sessões guardadas neste dispositivo.</p>";
     if (comparison) comparison.textContent = "";
     if (controls) controls.hidden = true;
     return;
@@ -298,22 +323,22 @@ function desenharHistorico(sessaoNova) {
   if (controls) controls.hidden = false;
 
   if (comparison) {
-    if (historicoAtual.length >= 2) {
-      const diff = historicoAtual[0].percentagemAcerto - historicoAtual[1].percentagemAcerto;
+    if (visivel.length >= 2) {
+      const diff = visivel[0].percentagemAcerto - visivel[1].percentagemAcerto;
       let textoDiff = "igual à sessão anterior";
       if (diff > 0) textoDiff = "+" + diff + " pontos percentuais face à sessão anterior";
       if (diff < 0) textoDiff = diff + " pontos percentuais face à sessão anterior";
       comparison.textContent =
-        "Última sessão: " + historicoAtual[0].percentagemAcerto + "% de acerto (" + textoDiff + "). Clica numa sessão para abrir o resumo.";
+        "Última sessão: " + visivel[0].percentagemAcerto + "% de acerto (" + textoDiff + "). Clica numa sessão para abrir o resumo.";
     } else {
-      comparison.textContent = "Clica numa sessão abaixo para ver o resumo completo ou faz outra partida para comparar.";
+      comparison.textContent = "Clica numa sessão abaixo para abrir o resumo completo.";
     }
   }
 
   container.className = "history-list";
   let html = "";
-  for (let i = 0; i < historicoAtual.length; i++) {
-    const item = historicoAtual[i];
+  for (let i = 0; i < visivel.length; i++) {
+    const item = visivel[i];
     const numero = String(i + 1).padStart(2, "0");
     html +=
       '<button type="button" class="history-item" data-index="' + i + '">' +
@@ -333,28 +358,29 @@ function desenharHistorico(sessaoNova) {
   const botoesAbrir = container.querySelectorAll(".history-item");
   for (let i = 0; i < botoesAbrir.length; i++) {
     botoesAbrir[i].addEventListener("click", function () {
-      abrirDetalheSessao(Number(this.getAttribute("data-index")));
+      abrirDetalheSessao(visivel[Number(this.getAttribute("data-index"))]);
     });
   }
 }
 
-function eliminarSessao(indice) {
-  if (indice < 0 || indice >= historicoAtual.length) return;
-  historicoAtual.splice(indice, 1);
-  guardarHistorico(historicoAtual);
-  if (indiceSessaoAberta === indice) {
-    fecharDetalheSessao();
-  }
+function definirAbaHistorico(aba) {
+  abaHistorico = aba;
+  const tabPessoal = document.querySelector("#historyTabPersonal");
+  const tabGeral = document.querySelector("#historyTabGlobal");
+  tabPessoal.classList.toggle("is-active", aba === "pessoal");
+  tabPessoal.setAttribute("aria-selected", String(aba === "pessoal"));
+  tabGeral.classList.toggle("is-active", aba === "geral");
+  tabGeral.setAttribute("aria-selected", String(aba === "geral"));
   desenharHistorico();
 }
 
 const sessionModal = document.querySelector("#sessionModal");
+const deleteSessionBtn = document.querySelector("#deleteSessionModalButton");
 
-function abrirDetalheSessao(indice) {
-  const sessao = historicoAtual[indice];
+function abrirDetalheSessao(sessao) {
   if (!sessao || !sessionModal) return;
 
-  indiceSessaoAberta = indice;
+  sessaoAberta = sessao;
   const nomeMostrar = sessao.nomeCompleto
     ? sessao.utilizador + " (" + sessao.nomeCompleto + ")"
     : sessao.utilizador;
@@ -400,15 +426,50 @@ function abrirDetalheSessao(indice) {
     tableWrap.innerHTML = '<p class="extra-note">Sem detalhe por cenário guardado nesta sessão.</p>';
   }
 
+  deleteSessionBtn.hidden = !pertenceAoUtilizadorAtual(sessao);
+
   sessionModal.classList.add("is-open");
   sessionModal.setAttribute("aria-hidden", "false");
 }
 
 function fecharDetalheSessao() {
   if (!sessionModal) return;
-  indiceSessaoAberta = -1;
+  sessaoAberta = null;
   sessionModal.classList.remove("is-open");
   sessionModal.setAttribute("aria-hidden", "true");
+}
+
+function eliminarSessaoAberta() {
+  if (!sessaoAberta || !pertenceAoUtilizadorAtual(sessaoAberta)) return;
+  const idx = historicoAtual.indexOf(sessaoAberta);
+  if (idx >= 0) {
+    historicoAtual.splice(idx, 1);
+    guardarHistorico(historicoAtual);
+  }
+  fecharDetalheSessao();
+  desenharHistorico();
+}
+
+const logoutModal = document.querySelector("#logoutModal");
+const logoutPassword = document.querySelector("#logoutPassword");
+const logoutError = document.querySelector("#logoutError");
+
+function abrirModalLogout() {
+  const perfil = lerPerfilAtual();
+  if (!perfil || !logoutModal) return;
+  document.querySelector("#logoutModalText").textContent =
+    "Confirma a palavra-passe da conta " + perfil.nickname + " para sair.";
+  logoutPassword.value = "";
+  logoutError.hidden = true;
+  logoutModal.classList.add("is-open");
+  logoutModal.setAttribute("aria-hidden", "false");
+  logoutPassword.focus();
+}
+
+function fecharModalLogout() {
+  if (!logoutModal) return;
+  logoutModal.classList.remove("is-open");
+  logoutModal.setAttribute("aria-hidden", "true");
 }
 
 function descarregarFicheiro(nome, conteudo, tipo) {
@@ -423,24 +484,28 @@ function descarregarFicheiro(nome, conteudo, tipo) {
   URL.revokeObjectURL(url);
 }
 
-function exportarHistoricoCompleto() {
-  if (historicoAtual.length === 0) return;
+function exportarHistoricoVisivel() {
+  const lista = obterHistoricoVisivel();
+  if (lista.length === 0) return;
+
   const formato = document.querySelector("#historyExportFormat").value;
+  const sufixo = abaHistorico === "pessoal" ? "pessoal" : "geral";
 
   if (formato === "json") {
     const pacote = {
+      tipo: sufixo,
       exportadoEm: new Date().toISOString(),
-      totalSessoes: historicoAtual.length,
-      sessoes: historicoAtual
+      totalSessoes: lista.length,
+      sessoes: lista
     };
-    descarregarFicheiro("gamelens-historico.json", JSON.stringify(pacote, null, 2), "application/json");
+    descarregarFicheiro("gamelens-historico-" + sufixo + ".json", JSON.stringify(pacote, null, 2), "application/json");
     return;
   }
 
   if (formato === "csv") {
     const linhas = [["Sessao", "Data", "Utilizador", "Nome", "Corretos", "Total", "Acerto (%)"]];
-    for (let i = 0; i < historicoAtual.length; i++) {
-      const s = historicoAtual[i];
+    for (let i = 0; i < lista.length; i++) {
+      const s = lista[i];
       linhas.push([i + 1, s.data, s.utilizador, s.nomeCompleto || "", s.corretos, s.total, s.percentagemAcerto]);
     }
     const csv = linhas
@@ -448,7 +513,7 @@ function exportarHistoricoCompleto() {
         return linha.map(function (v) { return '"' + String(v).replaceAll('"', '""') + '"'; }).join(",");
       })
       .join("\n");
-    descarregarFicheiro("gamelens-historico.csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
+    descarregarFicheiro("gamelens-historico-" + sufixo + ".csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
     return;
   }
 
@@ -459,8 +524,8 @@ function exportarHistoricoCompleto() {
   }
 
   let linhasHtml = "";
-  for (let i = 0; i < historicoAtual.length; i++) {
-    const s = historicoAtual[i];
+  for (let i = 0; i < lista.length; i++) {
+    const s = lista[i];
     linhasHtml +=
       "<tr><td>" + (i + 1) + "</td>" +
       "<td>" + escaparHtml(s.data) + "</td>" +
@@ -472,8 +537,8 @@ function exportarHistoricoCompleto() {
   janela.document.write(
     '<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><title>Histórico GameLens</title>' +
     "<style>body{font-family:Arial,sans-serif;color:#111827;padding:36px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:8px;border:1px solid #cbd5e1;text-align:left}th{background:#f1f5f9}</style>" +
-    "</head><body><h1>Histórico de Sessões GameLens</h1>" +
-    "<p><strong>Total de sessões:</strong> " + historicoAtual.length + "</p>" +
+    "</head><body><h1>Histórico " + (abaHistorico === "pessoal" ? "Pessoal" : "Geral") + " GameLens</h1>" +
+    "<p><strong>Total de sessões:</strong> " + lista.length + "</p>" +
     "<table><thead><tr><th>#</th><th>Data</th><th>Utilizador</th><th>Corretos</th><th>Acerto</th></tr></thead>" +
     "<tbody>" + linhasHtml + "</tbody></table></body></html>"
   );
@@ -482,37 +547,63 @@ function exportarHistoricoCompleto() {
   janela.print();
 }
 
-document.querySelector("#logoutButton").addEventListener("click", function () {
+document.querySelector("#logoutButton").addEventListener("click", abrirModalLogout);
+document.querySelector("#closeLogoutModal").addEventListener("click", fecharModalLogout);
+document.querySelector("#cancelLogoutButton").addEventListener("click", fecharModalLogout);
+logoutModal.addEventListener("click", function (event) {
+  if (event.target === logoutModal) fecharModalLogout();
+});
+
+document.querySelector("#logoutForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  const perfil = lerPerfilAtual();
+  if (!perfil) {
+    window.location.replace("login.html?logout=1");
+    return;
+  }
+
+  if (perfil.password && logoutPassword.value !== perfil.password) {
+    logoutError.textContent = "Palavra-passe incorreta.";
+    logoutError.hidden = false;
+    return;
+  }
+
   try {
     localStorage.removeItem(CHAVE_PERFIL);
     sessionStorage.removeItem(CHAVE_PERFIL);
   } catch (erro) {}
-  window.location.href = "login.html?logout=1";
+
+  window.location.replace("login.html?logout=1");
 });
 
 document.querySelector("#startQuizButton").addEventListener("click", function () {
   const perfil = lerPerfilAtual();
   if (!perfil) {
-    window.location.href = "login.html?next=quiz.html";
+    window.location.replace("login.html?next=quiz.html");
     return;
   }
   window.location.href = "quiz.html#perfil=" + encodeURIComponent(JSON.stringify(perfil));
 });
 
+document.querySelector("#historyTabPersonal").addEventListener("click", function () { definirAbaHistorico("pessoal"); });
+document.querySelector("#historyTabGlobal").addEventListener("click", function () { definirAbaHistorico("geral"); });
+
 document.querySelector("#closeSessionModal").addEventListener("click", fecharDetalheSessao);
-document.querySelector("#deleteSessionModalButton").addEventListener("click", function () {
-  eliminarSessao(indiceSessaoAberta);
-});
+deleteSessionBtn.addEventListener("click", eliminarSessaoAberta);
 sessionModal.addEventListener("click", function (event) {
   if (event.target === sessionModal) fecharDetalheSessao();
 });
 document.addEventListener("keydown", function (event) {
-  if (event.key === "Escape") fecharDetalheSessao();
+  if (event.key === "Escape") {
+    fecharDetalheSessao();
+    fecharModalLogout();
+  }
 });
 
-document.querySelector("#exportHistoryButton").addEventListener("click", exportarHistoricoCompleto);
+document.querySelector("#exportHistoryButton").addEventListener("click", exportarHistoricoVisivel);
 document.querySelector("#clearHistoryButton").addEventListener("click", function () {
-  guardarHistorico([]);
+  const restantes = historicoAtual.filter(function (s) { return !pertenceAoUtilizadorAtual(s); });
+  guardarHistorico(restantes);
   desenharHistorico();
 });
 
@@ -589,6 +680,7 @@ window.addEventListener("storage", function (event) {
       window.location.replace("login.html?next=index.html");
     } else {
       atualizarCabecalhoPerfil(perfil);
+      desenharHistorico();
     }
   }
 });

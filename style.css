@@ -521,6 +521,40 @@ input {
   color: #4ade80;
 }
 
+.history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.history-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #111827;
+  gap: 4px;
+}
+
+.history-tab {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.history-tab.is-active {
+  background: #22c55e;
+  color: #052e16;
+  font-weight: 700;
+}
+
 .history-controls {
   display: flex;
   flex-wrap: wrap;
@@ -812,6 +846,39 @@ input {
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid #1e293b;
+}
+
+.logout-card {
+  width: min(420px, 100%);
+}
+
+.logout-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #111827;
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.logout-input:focus {
+  outline: none;
+  border-color: #4ade80;
+}
+
+.logout-error {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #fb7185;
+  font-weight: 600;
+}
+
+.logout-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .text-ok {

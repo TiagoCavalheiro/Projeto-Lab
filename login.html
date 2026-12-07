@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#111827">
-    <title>Criar perfil | GameLens</title>
+    <title>Entrar | GameLens</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -28,42 +28,53 @@
             </div>
         </section>
 
-        <section class="login-panel" aria-label="Iniciar sessão">
+        <section class="login-panel" aria-label="Autenticação">
             <div class="login-card">
                 <div class="login-heading">
                     <p class="text-uppercase mb-2">Bem-vindo ao GameLens</p>
-                    <h2>Cria o teu perfil</h2>
-                    <p class="login-subtitle d-none" id="loginReason">Indica o teu nome e alcunha para entrar no GameLens.</p>
+                    <h2 id="loginTitle">Entrar na conta</h2>
+                    <p class="login-subtitle d-none" id="loginReason">Inicia sessão ou cria uma conta para aceder ao GameLens.</p>
+                </div>
+
+                <div class="auth-tabs" role="tablist">
+                    <button type="button" class="auth-tab is-active" id="tabLogin" role="tab" aria-selected="true">Entrar</button>
+                    <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">Criar conta</button>
                 </div>
 
                 <form id="loginForm" novalidate>
-                    <div class="mb-3">
+                    <div class="mb-3" id="nameGroup">
                         <label for="name" class="form-label">Nome</label>
-                        <input type="text" class="form-control" id="name" name="name" autocomplete="name" maxlength="60" placeholder="Como te chamas?" required>
+                        <input type="text" class="form-control" id="name" name="name" autocomplete="name" maxlength="60" placeholder="Como te chamas?">
                         <div class="invalid-feedback">Introduz o teu nome.</div>
                     </div>
 
                     <div class="mb-3">
                         <label for="nickname" class="form-label">Alcunha</label>
-                        <input type="text" class="form-control" id="nickname" name="nickname" autocomplete="nickname" maxlength="30" placeholder="Escolhe como apareces no jogo" required>
+                        <input type="text" class="form-control" id="nickname" name="nickname" autocomplete="username" maxlength="30" placeholder="Escolhe como apareces no jogo" required>
                         <div class="invalid-feedback">Introduz uma alcunha.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Palavra-passe</label>
+                        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" minlength="4" maxlength="64" placeholder="Mínimo 4 caracteres" required>
+                        <div class="invalid-feedback">A palavra-passe precisa de pelo menos 4 caracteres.</div>
                     </div>
 
                     <div class="d-flex align-items-center justify-content-between my-4">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="rememberMe" checked>
-                            <label class="form-check-label" for="rememberMe">Guardar neste dispositivo</label>
+                            <label class="form-check-label" for="rememberMe">Guardar sessão neste dispositivo</label>
                         </div>
                     </div>
 
                     <div id="loginAlert" class="alert d-none" role="alert"></div>
 
                     <button type="submit" class="btn btn-login w-100" id="loginButton">
-                        <span>Começar</span>
+                        <span>Entrar</span>
                     </button>
                 </form>
 
-                <p class="login-footer">GameLens · Perfil guardado apenas neste dispositivo</p>
+                <p class="login-footer">GameLens · Contas guardadas localmente neste dispositivo</p>
             </div>
         </section>
     </main>

@@ -438,3 +438,7 @@ window.addEventListener("DOMContentLoaded", async function () {
   dados = await carregarDados();
   iniciarSessao();
 });
+
+window.addEventListener("pageshow", function () {
+  if (!lerPerfilObrigatorio()) return;
+});

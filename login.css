@@ -52,10 +52,13 @@ body.login-page {
 
 .login-panel { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 40px; background: #151a20; }
 .login-card { width: min(100%, 430px); }
-.login-heading { margin-bottom: 34px; }
+.login-heading { margin-bottom: 24px; }
 .login-heading p { color: #86efac; font-size: 12px; font-weight: 700; letter-spacing: .14em; }
-.login-heading h2 { margin: 0; color: #f8fafc; font-size: clamp(32px, 4vw, 42px); font-weight: 700; letter-spacing: -.03em; }
+.login-heading h2 { margin: 0; color: #f8fafc; font-size: clamp(30px, 4vw, 40px); font-weight: 700; letter-spacing: -.03em; }
 .login-subtitle { margin: 10px 0 0; color: #94a3b8; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin-bottom: 22px; border-radius: 10px; background: #1d232c; border: 1px solid #303946; }
+.auth-tab { padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #94a3b8; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.auth-tab.is-active { background: #22c55e; color: #052e16; font-weight: 700; }
 .login-card .form-label { color: #dbe4ee; font-size: 14px; font-weight: 600; }
 .login-card .form-control { min-height: 52px; border: 1px solid #303946; border-radius: 10px; color: #f8fafc; background: #1d232c; font-size: 15px; box-shadow: none; }
 .login-card .form-control::placeholder { color: #7d8796; }
