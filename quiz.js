@@ -105,12 +105,25 @@ async function carregarDados() {
   }
 }
 
+function gerarPlayId() {
+  if (window.crypto && window.crypto.getRandomValues) {
+    const bytes = new Uint8Array(8);
+    window.crypto.getRandomValues(bytes);
+    let hex = "";
+    for (let i = 0; i < bytes.length; i++) {
+      hex += bytes[i].toString(16).padStart(2, "0");
+    }
+    return "play_" + hex;
+  }
+  return "play_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+}
+
 function iniciarSessao() {
   cenariosSessao = Logica.baralharLista(dados.cenarios);
   indiceCenario = 0;
   registosSessao = [];
   jogadorAtribuido = null;
-  idSessaoAtual = "sessao_" + Date.now();
+  idSessaoAtual = gerarPlayId();
   classificacao = Logica.criarClassificacao(dados);
 
   document.querySelector("#resultsStage").classList.add("d-none");
@@ -137,7 +150,7 @@ function retomarSessao(salva) {
   cenariosSessao = restaurados;
   indiceCenario = Math.min(Number(salva.indiceCenario) || 0, cenariosSessao.length - 1);
   registosSessao = Array.isArray(salva.registosSessao) ? salva.registosSessao : [];
-  idSessaoAtual = salva.idSessaoAtual || "sessao_" + Date.now();
+  idSessaoAtual = salva.idSessaoAtual || gerarPlayId();
   classificacao = salva.classificacao || Logica.criarClassificacao(dados);
 
   document.querySelector("#resultsStage").classList.add("d-none");
@@ -296,6 +309,7 @@ function guardarSessaoNoHistorico(jogador) {
   const est = Logica.calcularEstatisticas(dados, registosSessao);
   const entrada = {
     id: idSessaoAtual,
+    playId: idSessaoAtual,
     data: new Date().toLocaleString("pt-PT"),
     utilizador: jogador.nickname,
     nomeCompleto: jogador.name || "",
@@ -539,6 +553,7 @@ function exportarResultados() {
 
   if (formato === "json") {
     const pacote = {
+      playId: idSessaoAtual,
       utilizador: nome,
       data: new Date().toISOString(),
       estatisticas: est,
@@ -549,14 +564,16 @@ function exportarResultados() {
   }
 
   if (formato === "csv") {
-    const linhas = [["Cenario", "Familia", "Genero identificado", "Genero correto", "Correto", "Pontos", "Hora", "Percurso"]];
+    const linhas = [["PlayID", "Utilizador", "Cenario", "Familia", "Genero identificado", "Genero correto", "Correto", "Pontos", "Hora", "Percurso"]];
     for (let i = 0; i < registosSessao.length; i++) {
       const reg = registosSessao[i];
-      const pts = typeof reg.pontos === "number" ? reg.pontos : Logica.calcularPontosCenario(reg.correto, reg.usouDica);
+      const pts = typeof reg.pontos === "number" ? reg.pontos : Logica.calcularPontosCenario(reg.correto, typeof reg.dicasUsadas === "number" ? reg.dicasUsadas : reg.usouDica);
       const percurso = reg.percurso
         .map(function (p) { return p.pergunta + " (" + p.resposta + ")"; })
         .join(" > ");
       linhas.push([
+        idSessaoAtual,
+        nome,
         reg.cenarioTitulo,
         reg.familiaNome,
         reg.generoIdentificadoNome,
@@ -584,7 +601,7 @@ function exportarResultados() {
 
   const linhasObs = registosSessao
     .map(function (reg) {
-      const pts = typeof reg.pontos === "number" ? reg.pontos : Logica.calcularPontosCenario(reg.correto, reg.usouDica);
+      const pts = typeof reg.pontos === "number" ? reg.pontos : Logica.calcularPontosCenario(reg.correto, typeof reg.dicasUsadas === "number" ? reg.dicasUsadas : reg.usouDica);
       return (
         "<tr><td>" + escaparHtml(reg.cenarioTitulo) + "</td>" +
         "<td>" + escaparHtml(reg.generoIdentificadoNome) + "</td>" +
@@ -598,13 +615,14 @@ function exportarResultados() {
 
   janela.document.write(
     '<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><title>Resultado GameLens</title>' +
-    "<style>body{font-family:Arial,sans-serif;color:#111827;padding:36px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:8px;border:1px solid #cbd5e1;text-align:left}th{background:#f1f5f9}</style>" +
+    "<style>body{font-family:Arial,sans-serif;color:#111827;padding:36px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:8px;border:1px solid #cbd5e1;text-align:left}th{background:#f1f5f9}.play-code{font-size:12px;color:#64748b}</style>" +
     "</head><body><h1>Resumo da Sessão GameLens</h1>" +
     "<p><strong>Utilizador:</strong> " + escaparHtml(nome) +
     " | <strong>Pontos:</strong> " + est.pontos +
     " | <strong>Classificados:</strong> " + est.total +
     " | <strong>Corretos:</strong> " + est.corretos +
     " | <strong>Acerto:</strong> " + est.percentagemAcerto + "%</p>" +
+    '<p class="play-code">PlayID: ' + escaparHtml(idSessaoAtual) + "</p>" +
     "<table><thead><tr><th>Cenário</th><th>Identificado</th><th>Correto</th><th>Resultado</th><th>Pontos</th><th>Hora</th></tr></thead>" +
     "<tbody>" + linhasObs + "</tbody></table></body></html>"
   );

@@ -173,9 +173,11 @@ function lerHistoricoSeguro(sessaoNova) {
         typeof item.percentagemAcerto === "number"
           ? item.percentagemAcerto
           : Math.round((corretos / total) * 100);
+      const playId = item.playId || item.id || null;
 
       const entrada = {
-        id: item.id || null,
+        id: playId,
+        playId: playId,
         utilizador: item.utilizador || "Jogador",
         nomeCompleto: item.nomeCompleto || "",
         data: item.data || "",
@@ -187,7 +189,9 @@ function lerHistoricoSeguro(sessaoNova) {
         registos: Array.isArray(item.registos) ? item.registos : []
       };
 
-      const chave = entrada.id || (entrada.data + "|" + entrada.utilizador + "|" + total + "|" + corretos);
+      const chave = playId
+        ? "pid:" + String(playId).trim()
+        : "sig:" + entrada.data + "|" + total + "|" + corretos + "|" + pontos;
       if (!vistos[chave]) {
         vistos[chave] = true;
         resultado.push(entrada);
@@ -423,10 +427,10 @@ function exportarHistorico() {
   }
 
   if (formato === "csv") {
-    const linhas = [["Sessao", "Data", "Utilizador", "Nome", "Pontos", "Corretos", "Total", "Acerto (%)"]];
+    const linhas = [["PlayID", "Sessao", "Data", "Utilizador", "Nome", "Pontos", "Corretos", "Total", "Acerto (%)"]];
     for (let i = 0; i < historicoAtual.length; i++) {
       const s = historicoAtual[i];
-      linhas.push([i + 1, s.data, s.utilizador, s.nomeCompleto || "", s.pontos, s.corretos, s.total, s.percentagemAcerto]);
+      linhas.push([s.playId || s.id || "", i + 1, s.data, s.utilizador, s.nomeCompleto || "", s.pontos, s.corretos, s.total, s.percentagemAcerto]);
     }
     const csv = linhas
       .map(function (linha) {
@@ -452,7 +456,8 @@ function exportarHistorico() {
       "<td>" + escaparHtml(s.utilizador) + "</td>" +
       "<td>" + s.pontos + " pts</td>" +
       "<td>" + s.corretos + " / " + s.total + "</td>" +
-      "<td>" + s.percentagemAcerto + "%</td></tr>";
+      "<td>" + s.percentagemAcerto + "%</td>" +
+      "<td>" + escaparHtml(s.playId || s.id || "") + "</td></tr>";
   }
 
   janela.document.write(
@@ -460,7 +465,7 @@ function exportarHistorico() {
     "<style>body{font-family:Arial,sans-serif;color:#111827;padding:36px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:8px;border:1px solid #cbd5e1;text-align:left}th{background:#f1f5f9}</style>" +
     "</head><body><h1>Histórico de Sessões GameLens</h1>" +
     "<p><strong>Total de sessões:</strong> " + historicoAtual.length + "</p>" +
-    "<table><thead><tr><th>#</th><th>Data</th><th>Utilizador</th><th>Pontos</th><th>Corretos</th><th>Acerto</th></tr></thead>" +
+    "<table><thead><tr><th>#</th><th>Data</th><th>Utilizador</th><th>Pontos</th><th>Corretos</th><th>Acerto</th><th>PlayID</th></tr></thead>" +
     "<tbody>" + linhasHtml + "</tbody></table></body></html>"
   );
   janela.document.close();
@@ -520,9 +525,11 @@ function extrairSessoesDeJson(texto) {
   if (dados && Array.isArray(dados.sessoes)) return dados.sessoes;
 
   if (dados && dados.estatisticas && Array.isArray(dados.registos)) {
+    const playId = dados.playId || dados.id || null;
     return [{
-      id: "imp_" + Date.now(),
-      data: dados.data ? new Date(dados.data).toLocaleString("pt-PT") : new Date().toLocaleString("pt-PT"),
+      id: playId,
+      playId: playId,
+      data: dados.data ? new Date(dados.data).toLocaleString("pt-PT") : "",
       utilizador: dados.utilizador || "Jogador",
       nomeCompleto: "",
       total: Number(dados.estatisticas.total) || dados.registos.length,
@@ -546,6 +553,7 @@ function extrairSessoesDeCsv(texto) {
   const sessoes = [];
 
   if (cabecalho.includes("utilizador") && cabecalho.includes("corretos") && cabecalho.includes("total")) {
+    const idxPlayId = cabecalho.indexOf("playid");
     const idxData = cabecalho.indexOf("data");
     const idxUser = cabecalho.indexOf("utilizador");
     const idxNome = cabecalho.indexOf("nome");
@@ -561,8 +569,10 @@ function extrairSessoesDeCsv(texto) {
       const corretos = Number(col[idxCorretos]) || 0;
       const pontos = idxPontos >= 0 && col[idxPontos] !== "" ? Number(col[idxPontos]) : corretos * 100;
       const acerto = idxAcerto >= 0 && col[idxAcerto] !== "" ? Number(col[idxAcerto]) : Math.round((corretos / total) * 100);
+      const playId = idxPlayId >= 0 && col[idxPlayId] ? col[idxPlayId] : null;
       sessoes.push({
-        id: "imp_csv_" + Date.now() + "_" + i,
+        id: playId,
+        playId: playId,
         data: idxData >= 0 ? col[idxData] : "",
         utilizador: idxUser >= 0 && col[idxUser] ? col[idxUser] : "Jogador",
         nomeCompleto: idxNome >= 0 ? col[idxNome] : "",
@@ -578,24 +588,36 @@ function extrairSessoesDeCsv(texto) {
   }
 
   if (cabecalho.includes("cenario") && cabecalho.includes("correto")) {
+    const idxPlayId = cabecalho.indexOf("playid");
+    const idxUser = cabecalho.indexOf("utilizador");
+    const idxCenario = cabecalho.indexOf("cenario");
+    const idxFamilia = cabecalho.indexOf("familia");
+    const idxIdent = cabecalho.indexOf("genero identificado");
+    const idxCorretoNome = cabecalho.indexOf("genero correto");
+    const idxCorreto = cabecalho.indexOf("correto");
     const idxPontos = cabecalho.indexOf("pontos");
     const idxHora = cabecalho.indexOf("hora");
     const registos = [];
     let corretos = 0;
     let totalPontos = 0;
+    let playId = null;
+    let utilizador = "Jogador";
 
     for (let i = 1; i < linhas.length; i++) {
       const col = linhas[i];
       if (col.length < 5) continue;
-      const acertou = col[4].toLowerCase() === "sim" || col[4].toLowerCase() === "correto";
+      if (!playId && idxPlayId >= 0 && col[idxPlayId]) playId = col[idxPlayId];
+      if (idxUser >= 0 && col[idxUser]) utilizador = col[idxUser];
+      const valCorreto = idxCorreto >= 0 ? col[idxCorreto] : col[4];
+      const acertou = valCorreto.toLowerCase() === "sim" || valCorreto.toLowerCase() === "correto";
       const pts = idxPontos >= 0 && col[idxPontos] !== "" ? Number(col[idxPontos]) : (acertou ? 100 : 0);
       if (acertou) corretos++;
       totalPontos += pts;
       registos.push({
-        cenarioTitulo: col[0],
-        familiaNome: col[1],
-        generoIdentificadoNome: col[2],
-        generoCorretoNome: col[3],
+        cenarioTitulo: idxCenario >= 0 ? col[idxCenario] : col[0],
+        familiaNome: idxFamilia >= 0 ? col[idxFamilia] : col[1],
+        generoIdentificadoNome: idxIdent >= 0 ? col[idxIdent] : col[2],
+        generoCorretoNome: idxCorretoNome >= 0 ? col[idxCorretoNome] : col[3],
         correto: acertou,
         pontos: pts,
         hora: idxHora >= 0 ? (col[idxHora] || "") : (col[5] || "")
@@ -604,9 +626,10 @@ function extrairSessoesDeCsv(texto) {
 
     if (registos.length > 0) {
       sessoes.push({
-        id: "imp_csv_sessao_" + Date.now(),
-        data: new Date().toLocaleString("pt-PT"),
-        utilizador: "Jogador",
+        id: playId,
+        playId: playId,
+        data: registos[0].hora || "",
+        utilizador: utilizador,
         nomeCompleto: "",
         corretos: corretos,
         pontos: totalPontos,
@@ -651,17 +674,18 @@ async function extrairSessoesDePdf(ficheiro) {
   }
 
   const sessoes = [];
-  const regexHistorico = /(\d{2}\/\d{2}\/\d{4},?\s*\d{2}:\d{2}:\d{2})\s+(.+?)\s+(?:(\d+)\s*pts\s+)?(\d+)\s*\/\s*(\d+)\s+(\d+)%/g;
+  const regexHistorico = /(\d{2}\/\d{2}\/\d{4},?\s*\d{2}:\d{2}:\d{2})\s+(.+?)\s+(?:(\d+)\s*pts\s+)?(\d+)\s*\/\s*(\d+)\s+(\d+)%(?:\s+(play_[a-zA-Z0-9_-]+|sessao_\d+))?/g;
   let match;
-  let idx = 0;
 
   while ((match = regexHistorico.exec(textoCompleto)) !== null) {
     const total = Number(match[5]);
     if (!(total > 0)) continue;
     const corretos = Number(match[4]) || 0;
     const pontos = match[3] ? Number(match[3]) : corretos * 100;
+    const playId = match[7] ? match[7].trim() : null;
     sessoes.push({
-      id: "imp_pdf_" + Date.now() + "_" + idx++,
+      id: playId,
+      playId: playId,
       data: match[1].trim(),
       utilizador: match[2].trim(),
       nomeCompleto: "",
@@ -677,11 +701,14 @@ async function extrairSessoesDePdf(ficheiro) {
   if (sessoes.length === 0) {
     const regexResumo = /Utilizador:\s*(.+?)\s*\|\s*(?:Pontos:\s*(\d+)\s*\|\s*)?Classificados:\s*(\d+)\s*\|\s*Corretos:\s*(\d+)\s*\|\s*Acerto:\s*(\d+)%/i;
     const resumo = textoCompleto.match(regexResumo);
+    const playMatch = textoCompleto.match(/PlayID:\s*(play_[a-zA-Z0-9_-]+|sessao_\d+)/i);
     if (resumo && Number(resumo[3]) > 0) {
       const corretos = Number(resumo[4]) || 0;
+      const playId = playMatch ? playMatch[1].trim() : null;
       sessoes.push({
-        id: "imp_pdf_resumo_" + Date.now(),
-        data: new Date().toLocaleString("pt-PT"),
+        id: playId,
+        playId: playId,
+        data: "",
         utilizador: resumo[1].trim(),
         nomeCompleto: "",
         pontos: resumo[2] ? Number(resumo[2]) : corretos * 100,
@@ -728,12 +755,16 @@ document.querySelector("#importHistoryInput").addEventListener("change", async f
     const antes = historicoAtual.length;
     desenharHistorico(importadas);
     const adicionadas = Math.max(0, historicoAtual.length - antes);
-    mostrarFeedbackImportacao(
-      adicionadas > 0
-        ? "Histórico importado: " + adicionadas + (adicionadas === 1 ? " sessão adicionada." : " sessões adicionadas.")
-        : "As sessões desse ficheiro já estavam guardadas no histórico.",
-      true
-    );
+    const ignoradas = Math.max(0, importadas.length - adicionadas);
+    let mensagem = "";
+    if (adicionadas > 0 && ignoradas > 0) {
+      mensagem = "Histórico importado: " + adicionadas + " adicionada(s) e " + ignoradas + " repetida(s) ignorada(s).";
+    } else if (adicionadas > 0) {
+      mensagem = "Histórico importado: " + adicionadas + (adicionadas === 1 ? " sessão adicionada." : " sessões adicionadas.");
+    } else {
+      mensagem = "Nenhuma jogada adicionada: esses IDs de partida já existem no histórico.";
+    }
+    mostrarFeedbackImportacao(mensagem, adicionadas > 0);
   } catch (erro) {
     mostrarFeedbackImportacao("Erro ao importar o ficheiro. Verifica se foi exportado pelo GameLens.", false);
   } finally {
