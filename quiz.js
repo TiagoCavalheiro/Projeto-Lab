@@ -668,7 +668,6 @@ document.querySelector("#restartButton").addEventListener("click", function () {
   guardarProgressoEmCurso();
 });
 document.querySelector("#nextScenarioButton").addEventListener("click", proximoCenario);
-document.querySelector("#newMatchAfterResultButton").addEventListener("click", iniciarSessao);
 document.querySelector("#restartResultsButton").addEventListener("click", iniciarSessao);
 document.querySelector("#exportButton").addEventListener("click", exportarResultados);
 
