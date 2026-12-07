@@ -168,6 +168,7 @@ function lerHistoricoSeguro(sessaoNova) {
 
       const total = Number(item.total) || 0;
       const corretos = Number(item.corretos) || 0;
+      const pontos = typeof item.pontos === "number" ? item.pontos : corretos * 100;
       const percentagem =
         typeof item.percentagemAcerto === "number"
           ? item.percentagemAcerto
@@ -180,6 +181,7 @@ function lerHistoricoSeguro(sessaoNova) {
         data: item.data || "",
         total: total,
         corretos: corretos,
+        pontos: pontos,
         percentagemAcerto: percentagem,
         porFamilia: Array.isArray(item.porFamilia) ? item.porFamilia : [],
         registos: Array.isArray(item.registos) ? item.registos : []
@@ -227,8 +229,9 @@ function desenharRanking() {
     const s = historicoAtual[i];
     const chave = s.utilizador.trim().toLowerCase();
     if (!porJogador[chave]) {
-      porJogador[chave] = { nome: s.utilizador, corretos: 0, total: 0, partidas: 0 };
+      porJogador[chave] = { nome: s.utilizador, pontos: 0, corretos: 0, total: 0, partidas: 0 };
     }
+    porJogador[chave].pontos += typeof s.pontos === "number" ? s.pontos : s.corretos * 100;
     porJogador[chave].corretos += s.corretos;
     porJogador[chave].total += s.total;
     porJogador[chave].partidas += 1;
@@ -237,6 +240,7 @@ function desenharRanking() {
   const lista = Object.values(porJogador).map(function (j) {
     return {
       nome: j.nome,
+      pontos: j.pontos,
       corretos: j.corretos,
       total: j.total,
       partidas: j.partidas,
@@ -245,6 +249,7 @@ function desenharRanking() {
   });
 
   lista.sort(function (a, b) {
+    if (b.pontos !== a.pontos) return b.pontos - a.pontos;
     if (b.corretos !== a.corretos) return b.corretos - a.corretos;
     return b.percentagem - a.percentagem;
   });
@@ -260,9 +265,9 @@ function desenharRanking() {
         '<span class="ranking-pos">#' + (idx + 1) + "</span>" +
         '<div class="history-meta">' +
         "<strong>" + escaparHtml(j.nome) + "</strong>" +
-        "<small>" + j.corretos + "/" + j.total + " corretos · " + textoPartidas + "</small>" +
+        "<small>" + j.corretos + "/" + j.total + " corretos (" + j.percentagem + "%) · " + textoPartidas + "</small>" +
         "</div></div>" +
-        '<div class="ranking-score"><strong>' + j.corretos + "</strong><small>" + j.percentagem + "%</small></div>" +
+        '<div class="ranking-score"><strong>' + j.pontos + "</strong><small>pts</small></div>" +
         "</div>"
       );
     })
@@ -311,8 +316,8 @@ function desenharHistorico(sessaoNova) {
       '<div class="history-item-main">' +
       '<span class="history-number">' + numero + "</span>" +
       '<div class="history-meta">' +
-      "<strong>" + escaparHtml(item.utilizador) + " · " + item.corretos + "/" + item.total + " corretos</strong>" +
-      "<small>" + escaparHtml(item.data) + "</small>" +
+      "<strong>" + escaparHtml(item.utilizador) + " · " + item.pontos + " pts</strong>" +
+      "<small>" + item.corretos + "/" + item.total + " corretos · " + escaparHtml(item.data) + "</small>" +
       "</div></div>" +
       '<div class="history-right">' +
       '<span class="history-percent">' + item.percentagemAcerto + "%</span>" +
@@ -341,8 +346,8 @@ function abrirDetalheSessao(sessao) {
   document.querySelector("#sessionModalTitle").textContent = "Sessão de " + sessao.utilizador;
   document.querySelector("#sessionModalMeta").textContent = nomeMostrar + (sessao.data ? " · " + sessao.data : "");
   document.querySelector("#sessionModalStats").innerHTML =
-    '<div class="modal-stat"><span>Acerto</span><strong>' + sessao.percentagemAcerto + "%</strong></div>" +
-    '<div class="modal-stat"><span>Corretos</span><strong>' + sessao.corretos + " / " + sessao.total + "</strong></div>";
+    '<div class="modal-stat"><span>Pontos</span><strong>' + sessao.pontos + " pts</strong></div>" +
+    '<div class="modal-stat"><span>Acerto</span><strong>' + sessao.percentagemAcerto + "% (" + sessao.corretos + "/" + sessao.total + ")</strong></div>";
 
   const familiesEl = document.querySelector("#sessionModalFamilies");
   if (sessao.porFamilia.length > 0) {
@@ -365,15 +370,17 @@ function abrirDetalheSessao(sessao) {
     let rows = "";
     for (let i = 0; i < sessao.registos.length; i++) {
       const r = sessao.registos[i];
+      const pts = typeof r.pontos === "number" ? r.pontos : (r.correto ? (r.usouDica ? 50 : 100) : 0);
       rows +=
         "<tr><td>" + escaparHtml(r.cenarioTitulo) + "</td>" +
         "<td>" + escaparHtml(r.generoIdentificadoNome) + "</td>" +
         "<td>" + escaparHtml(r.generoCorretoNome) + "</td>" +
-        '<td class="' + (r.correto ? "text-ok" : "text-wrong") + '">' + (r.correto ? "Correto" : "Incorreto") + "</td></tr>";
+        '<td class="' + (r.correto ? "text-ok" : "text-wrong") + '">' + (r.correto ? "Correto" : "Incorreto") + "</td>" +
+        "<td>" + pts + " pts</td></tr>";
     }
     tableWrap.innerHTML =
       '<div class="modal-section-title">Cenários classificados</div>' +
-      '<table class="extra-table"><thead><tr><th>Cenário</th><th>Identificado</th><th>Correto</th><th>Resultado</th></tr></thead>' +
+      '<table class="extra-table"><thead><tr><th>Cenário</th><th>Identificado</th><th>Correto</th><th>Resultado</th><th>Pontos</th></tr></thead>' +
       "<tbody>" + rows + "</tbody></table>";
   } else {
     tableWrap.innerHTML = '<p class="extra-note">Sem detalhe por cenário guardado nesta sessão.</p>';
@@ -416,10 +423,10 @@ function exportarHistorico() {
   }
 
   if (formato === "csv") {
-    const linhas = [["Sessao", "Data", "Utilizador", "Nome", "Corretos", "Total", "Acerto (%)"]];
+    const linhas = [["Sessao", "Data", "Utilizador", "Nome", "Pontos", "Corretos", "Total", "Acerto (%)"]];
     for (let i = 0; i < historicoAtual.length; i++) {
       const s = historicoAtual[i];
-      linhas.push([i + 1, s.data, s.utilizador, s.nomeCompleto || "", s.corretos, s.total, s.percentagemAcerto]);
+      linhas.push([i + 1, s.data, s.utilizador, s.nomeCompleto || "", s.pontos, s.corretos, s.total, s.percentagemAcerto]);
     }
     const csv = linhas
       .map(function (linha) {
@@ -443,6 +450,7 @@ function exportarHistorico() {
       "<tr><td>" + (i + 1) + "</td>" +
       "<td>" + escaparHtml(s.data) + "</td>" +
       "<td>" + escaparHtml(s.utilizador) + "</td>" +
+      "<td>" + s.pontos + " pts</td>" +
       "<td>" + s.corretos + " / " + s.total + "</td>" +
       "<td>" + s.percentagemAcerto + "%</td></tr>";
   }
@@ -452,7 +460,7 @@ function exportarHistorico() {
     "<style>body{font-family:Arial,sans-serif;color:#111827;padding:36px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:8px;border:1px solid #cbd5e1;text-align:left}th{background:#f1f5f9}</style>" +
     "</head><body><h1>Histórico de Sessões GameLens</h1>" +
     "<p><strong>Total de sessões:</strong> " + historicoAtual.length + "</p>" +
-    "<table><thead><tr><th>#</th><th>Data</th><th>Utilizador</th><th>Corretos</th><th>Acerto</th></tr></thead>" +
+    "<table><thead><tr><th>#</th><th>Data</th><th>Utilizador</th><th>Pontos</th><th>Corretos</th><th>Acerto</th></tr></thead>" +
     "<tbody>" + linhasHtml + "</tbody></table></body></html>"
   );
   janela.document.close();
@@ -519,6 +527,9 @@ function extrairSessoesDeJson(texto) {
       nomeCompleto: "",
       total: Number(dados.estatisticas.total) || dados.registos.length,
       corretos: Number(dados.estatisticas.corretos) || 0,
+      pontos: typeof dados.estatisticas.pontos === "number"
+        ? dados.estatisticas.pontos
+        : (Number(dados.estatisticas.corretos) || 0) * 100,
       percentagemAcerto: Number(dados.estatisticas.percentagemAcerto) || 0,
       porFamilia: Array.isArray(dados.estatisticas.porFamilia) ? dados.estatisticas.porFamilia : [],
       registos: dados.registos
@@ -538,6 +549,7 @@ function extrairSessoesDeCsv(texto) {
     const idxData = cabecalho.indexOf("data");
     const idxUser = cabecalho.indexOf("utilizador");
     const idxNome = cabecalho.indexOf("nome");
+    const idxPontos = cabecalho.indexOf("pontos");
     const idxCorretos = cabecalho.indexOf("corretos");
     const idxTotal = cabecalho.indexOf("total");
     const idxAcerto = cabecalho.findIndex(function (c) { return c.startsWith("acerto"); });
@@ -547,6 +559,7 @@ function extrairSessoesDeCsv(texto) {
       const total = Number(col[idxTotal]);
       if (!(total > 0)) continue;
       const corretos = Number(col[idxCorretos]) || 0;
+      const pontos = idxPontos >= 0 && col[idxPontos] !== "" ? Number(col[idxPontos]) : corretos * 100;
       const acerto = idxAcerto >= 0 && col[idxAcerto] !== "" ? Number(col[idxAcerto]) : Math.round((corretos / total) * 100);
       sessoes.push({
         id: "imp_csv_" + Date.now() + "_" + i,
@@ -554,6 +567,7 @@ function extrairSessoesDeCsv(texto) {
         utilizador: idxUser >= 0 && col[idxUser] ? col[idxUser] : "Jogador",
         nomeCompleto: idxNome >= 0 ? col[idxNome] : "",
         corretos: corretos,
+        pontos: pontos,
         total: total,
         percentagemAcerto: acerto,
         porFamilia: [],
@@ -564,21 +578,27 @@ function extrairSessoesDeCsv(texto) {
   }
 
   if (cabecalho.includes("cenario") && cabecalho.includes("correto")) {
+    const idxPontos = cabecalho.indexOf("pontos");
+    const idxHora = cabecalho.indexOf("hora");
     const registos = [];
     let corretos = 0;
+    let totalPontos = 0;
 
     for (let i = 1; i < linhas.length; i++) {
       const col = linhas[i];
       if (col.length < 5) continue;
       const acertou = col[4].toLowerCase() === "sim" || col[4].toLowerCase() === "correto";
+      const pts = idxPontos >= 0 && col[idxPontos] !== "" ? Number(col[idxPontos]) : (acertou ? 100 : 0);
       if (acertou) corretos++;
+      totalPontos += pts;
       registos.push({
         cenarioTitulo: col[0],
         familiaNome: col[1],
         generoIdentificadoNome: col[2],
         generoCorretoNome: col[3],
         correto: acertou,
-        hora: col[5] || ""
+        pontos: pts,
+        hora: idxHora >= 0 ? (col[idxHora] || "") : (col[5] || "")
       });
     }
 
@@ -589,6 +609,7 @@ function extrairSessoesDeCsv(texto) {
         utilizador: "Jogador",
         nomeCompleto: "",
         corretos: corretos,
+        pontos: totalPontos,
         total: registos.length,
         percentagemAcerto: Math.round((corretos / registos.length) * 100),
         porFamilia: [],
@@ -630,38 +651,43 @@ async function extrairSessoesDePdf(ficheiro) {
   }
 
   const sessoes = [];
-  const regexHistorico = /(\d{2}\/\d{2}\/\d{4},?\s*\d{2}:\d{2}:\d{2})\s+(.+?)\s+(\d+)\s*\/\s*(\d+)\s+(\d+)%/g;
+  const regexHistorico = /(\d{2}\/\d{2}\/\d{4},?\s*\d{2}:\d{2}:\d{2})\s+(.+?)\s+(?:(\d+)\s*pts\s+)?(\d+)\s*\/\s*(\d+)\s+(\d+)%/g;
   let match;
   let idx = 0;
 
   while ((match = regexHistorico.exec(textoCompleto)) !== null) {
-    const total = Number(match[4]);
+    const total = Number(match[5]);
     if (!(total > 0)) continue;
+    const corretos = Number(match[4]) || 0;
+    const pontos = match[3] ? Number(match[3]) : corretos * 100;
     sessoes.push({
       id: "imp_pdf_" + Date.now() + "_" + idx++,
       data: match[1].trim(),
       utilizador: match[2].trim(),
       nomeCompleto: "",
-      corretos: Number(match[3]) || 0,
+      pontos: pontos,
+      corretos: corretos,
       total: total,
-      percentagemAcerto: Number(match[5]) || 0,
+      percentagemAcerto: Number(match[6]) || 0,
       porFamilia: [],
       registos: []
     });
   }
 
   if (sessoes.length === 0) {
-    const regexResumo = /Utilizador:\s*(.+?)\s*\|\s*Classificados:\s*(\d+)\s*\|\s*Corretos:\s*(\d+)\s*\|\s*Acerto:\s*(\d+)%/i;
+    const regexResumo = /Utilizador:\s*(.+?)\s*\|\s*(?:Pontos:\s*(\d+)\s*\|\s*)?Classificados:\s*(\d+)\s*\|\s*Corretos:\s*(\d+)\s*\|\s*Acerto:\s*(\d+)%/i;
     const resumo = textoCompleto.match(regexResumo);
-    if (resumo && Number(resumo[2]) > 0) {
+    if (resumo && Number(resumo[3]) > 0) {
+      const corretos = Number(resumo[4]) || 0;
       sessoes.push({
         id: "imp_pdf_resumo_" + Date.now(),
         data: new Date().toLocaleString("pt-PT"),
         utilizador: resumo[1].trim(),
         nomeCompleto: "",
-        total: Number(resumo[2]),
-        corretos: Number(resumo[3]) || 0,
-        percentagemAcerto: Number(resumo[4]) || 0,
+        pontos: resumo[2] ? Number(resumo[2]) : corretos * 100,
+        total: Number(resumo[3]),
+        corretos: corretos,
+        percentagemAcerto: Number(resumo[5]) || 0,
         porFamilia: [],
         registos: []
       });

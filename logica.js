@@ -127,8 +127,14 @@ function criarClassificacao(dados) {
     noAtualId: dados.arvore.raiz,
     passos: [],
     textosEscolhidos: {},
+    usouDica: false,
     generoFinalId: null
   };
+}
+
+function calcularPontosCenario(correto, usouDica) {
+  if (!correto) return 0;
+  return usouDica ? 50 : 100;
 }
 
 function obterPerguntaDoNo(dados, estado, idNo) {
@@ -183,6 +189,7 @@ function recuarPasso(estado) {
 function calcularEstatisticas(dados, registos) {
   const total = registos.length;
   let corretos = 0;
+  let pontos = 0;
 
   const mapaFamilias = {};
   for (let i = 0; i < dados.familias.length; i++) {
@@ -200,6 +207,9 @@ function calcularEstatisticas(dados, registos) {
   for (let i = 0; i < registos.length; i++) {
     const reg = registos[i];
     if (reg.correto) corretos++;
+    pontos += typeof reg.pontos === "number"
+      ? reg.pontos
+      : calcularPontosCenario(reg.correto, Boolean(reg.usouDica));
 
     const generoCorreto = encontrarGenero(dados, reg.generoCorretoId);
     if (generoCorreto && mapaFamilias[generoCorreto.familia]) {
@@ -220,6 +230,8 @@ function calcularEstatisticas(dados, registos) {
     total: total,
     corretos: corretos,
     incorretos: total - corretos,
+    pontos: pontos,
+    pontosMaximos: total * 100,
     percentagemAcerto: total > 0 ? Math.round((corretos / total) * 100) : 0,
     porFamilia: porFamilia
   };
@@ -253,6 +265,7 @@ const Logica = {
   validarDados: validarDados,
   baralharLista: baralharLista,
   criarClassificacao: criarClassificacao,
+  calcularPontosCenario: calcularPontosCenario,
   obterPerguntaDoNo: obterPerguntaDoNo,
   responderPasso: responderPasso,
   recuarPasso: recuarPasso,

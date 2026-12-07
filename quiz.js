@@ -215,6 +215,10 @@ function guardarRegistoDoCenario() {
     second: "2-digit"
   });
 
+  const acertou = identificado.id === correto.id;
+  const usouDica = Boolean(classificacao.usouDica);
+  const pontos = Logica.calcularPontosCenario(acertou, usouDica);
+
   registosSessao.push({
     cenarioId: cenario.id,
     cenarioTitulo: cenario.titulo,
@@ -224,7 +228,9 @@ function guardarRegistoDoCenario() {
     generoCorretoNome: correto.nome,
     familiaNome: Logica.nomeDaFamilia(dados, correto.familia),
     percurso: classificacao.passos.slice(),
-    correto: identificado.id === correto.id,
+    correto: acertou,
+    usouDica: usouDica,
+    pontos: pontos,
     hora: hora
   });
 }
@@ -240,6 +246,7 @@ function guardarSessaoNoHistorico(jogador) {
     nomeCompleto: jogador.name || "",
     total: est.total,
     corretos: est.corretos,
+    pontos: est.pontos,
     percentagemAcerto: est.percentagemAcerto,
     porFamilia: est.porFamilia,
     registos: registosSessao.map(function (r) {
@@ -249,6 +256,8 @@ function guardarSessaoNoHistorico(jogador) {
         generoIdentificadoNome: r.generoIdentificadoNome,
         generoCorretoNome: r.generoCorretoNome,
         correto: r.correto,
+        usouDica: Boolean(r.usouDica),
+        pontos: typeof r.pontos === "number" ? r.pontos : Logica.calcularPontosCenario(r.correto, r.usouDica),
         hora: r.hora
       };
     })
@@ -296,11 +305,13 @@ function mostrarResultadoDoCenario() {
   const feedback = document.querySelector("#scenarioFeedback");
   if (registo.correto) {
     feedback.className = "scenario-feedback is-correct";
-    feedback.textContent = "Correto. O género identificado coincide com o cenário.";
+    feedback.textContent = registo.usouDica
+      ? "Correto (+50 pts, com dica). O género identificado coincide com o cenário."
+      : "Correto (+100 pts). O género identificado coincide com o cenário.";
   } else {
     feedback.className = "scenario-feedback is-wrong";
     feedback.textContent =
-      "Não coincide. Identificaste " + registo.generoIdentificadoNome +
+      "Não coincide (0 pts). Identificaste " + registo.generoIdentificadoNome +
       ", mas este cenário é " + registo.generoCorretoNome + ".";
   }
 
@@ -338,10 +349,10 @@ function terminarSessao() {
 
   limparProgressoEmCurso();
 
-  document.querySelector("#summaryScoreTitle").textContent = est.percentagemAcerto + "% de acerto";
+  document.querySelector("#summaryScoreTitle").textContent = est.pontos + " pontos";
   document.querySelector("#resultSummary").textContent =
-    est.corretos + " corretos em " + est.total + " cenários classificados.";
-  document.querySelector("#summaryCorrectCount").textContent = est.corretos + " / " + est.total + " corretos";
+    est.corretos + " corretos em " + est.total + " cenários (" + est.percentagemAcerto + "% de acerto).";
+  document.querySelector("#summaryCorrectCount").textContent = est.pontos + " pts · " + est.corretos + " / " + est.total;
   document.querySelector("#summaryPercent").textContent = est.percentagemAcerto + "%";
   document.querySelector("#answeredCount").textContent = est.total + " cenários";
   document.querySelector("#topResultBar").style.width = est.percentagemAcerto + "%";
@@ -372,17 +383,20 @@ function terminarSessao() {
 
   const tbody = document.querySelector("#observationsTableBody");
   if (registosSessao.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5">Nenhum cenário foi classificado nesta sessão.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6">Nenhum cenário foi classificado nesta sessão.</td></tr>';
     return;
   }
 
   tbody.innerHTML = registosSessao
     .map(function (reg) {
+      const pts = typeof reg.pontos === "number" ? reg.pontos : Logica.calcularPontosCenario(reg.correto, reg.usouDica);
+      const textoPts = reg.usouDica && pts > 0 ? pts + " pts (dica)" : pts + " pts";
       return (
         "<tr><td>" + escaparHtml(reg.cenarioTitulo) + "</td>" +
         "<td>" + escaparHtml(reg.generoIdentificadoNome) + "</td>" +
         "<td>" + escaparHtml(reg.generoCorretoNome) + "</td>" +
         '<td class="' + (reg.correto ? "text-ok" : "text-wrong") + '">' + (reg.correto ? "Correto" : "Incorreto") + "</td>" +
+        "<td>" + textoPts + "</td>" +
         "<td>" + escaparHtml(reg.hora) + "</td></tr>"
       );
     })
@@ -418,9 +432,10 @@ function exportarResultados() {
   }
 
   if (formato === "csv") {
-    const linhas = [["Cenario", "Familia", "Genero identificado", "Genero correto", "Correto", "Hora", "Percurso"]];
+    const linhas = [["Cenario", "Familia", "Genero identificado", "Genero correto", "Correto", "Pontos", "Hora", "Percurso"]];
     for (let i = 0; i < registosSessao.length; i++) {
       const reg = registosSessao[i];
+      const pts = typeof reg.pontos === "number" ? reg.pontos : Logica.calcularPontosCenario(reg.correto, reg.usouDica);
       const percurso = reg.percurso
         .map(function (p) { return p.pergunta + " (" + p.resposta + ")"; })
         .join(" > ");
@@ -430,6 +445,7 @@ function exportarResultados() {
         reg.generoIdentificadoNome,
         reg.generoCorretoNome,
         reg.correto ? "Sim" : "Nao",
+        pts,
         reg.hora,
         percurso
       ]);
@@ -451,11 +467,13 @@ function exportarResultados() {
 
   const linhasObs = registosSessao
     .map(function (reg) {
+      const pts = typeof reg.pontos === "number" ? reg.pontos : Logica.calcularPontosCenario(reg.correto, reg.usouDica);
       return (
         "<tr><td>" + escaparHtml(reg.cenarioTitulo) + "</td>" +
         "<td>" + escaparHtml(reg.generoIdentificadoNome) + "</td>" +
         "<td>" + escaparHtml(reg.generoCorretoNome) + "</td>" +
         "<td>" + (reg.correto ? "Correto" : "Incorreto") + "</td>" +
+        "<td>" + pts + "</td>" +
         "<td>" + escaparHtml(reg.hora) + "</td></tr>"
       );
     })
@@ -466,10 +484,11 @@ function exportarResultados() {
     "<style>body{font-family:Arial,sans-serif;color:#111827;padding:36px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:8px;border:1px solid #cbd5e1;text-align:left}th{background:#f1f5f9}</style>" +
     "</head><body><h1>Resumo da Sessão GameLens</h1>" +
     "<p><strong>Utilizador:</strong> " + escaparHtml(nome) +
+    " | <strong>Pontos:</strong> " + est.pontos +
     " | <strong>Classificados:</strong> " + est.total +
     " | <strong>Corretos:</strong> " + est.corretos +
     " | <strong>Acerto:</strong> " + est.percentagemAcerto + "%</p>" +
-    "<table><thead><tr><th>Cenário</th><th>Identificado</th><th>Correto</th><th>Resultado</th><th>Hora</th></tr></thead>" +
+    "<table><thead><tr><th>Cenário</th><th>Identificado</th><th>Correto</th><th>Resultado</th><th>Pontos</th><th>Hora</th></tr></thead>" +
     "<tbody>" + linhasObs + "</tbody></table></body></html>"
   );
   janela.document.close();
@@ -504,11 +523,18 @@ document.querySelector("#saveScoreForm").addEventListener("submit", function (ev
 
   const est = Logica.calcularEstatisticas(dados, registosSessao);
   document.querySelector("#resultSummary").textContent =
-    "Jogador: " + alcunha + " | " + est.corretos + " corretos em " + est.total + " cenários classificados.";
+    "Jogador: " + alcunha + " | " + est.corretos + " corretos em " + est.total + " cenários (" + est.percentagemAcerto + "% de acerto).";
   document.querySelector("#saveScoreStatus").textContent = "Guardado para " + alcunha;
   feedback.className = "save-score-feedback";
-  feedback.textContent = "Pontuação guardada no placar para " + alcunha + ".";
+  feedback.textContent = "Pontuação (" + est.pontos + " pts) guardada no placar para " + alcunha + ".";
   feedback.hidden = false;
+});
+
+document.querySelector("#hintBox").addEventListener("toggle", function () {
+  if (this.open && classificacao && !classificacao.usouDica) {
+    classificacao.usouDica = true;
+    guardarProgressoEmCurso();
+  }
 });
 
 document.querySelector("#yesButton").addEventListener("click", function () { responder("sim"); });
@@ -520,7 +546,9 @@ document.querySelector("#backButton").addEventListener("click", function () {
   }
 });
 document.querySelector("#restartButton").addEventListener("click", function () {
+  const jaUsouDica = Boolean(classificacao && classificacao.usouDica);
   classificacao = Logica.criarClassificacao(dados);
+  classificacao.usouDica = jaUsouDica;
   mostrarPerguntaAtual();
   guardarProgressoEmCurso();
 });
