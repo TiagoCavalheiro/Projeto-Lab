@@ -256,7 +256,6 @@ function desenharHistorico(sessaoNova) {
     const item = historicoAtual[i];
     const numero = String(i + 1).padStart(2, "0");
     html +=
-      '<div class="history-item-wrap">' +
       '<button type="button" class="history-item" data-index="' + i + '">' +
       '<div class="history-item-main">' +
       '<span class="history-number">' + numero + "</span>" +
@@ -267,9 +266,7 @@ function desenharHistorico(sessaoNova) {
       '<div class="history-right">' +
       '<span class="history-percent">' + item.percentagemAcerto + "%</span>" +
       '<span class="history-open-hint">Abrir →</span>' +
-      "</div></button>" +
-      '<button type="button" class="history-delete-btn" data-delete-index="' + i + '" title="Eliminar sessão" aria-label="Eliminar sessão">×</button>' +
-      "</div>";
+      "</div></button>";
   }
   container.innerHTML = html;
 
@@ -277,13 +274,6 @@ function desenharHistorico(sessaoNova) {
   for (let i = 0; i < botoesAbrir.length; i++) {
     botoesAbrir[i].addEventListener("click", function () {
       abrirDetalheSessao(Number(this.getAttribute("data-index")));
-    });
-  }
-
-  const botoesEliminar = container.querySelectorAll(".history-delete-btn");
-  for (let i = 0; i < botoesEliminar.length; i++) {
-    botoesEliminar[i].addEventListener("click", function () {
-      eliminarSessao(Number(this.getAttribute("data-delete-index")));
     });
   }
 }
