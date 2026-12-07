@@ -169,6 +169,15 @@ select {
   margin-bottom: 18px;
 }
 
+.scenario-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 .scenario-kicker {
   display: inline-block;
   font-size: 11px;
@@ -176,7 +185,22 @@ select {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #4ade80;
-  margin-bottom: 8px;
+}
+
+.scenario-points {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #86efac;
+}
+
+.scenario-points.is-reduced {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fde68a;
 }
 
 .scenario-text {

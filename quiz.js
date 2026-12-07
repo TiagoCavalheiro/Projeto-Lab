@@ -180,6 +180,14 @@ function atualizarEstadoDica() {
   const valorAtual = Logica.calcularPontosCenario(true, usadas);
   const valorDepois = Logica.calcularPontosCenario(true, usadas + 1);
 
+  const badge = document.querySelector("#scenarioPointsBadge");
+  if (badge) {
+    badge.textContent = valorAtual > 0
+      ? "Se acertares: +" + valorAtual + " pts"
+      : "Se acertares: 0 pts";
+    badge.classList.toggle("is-reduced", valorAtual < 100);
+  }
+
   const hintBtn = document.querySelector("#hintButton");
   hintBtn.textContent = "Pedir dica (-30 pts)";
   hintBtn.classList.toggle("d-none", abertaNestaPergunta);
