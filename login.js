@@ -10,12 +10,22 @@ const loginReason = document.querySelector("#loginReason");
 const params = new URLSearchParams(window.location.search);
 const nextParam = params.get("next");
 const nextTarget = nextParam === "quiz.html" ? "quiz.html" : "index.html";
+const pediuLogout = params.get("logout") === "1";
+
+if (pediuLogout) {
+  try {
+    localStorage.removeItem(CHAVE_PERFIL);
+    sessionStorage.removeItem(CHAVE_PERFIL);
+  } catch (erro) {}
+}
 
 if (nextParam && loginReason) {
   loginReason.classList.remove("d-none");
 }
 
 function lerPerfilExistente() {
+  if (pediuLogout) return null;
+
   try {
     if (window.location.hash.startsWith("#perfil=")) {
       const doHash = JSON.parse(decodeURIComponent(window.location.hash.slice(8)));

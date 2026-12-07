@@ -9,6 +9,7 @@ let indiceCenario = 0;
 let classificacao = null;
 let registosSessao = [];
 let idSessaoAtual = null;
+const sessoesDaVisita = [];
 
 function escaparHtml(texto) {
   return String(texto)
@@ -228,8 +229,15 @@ function guardarSessaoNoHistorico() {
     window.name = PREFIXO_WINDOW_NAME + JSON.stringify(listaFinal);
   } catch (erro) {}
 
-  // Envia a sessao e o perfil no hash dos links de regresso para funcionar em file://
-  const pacote = { sessao: entrada, perfil: perfilAtual };
+  const idxVisita = sessoesDaVisita.findIndex(function (item) { return item.id === idSessaoAtual; });
+  if (idxVisita >= 0) {
+    sessoesDaVisita[idxVisita] = entrada;
+  } else {
+    sessoesDaVisita.unshift(entrada);
+  }
+
+  // Envia as sessoes desta visita e o perfil no hash dos links de regresso para funcionar em file://
+  const pacote = { sessoes: sessoesDaVisita, perfil: perfilAtual };
   atualizarLinksInicio("#volta=" + encodeURIComponent(JSON.stringify(pacote)));
 }
 
@@ -420,6 +428,7 @@ document.querySelector("#restartButton").addEventListener("click", function () {
 });
 document.querySelector("#finishButton").addEventListener("click", terminarSessao);
 document.querySelector("#nextScenarioButton").addEventListener("click", proximoCenario);
+document.querySelector("#newMatchAfterResultButton").addEventListener("click", iniciarSessao);
 document.querySelector("#finishAfterResultButton").addEventListener("click", terminarSessao);
 document.querySelector("#restartResultsButton").addEventListener("click", iniciarSessao);
 document.querySelector("#exportButton").addEventListener("click", exportarResultados);

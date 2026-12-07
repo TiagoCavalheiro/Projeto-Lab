@@ -26,7 +26,9 @@ function processarHashInicial() {
       if (pacote && pacote.perfil && pacote.perfil.name && pacote.perfil.nickname) {
         guardarPerfilLocal(pacote.perfil);
       }
-      if (pacote && pacote.sessao) {
+      if (pacote && pacote.sessoes) {
+        sessaoDoHash = pacote.sessoes;
+      } else if (pacote && pacote.sessao) {
         sessaoDoHash = pacote.sessao;
       }
       limparHashUrl();
@@ -219,6 +221,63 @@ function lerHistoricoSeguro(sessaoNova) {
   return listaFinal;
 }
 
+function desenharRanking() {
+  const container = document.querySelector("#rankingContainer");
+  if (!container) return;
+
+  if (historicoAtual.length === 0) {
+    container.className = "history-empty";
+    container.innerHTML = "<p>Joga uma partida para aparecer no ranking.</p>";
+    return;
+  }
+
+  const porJogador = {};
+  for (let i = 0; i < historicoAtual.length; i++) {
+    const s = historicoAtual[i];
+    const chave = s.utilizador.trim().toLowerCase();
+    if (!porJogador[chave]) {
+      porJogador[chave] = { nome: s.utilizador, corretos: 0, total: 0, partidas: 0 };
+    }
+    porJogador[chave].corretos += s.corretos;
+    porJogador[chave].total += s.total;
+    porJogador[chave].partidas += 1;
+  }
+
+  const lista = Object.values(porJogador).map(function (j) {
+    return {
+      nome: j.nome,
+      corretos: j.corretos,
+      total: j.total,
+      partidas: j.partidas,
+      percentagem: j.total > 0 ? Math.round((j.corretos / j.total) * 100) : 0
+    };
+  });
+
+  lista.sort(function (a, b) {
+    if (b.corretos !== a.corretos) return b.corretos - a.corretos;
+    return b.percentagem - a.percentagem;
+  });
+
+  container.className = "ranking-list";
+  container.innerHTML = lista
+    .map(function (j, idx) {
+      const destaque = idx === 0 ? " is-first" : "";
+      const textoPartidas = j.partidas === 1 ? "1 partida" : j.partidas + " partidas";
+      return (
+        '<div class="ranking-item' + destaque + '">' +
+        '<div class="history-item-main">' +
+        '<span class="ranking-pos">#' + (idx + 1) + "</span>" +
+        '<div class="history-meta">' +
+        "<strong>" + escaparHtml(j.nome) + "</strong>" +
+        "<small>" + j.corretos + "/" + j.total + " corretos · " + textoPartidas + "</small>" +
+        "</div></div>" +
+        '<div class="ranking-score"><strong>' + j.corretos + "</strong><small>" + j.percentagem + "%</small></div>" +
+        "</div>"
+      );
+    })
+    .join("");
+}
+
 function desenharHistorico(sessaoNova) {
   const container = document.querySelector("#historyEmpty");
   const comparison = document.querySelector("#historyComparison");
@@ -226,6 +285,7 @@ function desenharHistorico(sessaoNova) {
   if (!container) return;
 
   historicoAtual = lerHistoricoSeguro(sessaoNova);
+  desenharRanking();
 
   if (historicoAtual.length === 0) {
     container.className = "history-empty";
@@ -421,6 +481,14 @@ function exportarHistoricoCompleto() {
   janela.focus();
   janela.print();
 }
+
+document.querySelector("#logoutButton").addEventListener("click", function () {
+  try {
+    localStorage.removeItem(CHAVE_PERFIL);
+    sessionStorage.removeItem(CHAVE_PERFIL);
+  } catch (erro) {}
+  window.location.href = "login.html?logout=1";
+});
 
 document.querySelector("#startQuizButton").addEventListener("click", function () {
   const perfil = lerPerfilAtual();
