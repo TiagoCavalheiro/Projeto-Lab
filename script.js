@@ -9,6 +9,7 @@
 
 const CHAVE_HISTORICO = "gamelens_sessoes";
 const CHAVE_REGRAS_JSON = "gamelens_dados_json";
+const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
 // Evita problemas ao colocar texto vindo do JSON dentro do HTML
 function escaparHtml(texto) {
@@ -27,11 +28,16 @@ if (startQuizButton) {
   });
 }
 
-const session = JSON.parse(
-  localStorage.getItem("gamelens_session") ||
-  sessionStorage.getItem("gamelens_session") ||
-  "null"
-);
+let session = null;
+try {
+  session = JSON.parse(
+    localStorage.getItem("gamelens_session") ||
+    sessionStorage.getItem("gamelens_session") ||
+    "null"
+  );
+} catch (erro) {
+  session = null;
+}
 const profileName = document.querySelector("#profileName");
 if (profileName && session && session.nickname) {
   profileName.textContent = session.nickname;
@@ -119,31 +125,69 @@ function desenharCreditos(dados) {
 
 // 4. Desenhar o historico de sessoes anteriores e comparacao (RF.14)
 function lerHistoricoSeguro() {
-  try {
-    const bruto = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]");
-    if (!Array.isArray(bruto)) return [];
-    return bruto
-      .filter(function (item) {
-        return item && typeof item === "object" && Number(item.total) > 0;
-      })
-      .map(function (item) {
-        const total = Number(item.total) || 0;
-        const corretos = Number(item.corretos) || 0;
-        const percentagem =
-          typeof item.percentagemAcerto === "number"
-            ? item.percentagemAcerto
-            : Math.round((corretos / total) * 100);
-        return {
-          utilizador: item.utilizador || "Convidado",
-          data: item.data || "",
-          total: total,
-          corretos: corretos,
-          percentagemAcerto: percentagem
-        };
-      });
-  } catch (erro) {
-    return [];
+  const mapa = {};
+  const combinado = [];
+
+  function juntar(bruto) {
+    if (!Array.isArray(bruto)) return;
+    for (let i = 0; i < bruto.length; i++) {
+      const item = bruto[i];
+      if (!item || typeof item !== "object" || !(Number(item.total) > 0)) continue;
+      const total = Number(item.total) || 0;
+      const corretos = Number(item.corretos) || 0;
+      const percentagem =
+        typeof item.percentagemAcerto === "number"
+          ? item.percentagemAcerto
+          : Math.round((corretos / total) * 100);
+      const normalizado = {
+        id: item.id || null,
+        utilizador: item.utilizador || "Convidado",
+        data: item.data || "",
+        total: total,
+        corretos: corretos,
+        percentagemAcerto: percentagem
+      };
+      const chave = normalizado.id || (normalizado.data + "|" + normalizado.utilizador + "|" + total + "|" + corretos);
+      if (!mapa[chave]) {
+        mapa[chave] = true;
+        combinado.push(normalizado);
+      }
+    }
   }
+
+  // Primeiro le o que veio pela aba (funciona mesmo via file:// no Firefox/Chrome)
+  try {
+    if (typeof window.name === "string" && window.name.indexOf(PREFIXO_WINDOW_NAME) === 0) {
+      juntar(JSON.parse(window.name.slice(PREFIXO_WINDOW_NAME.length)));
+    }
+  } catch (erro) {
+    // Ignorar
+  }
+
+  // Depois junta com o localStorage desta pagina
+  try {
+    juntar(JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]"));
+  } catch (erro) {
+    // Ignorar
+  }
+
+  const listaFinal = combinado.slice(0, 30);
+
+  // Sincronizar de volta para ambos os lados
+  if (listaFinal.length > 0) {
+    try {
+      localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(listaFinal));
+    } catch (erro) {
+      // Ignorar
+    }
+    try {
+      window.name = PREFIXO_WINDOW_NAME + JSON.stringify(listaFinal);
+    } catch (erro) {
+      // Ignorar
+    }
+  }
+
+  return listaFinal;
 }
 
 function desenharHistorico() {
@@ -197,7 +241,16 @@ function desenharHistorico() {
 const clearHistoryButton = document.querySelector("#clearHistoryButton");
 if (clearHistoryButton) {
   clearHistoryButton.addEventListener("click", function () {
-    localStorage.removeItem(CHAVE_HISTORICO);
+    try {
+      localStorage.removeItem(CHAVE_HISTORICO);
+    } catch (erro) {
+      // Ignorar
+    }
+    try {
+      window.name = "";
+    } catch (erro) {
+      // Ignorar
+    }
     desenharHistorico();
   });
 }

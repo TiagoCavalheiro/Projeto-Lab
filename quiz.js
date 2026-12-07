@@ -5,6 +5,7 @@
 
 const CHAVE_HISTORICO = "gamelens_sessoes";
 const CHAVE_REGRAS_JSON = "gamelens_dados_json";
+const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
 let dados = null;
 let cenariosSessao = [];
@@ -14,11 +15,16 @@ let registosSessao = [];
 let idSessaoAtual = null;
 
 // Ler perfil do utilizador (opcional - RF.1)
-const storedSession = JSON.parse(
-  localStorage.getItem("gamelens_session") ||
-  sessionStorage.getItem("gamelens_session") ||
-  "null"
-);
+let storedSession = null;
+try {
+  storedSession = JSON.parse(
+    localStorage.getItem("gamelens_session") ||
+    sessionStorage.getItem("gamelens_session") ||
+    "null"
+  );
+} catch (erro) {
+  storedSession = null;
+}
 const nomeUtilizador = (storedSession && storedSession.nickname) ? storedSession.nickname : "Convidado";
 document.querySelector("#profileLabel").textContent = nomeUtilizador;
 
@@ -151,7 +157,41 @@ function guardarRegistoDoCenario() {
   guardarSessaoNoHistorico();
 }
 
-// Guarda ou atualiza a sessao atual no localStorage a cada cenario classificado
+// Guarda ou atualiza a sessao atual em localStorage e window.name (funciona tambem em file://)
+function lerHistoricoAtual() {
+  const mapa = {};
+  const resultado = [];
+
+  function juntar(lista) {
+    if (!Array.isArray(lista)) return;
+    for (let i = 0; i < lista.length; i++) {
+      const item = lista[i];
+      if (!item || typeof item !== "object" || !(Number(item.total) > 0)) continue;
+      const chave = item.id || (item.data + "|" + item.utilizador + "|" + item.total + "|" + item.corretos);
+      if (!mapa[chave]) {
+        mapa[chave] = true;
+        resultado.push(item);
+      }
+    }
+  }
+
+  try {
+    juntar(JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]"));
+  } catch (erro) {
+    // Ignorar se localStorage nao estiver acessivel
+  }
+
+  try {
+    if (typeof window.name === "string" && window.name.indexOf(PREFIXO_WINDOW_NAME) === 0) {
+      juntar(JSON.parse(window.name.slice(PREFIXO_WINDOW_NAME.length)));
+    }
+  } catch (erro) {
+    // Ignorar se window.name tiver outro conteudo
+  }
+
+  return resultado;
+}
+
 function guardarSessaoNoHistorico() {
   if (registosSessao.length === 0) return;
 
@@ -165,14 +205,7 @@ function guardarSessaoNoHistorico() {
     percentagemAcerto: est.percentagemAcerto
   };
 
-  let historico = [];
-  try {
-    historico = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]");
-    if (!Array.isArray(historico)) historico = [];
-  } catch (erro) {
-    historico = [];
-  }
-
+  const historico = lerHistoricoAtual();
   const indiceExistente = historico.findIndex(function (item) {
     return item && item.id === idSessaoAtual;
   });
@@ -183,10 +216,18 @@ function guardarSessaoNoHistorico() {
     historico.unshift(entrada);
   }
 
+  const listaFinal = historico.slice(0, 30);
+
   try {
-    localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(historico.slice(0, 30)));
+    localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(listaFinal));
   } catch (erro) {
     // Ignorar se o navegador bloquear localStorage
+  }
+
+  try {
+    window.name = PREFIXO_WINDOW_NAME + JSON.stringify(listaFinal);
+  } catch (erro) {
+    // Ignorar
   }
 }
 
