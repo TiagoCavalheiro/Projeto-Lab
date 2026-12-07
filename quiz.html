@@ -111,6 +111,19 @@
                 <p id="resultSummary">Classificaste 0 cenários.</p>
             </div>
 
+            <article class="ranking-card save-score-card" id="saveScoreCard">
+                <div class="ranking-header">
+                    <h2>Guardar pontuação no placar</h2>
+                    <span id="saveScoreStatus">Atribui esta partida a um jogador</span>
+                </div>
+                <form class="save-score-form" id="saveScoreForm" novalidate>
+                    <input type="text" id="scoreNameInput" maxlength="60" placeholder="Nome" required>
+                    <input type="text" id="scoreNicknameInput" maxlength="30" placeholder="Alcunha no placar" required>
+                    <button type="submit" class="export-button" id="saveScoreButton">Guardar no placar</button>
+                </form>
+                <p class="save-score-feedback" id="saveScoreFeedback" hidden></p>
+            </article>
+
             <div class="results-layout">
                 <article class="top-result">
                     <span>Taxa de acerto</span>

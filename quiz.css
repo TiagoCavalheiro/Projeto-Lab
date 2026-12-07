@@ -658,6 +658,38 @@ select {
   background: #4ade80;
 }
 
+.save-score-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.save-score-form input {
+  flex: 1 1 180px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #111827;
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.save-score-form input:focus {
+  outline: none;
+  border-color: #4ade80;
+}
+
+.save-score-feedback {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4ade80;
+}
+
+.save-score-feedback.is-error {
+  color: #fb7185;
+}
+
 /* --- Janela de ajuda (?) --- */
 .help-modal {
   position: fixed;

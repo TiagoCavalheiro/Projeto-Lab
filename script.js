@@ -1,9 +1,10 @@
 const CHAVE_HISTORICO = "gamelens_sessoes";
 const CHAVE_PERFIL = "gamelens_session";
+const CHAVE_EM_CURSO = "gamelens_em_curso";
 const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
 let historicoAtual = [];
-let abaHistorico = "pessoal";
+let abaHistorico = "geral";
 
 function escaparHtml(texto) {
   return String(texto)
@@ -29,6 +30,9 @@ function processarHashInicial() {
         sessaoDoHash = pacote.sessoes;
       } else if (pacote && pacote.sessao) {
         sessaoDoHash = pacote.sessao;
+      }
+      if (pacote && "emCurso" in pacote) {
+        guardarEmCursoLocal(pacote.emCurso);
       }
       limparHashUrl();
     } else if (hash.startsWith("#perfil=")) {
@@ -81,16 +85,66 @@ function pertenceAoUtilizadorAtual(sessao) {
   return sessao.utilizador.trim().toLowerCase() === perfil.nickname.trim().toLowerCase();
 }
 
+function guardarEmCursoLocal(emCurso) {
+  try {
+    if (emCurso && Array.isArray(emCurso.idsCenarios) && emCurso.idsCenarios.length > 0) {
+      localStorage.setItem(CHAVE_EM_CURSO, JSON.stringify(emCurso));
+    } else {
+      localStorage.removeItem(CHAVE_EM_CURSO);
+    }
+  } catch (erro) {}
+}
+
+function lerEmCursoAtual() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_EM_CURSO) || "null");
+    if (salvo && Array.isArray(salvo.idsCenarios) && salvo.idsCenarios.length > 0) {
+      return salvo;
+    }
+  } catch (erro) {}
+  return null;
+}
+
+function atualizarBotaoContinuar() {
+  const resumeBtn = document.querySelector("#resumeQuizButton");
+  const startBtn = document.querySelector("#startQuizButton");
+  if (!resumeBtn || !startBtn) return;
+
+  const emCurso = lerEmCursoAtual();
+  if (emCurso) {
+    const feitos = Array.isArray(emCurso.registosSessao) ? emCurso.registosSessao.length : 0;
+    const total = emCurso.idsCenarios.length;
+    resumeBtn.hidden = false;
+    resumeBtn.innerHTML = "Continuar partida (" + feitos + "/" + total + ") <span>→</span>";
+    startBtn.innerHTML = "Nova partida <span>→</span>";
+    startBtn.classList.add("is-secondary-action");
+  } else {
+    resumeBtn.hidden = true;
+    startBtn.innerHTML = "Começar partida <span>→</span>";
+    startBtn.classList.remove("is-secondary-action");
+  }
+}
+
 function atualizarCabecalhoPerfil(perfil) {
   const profileName = document.querySelector("#profileName");
   const profileLink = document.querySelector("#profileLink");
   const profileDot = document.querySelector("#profileDot");
-  if (!profileName || !profileLink || !perfil) return;
+  const logoutButton = document.querySelector("#logoutButton");
+  if (!profileName || !profileLink) return;
 
-  profileName.textContent = "Bem-vindo, " + perfil.nickname;
-  profileLink.title = perfil.name + " (" + perfil.nickname + ")";
-  profileLink.classList.add("is-logged");
-  if (profileDot) profileDot.classList.add("is-online");
+  if (perfil) {
+    profileName.textContent = "Bem-vindo, " + perfil.nickname;
+    profileLink.title = perfil.name + " (" + perfil.nickname + ")";
+    profileLink.classList.add("is-logged");
+    if (profileDot) profileDot.classList.add("is-online");
+    if (logoutButton) logoutButton.hidden = false;
+  } else {
+    profileName.textContent = "Escolher jogador";
+    profileLink.title = "Escolhe ou troca de jogador (opcional antes de jogar)";
+    profileLink.classList.remove("is-logged");
+    if (profileDot) profileDot.classList.remove("is-online");
+    if (logoutButton) logoutButton.hidden = true;
+  }
 }
 
 async function carregarDados() {
@@ -757,13 +811,24 @@ document.querySelector("#logoutButton").addEventListener("click", function () {
   window.location.replace("login.html?logout=1");
 });
 
-document.querySelector("#startQuizButton").addEventListener("click", function () {
-  const perfil = lerPerfilAtual();
-  if (!perfil) {
-    window.location.replace("login.html?next=quiz.html");
+document.querySelector("#resumeQuizButton").addEventListener("click", function () {
+  const emCurso = lerEmCursoAtual();
+  if (!emCurso) {
+    window.location.href = "quiz.html";
     return;
   }
-  window.location.href = "quiz.html#perfil=" + encodeURIComponent(JSON.stringify(perfil));
+  const pacote = { perfil: lerPerfilAtual(), emCurso: emCurso };
+  window.location.href = "quiz.html?retomar=1#retomar=" + encodeURIComponent(JSON.stringify(pacote));
+});
+
+document.querySelector("#startQuizButton").addEventListener("click", function () {
+  guardarEmCursoLocal(null);
+  const perfil = lerPerfilAtual();
+  if (perfil) {
+    window.location.href = "quiz.html#perfil=" + encodeURIComponent(JSON.stringify(perfil));
+  } else {
+    window.location.href = "quiz.html";
+  }
 });
 
 document.querySelector("#historyTabPersonal").addEventListener("click", function () { definirAbaHistorico("pessoal"); });
@@ -783,12 +848,10 @@ window.addEventListener("DOMContentLoaded", async function () {
   const sessaoDoHash = processarHashInicial();
   const perfil = lerPerfilAtual();
 
-  if (!perfil) {
-    window.location.replace("login.html?next=index.html");
-    return;
-  }
-
   atualizarCabecalhoPerfil(perfil);
+  atualizarBotaoContinuar();
+  definirAbaHistorico(perfil ? "pessoal" : "geral");
+
   const dados = await carregarDados();
   desenharGeneros(dados);
   desenharCreditos(dados);
@@ -796,24 +859,16 @@ window.addEventListener("DOMContentLoaded", async function () {
 });
 
 window.addEventListener("pageshow", function () {
-  const perfil = lerPerfilAtual();
-  if (!perfil) {
-    window.location.replace("login.html?next=index.html");
-    return;
-  }
-  atualizarCabecalhoPerfil(perfil);
+  atualizarCabecalhoPerfil(lerPerfilAtual());
+  atualizarBotaoContinuar();
   desenharHistorico();
 });
 
 window.addEventListener("storage", function (event) {
   if (event.key === CHAVE_HISTORICO) desenharHistorico();
+  if (event.key === CHAVE_EM_CURSO) atualizarBotaoContinuar();
   if (event.key === CHAVE_PERFIL) {
-    const perfil = lerPerfilAtual();
-    if (!perfil) {
-      window.location.replace("login.html?next=index.html");
-    } else {
-      atualizarCabecalhoPerfil(perfil);
-      desenharHistorico();
-    }
+    atualizarCabecalhoPerfil(lerPerfilAtual());
+    desenharHistorico();
   }
 });

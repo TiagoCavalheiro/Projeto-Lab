@@ -1,5 +1,7 @@
 const CHAVE_HISTORICO = "gamelens_sessoes";
 const CHAVE_PERFIL = "gamelens_session";
+const CHAVE_EM_CURSO = "gamelens_em_curso";
+const CHAVE_JOGADORES = "gamelens_jogadores";
 const PREFIXO_WINDOW_NAME = "GAMELENS_HIST:";
 
 let dados = null;
@@ -8,6 +10,8 @@ let indiceCenario = 0;
 let classificacao = null;
 let registosSessao = [];
 let idSessaoAtual = null;
+let perfilAtual = null;
+let estadoRetomar = null;
 const sessoesDaVisita = [];
 
 function escaparHtml(texto) {
@@ -18,58 +22,116 @@ function escaparHtml(texto) {
     .replaceAll('"', "&quot;");
 }
 
-function lerPerfilObrigatorio() {
-  let perfil = null;
+// Le perfil opcional ou partida a retomar vindos no hash (para funcionar em file://)
+function processarEntrada() {
+  const hash = window.location.hash || "";
 
   try {
-    if (window.location.hash.startsWith("#perfil=")) {
-      perfil = JSON.parse(decodeURIComponent(window.location.hash.slice(8)));
-      if (perfil && perfil.name && perfil.nickname) {
-        const storage = perfil.remember === false ? sessionStorage : localStorage;
-        storage.setItem(CHAVE_PERFIL, JSON.stringify(perfil));
+    if (hash.startsWith("#retomar=")) {
+      const pacote = JSON.parse(decodeURIComponent(hash.slice(9)));
+      if (pacote && pacote.perfil && pacote.perfil.nickname) {
+        perfilAtual = pacote.perfil;
+        guardarPerfilLocal(perfilAtual);
       }
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      if (pacote && pacote.emCurso) {
+        estadoRetomar = pacote.emCurso;
       }
+      limparHash();
+    } else if (hash.startsWith("#perfil=")) {
+      const p = JSON.parse(decodeURIComponent(hash.slice(8)));
+      if (p && p.nickname) {
+        perfilAtual = p;
+        guardarPerfilLocal(perfilAtual);
+      }
+      limparHash();
     }
-  } catch (erro) {
-    perfil = null;
-  }
+  } catch (erro) {}
 
-  if (!perfil) {
+  if (!perfilAtual) {
     try {
-      perfil = JSON.parse(
+      const lido = JSON.parse(
         localStorage.getItem(CHAVE_PERFIL) ||
         sessionStorage.getItem(CHAVE_PERFIL) ||
         "null"
       );
-    } catch (erro) {
-      perfil = null;
-    }
+      if (lido && lido.nickname) perfilAtual = lido;
+    } catch (erro) {}
   }
 
-  if (!perfil || !perfil.name || !perfil.nickname) {
-    window.location.replace("login.html?next=quiz.html");
-    return null;
+  if (!estadoRetomar && window.location.search.includes("retomar=1")) {
+    try {
+      estadoRetomar = JSON.parse(localStorage.getItem(CHAVE_EM_CURSO) || "null");
+    } catch (erro) {}
   }
-
-  return perfil;
 }
 
-const perfilAtual = lerPerfilObrigatorio();
-const nomeUtilizador = perfilAtual ? perfilAtual.nickname : "";
-const nomeCompletoUtilizador = perfilAtual ? perfilAtual.name : "";
+function limparHash() {
+  try {
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  } catch (erro) {}
+}
 
-function atualizarLinksInicio(hashExtra) {
+function guardarPerfilLocal(perfil) {
+  try {
+    localStorage.removeItem(CHAVE_PERFIL);
+    sessionStorage.removeItem(CHAVE_PERFIL);
+    const storage = perfil.remember === false ? sessionStorage : localStorage;
+    storage.setItem(CHAVE_PERFIL, JSON.stringify(perfil));
+  } catch (erro) {}
+}
+
+function atualizarCabecalho() {
+  const label = document.querySelector("#profileLabel");
+  if (!label) return;
+  label.textContent = perfilAtual ? "Bem-vindo, " + perfilAtual.nickname : "Jogador convidado";
+}
+
+function construirEstadoEmCurso() {
+  if (!dados || !classificacao || cenariosSessao.length === 0) return null;
+  if (!document.querySelector("#resultsStage").classList.contains("d-none")) return null;
+  if (registosSessao.length === 0 && classificacao.passos.length === 0) return null;
+
+  return {
+    idSessaoAtual: idSessaoAtual,
+    idsCenarios: cenariosSessao.map(function (c) { return c.id; }),
+    indiceCenario: indiceCenario,
+    classificacao: classificacao,
+    registosSessao: registosSessao
+  };
+}
+
+function guardarProgressoEmCurso() {
+  const emCurso = construirEstadoEmCurso();
+  try {
+    if (emCurso) {
+      localStorage.setItem(CHAVE_EM_CURSO, JSON.stringify(emCurso));
+    } else {
+      localStorage.removeItem(CHAVE_EM_CURSO);
+    }
+  } catch (erro) {}
+  atualizarLinksInicio();
+}
+
+function limparProgressoEmCurso() {
+  try {
+    localStorage.removeItem(CHAVE_EM_CURSO);
+  } catch (erro) {}
+  atualizarLinksInicio();
+}
+
+function atualizarLinksInicio() {
+  const pacote = {
+    perfil: perfilAtual,
+    sessoes: sessoesDaVisita,
+    emCurso: construirEstadoEmCurso()
+  };
+  const hash = "#volta=" + encodeURIComponent(JSON.stringify(pacote));
   const links = document.querySelectorAll('a[href^="index.html"]');
   for (let i = 0; i < links.length; i++) {
-    links[i].setAttribute("href", "index.html" + hashExtra);
+    links[i].setAttribute("href", "index.html" + hash);
   }
-}
-
-if (perfilAtual) {
-  document.querySelector("#profileLabel").textContent = "Bem-vindo, " + nomeUtilizador;
-  atualizarLinksInicio("#perfil=" + encodeURIComponent(JSON.stringify(perfilAtual)));
 }
 
 async function carregarDados() {
@@ -91,7 +153,40 @@ function iniciarSessao() {
 
   document.querySelector("#resultsStage").classList.add("d-none");
   document.querySelector("#quizStage").classList.remove("d-none");
+  limparProgressoEmCurso();
   mostrarCenarioAtual();
+}
+
+function retomarSessao(salva) {
+  const mapaCenarios = {};
+  for (let i = 0; i < dados.cenarios.length; i++) {
+    mapaCenarios[dados.cenarios[i].id] = dados.cenarios[i];
+  }
+
+  const restaurados = (salva.idsCenarios || [])
+    .map(function (id) { return mapaCenarios[id]; })
+    .filter(Boolean);
+
+  if (restaurados.length === 0) {
+    iniciarSessao();
+    return;
+  }
+
+  cenariosSessao = restaurados;
+  indiceCenario = Math.min(Number(salva.indiceCenario) || 0, cenariosSessao.length - 1);
+  registosSessao = Array.isArray(salva.registosSessao) ? salva.registosSessao : [];
+  idSessaoAtual = salva.idSessaoAtual || "sessao_" + Date.now();
+  classificacao = salva.classificacao || Logica.criarClassificacao(dados);
+
+  document.querySelector("#resultsStage").classList.add("d-none");
+  document.querySelector("#quizStage").classList.remove("d-none");
+
+  if (classificacao.generoFinalId !== null) {
+    mostrarCenarioAtual();
+    mostrarResultadoDoCenario();
+  } else {
+    mostrarCenarioAtual();
+  }
 }
 
 function mostrarCenarioAtual() {
@@ -144,6 +239,7 @@ function responder(valor) {
   } else {
     mostrarPerguntaAtual();
   }
+  guardarProgressoEmCurso();
 }
 
 function guardarRegistoDoCenario() {
@@ -170,18 +266,20 @@ function guardarRegistoDoCenario() {
     hora: hora
   });
 
-  guardarSessaoNoHistorico();
+  if (perfilAtual) {
+    guardarSessaoNoHistorico(perfilAtual);
+  }
 }
 
-function guardarSessaoNoHistorico() {
-  if (registosSessao.length === 0) return;
+function guardarSessaoNoHistorico(jogador) {
+  if (registosSessao.length === 0 || !jogador || !jogador.nickname) return;
 
   const est = Logica.calcularEstatisticas(dados, registosSessao);
   const entrada = {
     id: idSessaoAtual,
     data: new Date().toLocaleString("pt-PT"),
-    utilizador: nomeUtilizador,
-    nomeCompleto: nomeCompletoUtilizador,
+    utilizador: jogador.nickname,
+    nomeCompleto: jogador.name || "",
     total: est.total,
     corretos: est.corretos,
     percentagemAcerto: est.percentagemAcerto,
@@ -211,7 +309,7 @@ function guardarSessaoNoHistorico() {
     historico.unshift(entrada);
   }
 
-  const listaFinal = historico.slice(0, 30);
+  const listaFinal = historico.slice(0, 50);
   try {
     localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(listaFinal));
   } catch (erro) {}
@@ -226,9 +324,7 @@ function guardarSessaoNoHistorico() {
     sessoesDaVisita.unshift(entrada);
   }
 
-  // Envia as sessoes desta visita e o perfil no hash dos links de regresso para funcionar em file://
-  const pacote = { sessoes: sessoesDaVisita, perfil: perfilAtual };
-  atualizarLinksInicio("#volta=" + encodeURIComponent(JSON.stringify(pacote)));
+  atualizarLinksInicio();
 }
 
 function mostrarResultadoDoCenario() {
@@ -273,22 +369,49 @@ function proximoCenario() {
   indiceCenario++;
   classificacao = Logica.criarClassificacao(dados);
   mostrarCenarioAtual();
+  guardarProgressoEmCurso();
 }
 
 function terminarSessao() {
   const est = Logica.calcularEstatisticas(dados, registosSessao);
-  guardarSessaoNoHistorico();
 
   document.querySelector("#quizStage").classList.add("d-none");
   document.querySelector("#resultsStage").classList.remove("d-none");
 
+  limparProgressoEmCurso();
+
+  if (perfilAtual && registosSessao.length > 0) {
+    guardarSessaoNoHistorico(perfilAtual);
+  }
+
+  const nomeMostrar = perfilAtual ? perfilAtual.nickname : "Jogador convidado";
   document.querySelector("#summaryScoreTitle").textContent = est.percentagemAcerto + "% de acerto";
   document.querySelector("#resultSummary").textContent =
-    "Utilizador: " + nomeUtilizador + " | " + est.corretos + " corretos em " + est.total + " cenários classificados.";
+    "Jogador: " + nomeMostrar + " | " + est.corretos + " corretos em " + est.total + " cenários classificados.";
   document.querySelector("#summaryCorrectCount").textContent = est.corretos + " / " + est.total + " corretos";
   document.querySelector("#summaryPercent").textContent = est.percentagemAcerto + "%";
   document.querySelector("#answeredCount").textContent = est.total + " cenários";
   document.querySelector("#topResultBar").style.width = est.percentagemAcerto + "%";
+
+  const saveCard = document.querySelector("#saveScoreCard");
+  if (saveCard) {
+    saveCard.classList.toggle("d-none", registosSessao.length === 0);
+    const nameInput = document.querySelector("#scoreNameInput");
+    const nickInput = document.querySelector("#scoreNicknameInput");
+    const status = document.querySelector("#saveScoreStatus");
+    const feedback = document.querySelector("#saveScoreFeedback");
+    feedback.hidden = true;
+
+    if (perfilAtual) {
+      nameInput.value = perfilAtual.name || "";
+      nickInput.value = perfilAtual.nickname || "";
+      status.textContent = "Guardado para " + perfilAtual.nickname + " · podes atribuir a outro jogador";
+    } else {
+      nameInput.value = "";
+      nickInput.value = "";
+      status.textContent = "Indica o teu nome e alcunha para entrar no ranking";
+    }
+  }
 
   document.querySelector("#familyChartList").innerHTML = est.porFamilia
     .map(function (fam) {
@@ -335,10 +458,11 @@ function descarregarFicheiro(nome, conteudo, tipo) {
 function exportarResultados() {
   const formato = document.querySelector("#exportFormat").value;
   const est = Logica.calcularEstatisticas(dados, registosSessao);
+  const nome = perfilAtual ? perfilAtual.nickname : "Jogador";
 
   if (formato === "json") {
     const pacote = {
-      utilizador: nomeUtilizador,
+      utilizador: nome,
       data: new Date().toISOString(),
       estatisticas: est,
       registos: registosSessao
@@ -395,7 +519,7 @@ function exportarResultados() {
     '<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><title>Resultado GameLens</title>' +
     "<style>body{font-family:Arial,sans-serif;color:#111827;padding:36px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:8px;border:1px solid #cbd5e1;text-align:left}th{background:#f1f5f9}</style>" +
     "</head><body><h1>Resumo da Sessão GameLens</h1>" +
-    "<p><strong>Utilizador:</strong> " + escaparHtml(nomeUtilizador) +
+    "<p><strong>Utilizador:</strong> " + escaparHtml(nome) +
     " | <strong>Classificados:</strong> " + est.total +
     " | <strong>Corretos:</strong> " + est.corretos +
     " | <strong>Acerto:</strong> " + est.percentagemAcerto + "%</p>" +
@@ -407,14 +531,54 @@ function exportarResultados() {
   janela.print();
 }
 
+document.querySelector("#saveScoreForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  const nome = document.querySelector("#scoreNameInput").value.trim();
+  const alcunha = document.querySelector("#scoreNicknameInput").value.trim();
+  const feedback = document.querySelector("#saveScoreFeedback");
+
+  if (!nome || !alcunha) {
+    feedback.className = "save-score-feedback is-error";
+    feedback.textContent = "Preenche o nome e a alcunha para guardar no placar.";
+    feedback.hidden = false;
+    return;
+  }
+
+  perfilAtual = { name: nome, nickname: alcunha, remember: true };
+  guardarPerfilLocal(perfilAtual);
+  atualizarCabecalho();
+  guardarSessaoNoHistorico(perfilAtual);
+
+  try {
+    const lista = JSON.parse(localStorage.getItem(CHAVE_JOGADORES) || "[]");
+    const filtrada = Array.isArray(lista)
+      ? lista.filter(function (j) { return j.nickname.trim().toLowerCase() !== alcunha.toLowerCase(); })
+      : [];
+    filtrada.unshift({ name: nome, nickname: alcunha });
+    localStorage.setItem(CHAVE_JOGADORES, JSON.stringify(filtrada.slice(0, 8)));
+  } catch (erro) {}
+
+  const est = Logica.calcularEstatisticas(dados, registosSessao);
+  document.querySelector("#resultSummary").textContent =
+    "Jogador: " + alcunha + " | " + est.corretos + " corretos em " + est.total + " cenários classificados.";
+  document.querySelector("#saveScoreStatus").textContent = "Atribuído a " + alcunha;
+  feedback.className = "save-score-feedback";
+  feedback.textContent = "Pontuação guardada no placar para " + alcunha + ".";
+  feedback.hidden = false;
+});
+
 document.querySelector("#yesButton").addEventListener("click", function () { responder("sim"); });
 document.querySelector("#noButton").addEventListener("click", function () { responder("nao"); });
 document.querySelector("#backButton").addEventListener("click", function () {
-  if (Logica.recuarPasso(classificacao)) mostrarPerguntaAtual();
+  if (Logica.recuarPasso(classificacao)) {
+    mostrarPerguntaAtual();
+    guardarProgressoEmCurso();
+  }
 });
 document.querySelector("#restartButton").addEventListener("click", function () {
   classificacao = Logica.criarClassificacao(dados);
   mostrarPerguntaAtual();
+  guardarProgressoEmCurso();
 });
 document.querySelector("#finishButton").addEventListener("click", terminarSessao);
 document.querySelector("#nextScenarioButton").addEventListener("click", proximoCenario);
@@ -424,11 +588,14 @@ document.querySelector("#restartResultsButton").addEventListener("click", inicia
 document.querySelector("#exportButton").addEventListener("click", exportarResultados);
 
 window.addEventListener("DOMContentLoaded", async function () {
-  if (!perfilAtual) return;
+  processarEntrada();
+  atualizarCabecalho();
   dados = await carregarDados();
-  iniciarSessao();
-});
 
-window.addEventListener("pageshow", function () {
-  if (!lerPerfilObrigatorio()) return;
+  if (estadoRetomar) {
+    retomarSessao(estadoRetomar);
+  } else {
+    iniciarSessao();
+  }
+  atualizarLinksInicio();
 });

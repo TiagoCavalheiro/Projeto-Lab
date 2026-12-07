@@ -27,11 +27,11 @@
                 </nav>
                 <div class="header-right">
                     <button type="button" class="help-trigger" id="helpButton" aria-label="Como funciona" title="Como funciona">?</button>
-                    <div class="header-profile" id="profileLink">
+                    <a class="header-profile" id="profileLink" href="login.html">
                         <span class="profile-dot" id="profileDot"></span>
-                        <span id="profileName">Entrar</span>
-                    </div>
-                    <button type="button" class="header-logout" id="logoutButton" title="Trocar de jogador">Trocar</button>
+                        <span id="profileName">Escolher jogador</span>
+                    </a>
+                    <button type="button" class="header-logout" id="logoutButton" title="Trocar de jogador" hidden>Trocar</button>
                 </div>
             </div>
         </header>
@@ -45,6 +45,7 @@
                         <h1>Descobre o género de cada jogo.</h1>
                         <p>Lê a descrição de um jogo misterioso e responde a perguntas de Sim ou Não para eliminar opções até chegar ao género certo.</p>
                         <div class="divBotoes">
+                            <button class="Botaoprimario" id="resumeQuizButton" type="button" hidden>Continuar partida <span>→</span></button>
                             <button class="Botaoprimario" id="startQuizButton" type="button">Começar partida <span>→</span></button>
                             <button class="Botaosecundario" id="heroHelpButton" type="button">Como funciona?</button>
                         </div>
