@@ -14,19 +14,61 @@ let classificacao = null;
 let registosSessao = [];
 let idSessaoAtual = null;
 
-// Ler perfil do utilizador (opcional - RF.1)
-let storedSession = null;
-try {
-  storedSession = JSON.parse(
-    localStorage.getItem("gamelens_session") ||
-    sessionStorage.getItem("gamelens_session") ||
-    "null"
-  );
-} catch (erro) {
-  storedSession = null;
+// Ler perfil obrigatorio (nome e alcunha) via hash (#perfil=...) ou armazenamento local
+function lerPerfilObrigatorio() {
+  let perfil = null;
+
+  try {
+    if (window.location.hash && window.location.hash.indexOf("#perfil=") === 0) {
+      perfil = JSON.parse(decodeURIComponent(window.location.hash.slice(8)));
+      if (perfil && perfil.name && perfil.nickname) {
+        const storage = perfil.remember === false ? sessionStorage : localStorage;
+        storage.setItem("gamelens_session", JSON.stringify(perfil));
+      }
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+  } catch (erro) {
+    perfil = null;
+  }
+
+  if (!perfil) {
+    try {
+      perfil = JSON.parse(
+        localStorage.getItem("gamelens_session") ||
+        sessionStorage.getItem("gamelens_session") ||
+        "null"
+      );
+    } catch (erro) {
+      perfil = null;
+    }
+  }
+
+  if (!perfil || !perfil.name || !perfil.nickname) {
+    window.location.replace("login.html?next=quiz.html");
+    return null;
+  }
+
+  return perfil;
 }
-const nomeUtilizador = (storedSession && storedSession.nickname) ? storedSession.nickname : "Convidado";
-document.querySelector("#profileLabel").textContent = nomeUtilizador;
+
+const perfilAtual = lerPerfilObrigatorio();
+const nomeUtilizador = perfilAtual ? perfilAtual.nickname : "";
+const nomeCompletoUtilizador = perfilAtual ? perfilAtual.name : "";
+
+if (perfilAtual) {
+  document.querySelector("#profileLabel").textContent = "Bem-vindo, " + nomeUtilizador;
+  try {
+    const hashPerfil = "#perfil=" + encodeURIComponent(JSON.stringify(perfilAtual));
+    const linksInicio = document.querySelectorAll('a[href^="index.html"]');
+    for (let i = 0; i < linksInicio.length; i++) {
+      linksInicio[i].setAttribute("href", "index.html" + hashPerfil);
+    }
+  } catch (erro) {
+    // Ignorar
+  }
+}
 
 function escaparHtml(texto) {
   return String(texto)
@@ -196,13 +238,27 @@ function guardarSessaoNoHistorico() {
   if (registosSessao.length === 0) return;
 
   const est = Logica.calcularEstatisticas(dados, registosSessao);
+  const registosCompactos = registosSessao.map(function (r) {
+    return {
+      cenarioTitulo: r.cenarioTitulo,
+      familiaNome: r.familiaNome,
+      generoIdentificadoNome: r.generoIdentificadoNome,
+      generoCorretoNome: r.generoCorretoNome,
+      correto: r.correto,
+      hora: r.hora
+    };
+  });
+
   const entrada = {
     id: idSessaoAtual,
     data: new Date().toLocaleString("pt-PT"),
     utilizador: nomeUtilizador,
+    nomeCompleto: nomeCompletoUtilizador,
     total: est.total,
     corretos: est.corretos,
-    percentagemAcerto: est.percentagemAcerto
+    percentagemAcerto: est.percentagemAcerto,
+    porFamilia: est.porFamilia,
+    registos: registosCompactos
   };
 
   const historico = lerHistoricoAtual();
@@ -230,12 +286,16 @@ function guardarSessaoNoHistorico() {
     // Ignorar
   }
 
-  // Atualizar links de regresso ao inicio com a sessao no hash (funciona sempre, mesmo em file://)
+  // Atualizar links de regresso ao inicio com a sessao e o perfil no hash (funciona sempre, mesmo em file://)
   try {
-    const hashSessao = "#hist=" + encodeURIComponent(JSON.stringify(entrada));
+    const pacoteHash = {
+      sessao: entrada,
+      perfil: perfilAtual
+    };
+    const hashVolta = "#volta=" + encodeURIComponent(JSON.stringify(pacoteHash));
     const linksInicio = document.querySelectorAll('a[href^="index.html"]');
     for (let i = 0; i < linksInicio.length; i++) {
-      linksInicio[i].setAttribute("href", "index.html" + hashSessao);
+      linksInicio[i].setAttribute("href", "index.html" + hashVolta);
     }
   } catch (erro) {
     // Ignorar
@@ -450,6 +510,7 @@ document.querySelector("#restartResultsButton").addEventListener("click", inicia
 document.querySelector("#exportButton").addEventListener("click", exportarResultados);
 
 window.addEventListener("DOMContentLoaded", async function () {
+  if (!perfilAtual) return;
   dados = await carregarDados();
   iniciarSessao();
 });

@@ -3,15 +3,27 @@ const nameInput = document.querySelector("#name");
 const nicknameInput = document.querySelector("#nickname");
 const loginAlert = document.querySelector("#loginAlert");
 const loginButton = document.querySelector("#loginButton");
+const loginReason = document.querySelector("#loginReason");
 
-const previousSession = JSON.parse(
-    localStorage.getItem("gamelens_session") ||
-    sessionStorage.getItem("gamelens_session") ||
-    "null"
-);
+const params = new URLSearchParams(window.location.search);
+const nextTarget = params.get("next") === "quiz.html" ? "quiz.html" : "index.html";
+if (params.get("next") === "quiz.html" && loginReason) {
+    loginReason.classList.remove("d-none");
+}
 
-if (previousSession?.name) nameInput.value = previousSession.name;
-if (previousSession?.nickname) nicknameInput.value = previousSession.nickname;
+let previousSession = null;
+try {
+    previousSession = JSON.parse(
+        localStorage.getItem("gamelens_session") ||
+        sessionStorage.getItem("gamelens_session") ||
+        "null"
+    );
+} catch (erro) {
+    previousSession = null;
+}
+
+if (previousSession && previousSession.name) nameInput.value = previousSession.name;
+if (previousSession && previousSession.nickname) nicknameInput.value = previousSession.nickname;
 
 if (loginForm) {
     loginForm.addEventListener("submit", (event) => {
@@ -29,7 +41,7 @@ if (loginForm) {
         if (!name || !nickname) return;
 
         loginButton.disabled = true;
-        loginButton.querySelector("span").textContent = "A preparar…";
+        loginButton.querySelector("span").textContent = "A entrar...";
 
         const profile = {
             name,
@@ -37,17 +49,21 @@ if (loginForm) {
             remember: document.querySelector("#rememberMe").checked
         };
 
-        localStorage.removeItem("gamelens_session");
-        sessionStorage.removeItem("gamelens_session");
-
-        const storage = profile.remember ? localStorage : sessionStorage;
-        storage.setItem("gamelens_session", JSON.stringify(profile));
+        try {
+            localStorage.removeItem("gamelens_session");
+            sessionStorage.removeItem("gamelens_session");
+            const storage = profile.remember ? localStorage : sessionStorage;
+            storage.setItem("gamelens_session", JSON.stringify(profile));
+        } catch (erro) {
+            // Ignorar se localStorage estiver restrito em file://
+        }
 
         loginAlert.className = "alert alert-success";
-        loginAlert.textContent = `Bem-vindo, ${nickname}!`;
+        loginAlert.textContent = "Bem-vindo, " + nickname + ".";
 
+        const perfilHash = "#perfil=" + encodeURIComponent(JSON.stringify(profile));
         window.setTimeout(() => {
-            window.location.href = "index.html";
-        }, 450);
+            window.location.href = nextTarget + perfilHash;
+        }, 350);
     });
 }
