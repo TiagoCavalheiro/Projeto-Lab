@@ -450,28 +450,6 @@ function eliminarSessaoAberta() {
   desenharHistorico();
 }
 
-const logoutModal = document.querySelector("#logoutModal");
-const logoutPassword = document.querySelector("#logoutPassword");
-const logoutError = document.querySelector("#logoutError");
-
-function abrirModalLogout() {
-  const perfil = lerPerfilAtual();
-  if (!perfil || !logoutModal) return;
-  document.querySelector("#logoutModalText").textContent =
-    "Confirma a palavra-passe da conta " + perfil.nickname + " para sair.";
-  logoutPassword.value = "";
-  logoutError.hidden = true;
-  logoutModal.classList.add("is-open");
-  logoutModal.setAttribute("aria-hidden", "false");
-  logoutPassword.focus();
-}
-
-function fecharModalLogout() {
-  if (!logoutModal) return;
-  logoutModal.classList.remove("is-open");
-  logoutModal.setAttribute("aria-hidden", "true");
-}
-
 function descarregarFicheiro(nome, conteudo, tipo) {
   const blob = new Blob([conteudo], { type: tipo });
   const url = URL.createObjectURL(blob);
@@ -547,32 +525,11 @@ function exportarHistoricoVisivel() {
   janela.print();
 }
 
-document.querySelector("#logoutButton").addEventListener("click", abrirModalLogout);
-document.querySelector("#closeLogoutModal").addEventListener("click", fecharModalLogout);
-document.querySelector("#cancelLogoutButton").addEventListener("click", fecharModalLogout);
-logoutModal.addEventListener("click", function (event) {
-  if (event.target === logoutModal) fecharModalLogout();
-});
-
-document.querySelector("#logoutForm").addEventListener("submit", function (event) {
-  event.preventDefault();
-  const perfil = lerPerfilAtual();
-  if (!perfil) {
-    window.location.replace("login.html?logout=1");
-    return;
-  }
-
-  if (perfil.password && logoutPassword.value !== perfil.password) {
-    logoutError.textContent = "Palavra-passe incorreta.";
-    logoutError.hidden = false;
-    return;
-  }
-
+document.querySelector("#logoutButton").addEventListener("click", function () {
   try {
     localStorage.removeItem(CHAVE_PERFIL);
     sessionStorage.removeItem(CHAVE_PERFIL);
   } catch (erro) {}
-
   window.location.replace("login.html?logout=1");
 });
 
@@ -594,10 +551,7 @@ sessionModal.addEventListener("click", function (event) {
   if (event.target === sessionModal) fecharDetalheSessao();
 });
 document.addEventListener("keydown", function (event) {
-  if (event.key === "Escape") {
-    fecharDetalheSessao();
-    fecharModalLogout();
-  }
+  if (event.key === "Escape") fecharDetalheSessao();
 });
 
 document.querySelector("#exportHistoryButton").addEventListener("click", exportarHistoricoVisivel);

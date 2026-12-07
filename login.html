@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#111827">
-    <title>Entrar | GameLens</title>
+    <title>Escolher jogador | GameLens</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,46 +24,40 @@
             <div class="brand-copy">
                 <span class="brand-eyebrow">GameLens</span>
                 <h1>Descobre o género do jogo.</h1>
-                <p>Responde a perguntas simples de Sim ou Não e acompanha o teu histórico de sessões.</p>
+                <p>Responde a perguntas simples de Sim ou Não, compete no ranking com os teus amigos e acompanha o teu histórico.</p>
             </div>
         </section>
 
-        <section class="login-panel" aria-label="Autenticação">
+        <section class="login-panel" aria-label="Escolher jogador">
             <div class="login-card">
                 <div class="login-heading">
                     <p class="text-uppercase mb-2">Bem-vindo ao GameLens</p>
-                    <h2 id="loginTitle">Entrar na conta</h2>
-                    <p class="login-subtitle d-none" id="loginReason">Inicia sessão ou cria uma conta para aceder ao GameLens.</p>
+                    <h2>Quem vai jogar?</h2>
+                    <p class="login-subtitle d-none" id="loginReason">Indica o teu nome e alcunha para entrar no placar.</p>
                 </div>
 
-                <div class="auth-tabs" role="tablist">
-                    <button type="button" class="auth-tab is-active" id="tabLogin" role="tab" aria-selected="true">Entrar</button>
-                    <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">Criar conta</button>
+                <div class="recent-players d-none" id="recentPlayersBox">
+                    <span class="recent-label">Jogadores recentes</span>
+                    <div class="recent-list" id="recentPlayersList"></div>
                 </div>
 
                 <form id="loginForm" novalidate>
-                    <div class="mb-3" id="nameGroup">
+                    <div class="mb-3">
                         <label for="name" class="form-label">Nome</label>
-                        <input type="text" class="form-control" id="name" name="name" autocomplete="name" maxlength="60" placeholder="Como te chamas?">
+                        <input type="text" class="form-control" id="name" name="name" autocomplete="name" maxlength="60" placeholder="Como te chamas?" required>
                         <div class="invalid-feedback">Introduz o teu nome.</div>
                     </div>
 
                     <div class="mb-3">
-                        <label for="nickname" class="form-label">Alcunha</label>
-                        <input type="text" class="form-control" id="nickname" name="nickname" autocomplete="username" maxlength="30" placeholder="Escolhe como apareces no jogo" required>
+                        <label for="nickname" class="form-label">Alcunha no placar</label>
+                        <input type="text" class="form-control" id="nickname" name="nickname" autocomplete="nickname" maxlength="30" placeholder="Como queres aparecer no ranking?" required>
                         <div class="invalid-feedback">Introduz uma alcunha.</div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Palavra-passe</label>
-                        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" minlength="4" maxlength="64" placeholder="Mínimo 4 caracteres" required>
-                        <div class="invalid-feedback">A palavra-passe precisa de pelo menos 4 caracteres.</div>
                     </div>
 
                     <div class="d-flex align-items-center justify-content-between my-4">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="rememberMe" checked>
-                            <label class="form-check-label" for="rememberMe">Guardar sessão neste dispositivo</label>
+                            <label class="form-check-label" for="rememberMe">Lembrar neste dispositivo</label>
                         </div>
                     </div>
 
@@ -74,7 +68,7 @@
                     </button>
                 </form>
 
-                <p class="login-footer">GameLens · Contas guardadas localmente neste dispositivo</p>
+                <p class="login-footer">GameLens · Modo arcade local neste dispositivo</p>
             </div>
         </section>
     </main>

@@ -31,7 +31,7 @@
                         <span class="profile-dot" id="profileDot"></span>
                         <span id="profileName">Entrar</span>
                     </div>
-                    <button type="button" class="header-logout" id="logoutButton" title="Sair da conta">Sair</button>
+                    <button type="button" class="header-logout" id="logoutButton" title="Trocar de jogador">Trocar</button>
                 </div>
             </div>
         </header>
@@ -167,25 +167,6 @@
                 <div class="session-modal-footer">
                     <button type="button" class="extra-button danger-small" id="deleteSessionModalButton">Eliminar esta sessão</button>
                 </div>
-            </div>
-        </div>
-
-        <!-- Confirmação de palavra-passe para sair da conta -->
-        <div class="help-modal" id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle" aria-hidden="true">
-            <div class="help-card logout-card">
-                <div class="help-header">
-                    <h2 id="logoutModalTitle">Sair da conta</h2>
-                    <button type="button" class="help-close" id="closeLogoutModal" aria-label="Cancelar">×</button>
-                </div>
-                <p class="help-intro" id="logoutModalText">Confirma a tua palavra-passe para terminar sessão.</p>
-                <form id="logoutForm" novalidate>
-                    <input type="password" class="logout-input" id="logoutPassword" placeholder="Palavra-passe da conta atual" autocomplete="current-password" required>
-                    <p class="logout-error" id="logoutError" hidden></p>
-                    <div class="logout-actions">
-                        <button type="button" class="extra-button" id="cancelLogoutButton">Cancelar</button>
-                        <button type="submit" class="extra-button danger-small">Confirmar saída</button>
-                    </div>
-                </form>
             </div>
         </div>
     </body>

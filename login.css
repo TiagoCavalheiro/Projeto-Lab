@@ -56,9 +56,11 @@ body.login-page {
 .login-heading p { color: #86efac; font-size: 12px; font-weight: 700; letter-spacing: .14em; }
 .login-heading h2 { margin: 0; color: #f8fafc; font-size: clamp(30px, 4vw, 40px); font-weight: 700; letter-spacing: -.03em; }
 .login-subtitle { margin: 10px 0 0; color: #94a3b8; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
-.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin-bottom: 22px; border-radius: 10px; background: #1d232c; border: 1px solid #303946; }
-.auth-tab { padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #94a3b8; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
-.auth-tab.is-active { background: #22c55e; color: #052e16; font-weight: 700; }
+.recent-players { margin-bottom: 22px; }
+.recent-label { display: block; margin-bottom: 8px; color: #94a3b8; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.recent-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.recent-chip { padding: 8px 14px; border-radius: 999px; border: 1px solid #303946; background: #1d232c; color: #e2e8f0; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.recent-chip:hover { border-color: #4ade80; background: rgba(34, 197, 94, 0.14); color: #f0fdf4; }
 .login-card .form-label { color: #dbe4ee; font-size: 14px; font-weight: 600; }
 .login-card .form-control { min-height: 52px; border: 1px solid #303946; border-radius: 10px; color: #f8fafc; background: #1d232c; font-size: 15px; box-shadow: none; }
 .login-card .form-control::placeholder { color: #7d8796; }

@@ -848,39 +848,6 @@ input {
   border-top: 1px solid #1e293b;
 }
 
-.logout-card {
-  width: min(420px, 100%);
-}
-
-.logout-input {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid #334155;
-  background: #111827;
-  color: #f8fafc;
-  font-size: 14px;
-}
-
-.logout-input:focus {
-  outline: none;
-  border-color: #4ade80;
-}
-
-.logout-error {
-  margin-top: 8px;
-  font-size: 13px;
-  color: #fb7185;
-  font-weight: 600;
-}
-
-.logout-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 16px;
-}
-
 .text-ok {
   color: #4ade80;
   font-weight: 700;
