@@ -133,9 +133,10 @@ function criarClassificacao(dados) {
   };
 }
 
-function calcularPontosCenario(correto, usouDica) {
+function calcularPontosCenario(correto, dicasUsadas) {
   if (!correto) return 0;
-  return usouDica ? 50 : 100;
+  const quantidade = typeof dicasUsadas === "number" ? dicasUsadas : (dicasUsadas ? 1 : 0);
+  return Math.max(0, 100 - quantidade * 30);
 }
 
 function obterPerguntaDoNo(dados, estado, idNo) {
@@ -210,7 +211,7 @@ function calcularEstatisticas(dados, registos) {
     if (reg.correto) corretos++;
     pontos += typeof reg.pontos === "number"
       ? reg.pontos
-      : calcularPontosCenario(reg.correto, Boolean(reg.usouDica));
+      : calcularPontosCenario(reg.correto, typeof reg.dicasUsadas === "number" ? reg.dicasUsadas : Boolean(reg.usouDica));
 
     const generoCorreto = encontrarGenero(dados, reg.generoCorretoId);
     if (generoCorreto && mapaFamilias[generoCorreto.familia]) {

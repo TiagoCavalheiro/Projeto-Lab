@@ -64,16 +64,16 @@
                 </div>
 
                 <div class="hint-area" id="hintArea">
-                    <button type="button" class="hint-button" id="hintButton">Pedir dica (-50% pontos)</button>
+                    <button type="button" class="hint-button" id="hintButton">Pedir dica (-30 pts)</button>
                     <div class="hint-confirm d-none" id="hintConfirm" role="alert">
-                        <p id="hintConfirmText">Tens a certeza que queres abrir a dica? Se confirmares, este jogo misterioso passa a valer <strong>50 pontos</strong> em vez de 100, e esta dica fica aberta nesta pergunta.</p>
+                        <p id="hintConfirmText">Tens a certeza que queres abrir a dica? Cada dica tira 30 pontos neste jogo.</p>
                         <div class="hint-confirm-actions">
                             <button type="button" class="hint-confirm-yes" id="confirmHintButton">Sim, mostrar dica</button>
                             <button type="button" class="hint-confirm-no" id="cancelHintButton">Cancelar</button>
                         </div>
                     </div>
                     <div class="hint-panel d-none" id="hintPanel">
-                        <span class="hint-panel-label">Dica desta pergunta (este jogo vale 50 pts)</span>
+                        <span class="hint-panel-label" id="hintPanelLabel">Dica desta pergunta</span>
                         <p id="hintText"></p>
                     </div>
                 </div>
@@ -198,7 +198,7 @@
             <ol class="help-steps">
                 <li><strong>Lê o jogo misterioso no topo:</strong> descreve como se joga, sem dizer o nome nem o género.</li>
                 <li><strong>Responde Sim ou Não:</strong> vê a lista de "Géneros ainda possíveis" encolher até sobrar apenas um.</li>
-                <li><strong>Confirma se acertaste:</strong> cada género certo dá 100 pontos, ou 50 pontos se abrires a dica.</li>
+                <li><strong>Confirma se acertaste:</strong> cada género certo dá 100 pontos e cada dica aberta tira 30 pontos (mínimo de 0).</li>
                 <li><strong>Vê as estatísticas:</strong> no fim dos 16 jogos vês o gráfico por família, guardas a pontuação no placar e podes exportar em PDF, JSON ou CSV.</li>
             </ol>
         </div>

@@ -164,19 +164,32 @@ function atualizarPontuacaoEmJogo() {
   el.textContent = totalPontos + " pts";
 }
 
+function contarDicasUsadas(estado) {
+  if (!estado) return 0;
+  if (estado.dicasAbertas && typeof estado.dicasAbertas === "object") {
+    return Object.keys(estado.dicasAbertas).length;
+  }
+  return estado.usouDica ? 1 : 0;
+}
+
 function atualizarEstadoDica() {
   const noId = classificacao ? classificacao.noAtualId : null;
   const dicasAbertas = (classificacao && classificacao.dicasAbertas) || {};
   const abertaNestaPergunta = Boolean(noId && dicasAbertas[noId]);
-  const jaUsouNoJogo = Boolean(classificacao && classificacao.usouDica);
+  const usadas = contarDicasUsadas(classificacao);
+  const valorAtual = Logica.calcularPontosCenario(true, usadas);
+  const valorDepois = Logica.calcularPontosCenario(true, usadas + 1);
 
   const hintBtn = document.querySelector("#hintButton");
-  hintBtn.textContent = jaUsouNoJogo ? "Pedir dica desta pergunta" : "Pedir dica (-50% pontos)";
+  hintBtn.textContent = "Pedir dica (-30 pts)";
   hintBtn.classList.toggle("d-none", abertaNestaPergunta);
 
-  document.querySelector("#hintConfirmText").innerHTML = jaUsouNoJogo
-    ? "Este jogo já vale <strong>50 pontos</strong> por teres pedido uma dica. Queres abrir também a dica desta pergunta?"
-    : "Tens a certeza que queres abrir a dica? Se confirmares, este jogo misterioso passa a valer <strong>50 pontos</strong> em vez de 100, e esta dica fica aberta nesta pergunta.";
+  document.querySelector("#hintConfirmText").innerHTML =
+    "Tens a certeza que queres abrir a dica desta pergunta? Cada dica tira 30 pontos. Este jogo passa a valer <strong>" +
+    valorDepois + " pontos</strong> (em vez de " + valorAtual + "), e esta dica fica aberta nesta pergunta.";
+
+  document.querySelector("#hintPanelLabel").textContent =
+    "Dica desta pergunta (este jogo vale agora " + valorAtual + " pts)";
 
   document.querySelector("#hintConfirm").classList.add("d-none");
   document.querySelector("#hintPanel").classList.toggle("d-none", !abertaNestaPergunta);
@@ -249,8 +262,8 @@ function guardarRegistoDoCenario() {
   });
 
   const acertou = identificado.id === correto.id;
-  const usouDica = Boolean(classificacao.usouDica);
-  const pontos = Logica.calcularPontosCenario(acertou, usouDica);
+  const dicasUsadas = contarDicasUsadas(classificacao);
+  const pontos = Logica.calcularPontosCenario(acertou, dicasUsadas);
 
   registosSessao.push({
     cenarioId: cenario.id,
@@ -262,7 +275,8 @@ function guardarRegistoDoCenario() {
     familiaNome: Logica.nomeDaFamilia(dados, correto.familia),
     percurso: classificacao.passos.slice(),
     correto: acertou,
-    usouDica: usouDica,
+    usouDica: dicasUsadas > 0,
+    dicasUsadas: dicasUsadas,
     pontos: pontos,
     hora: hora
   });
@@ -290,7 +304,8 @@ function guardarSessaoNoHistorico(jogador) {
         generoCorretoNome: r.generoCorretoNome,
         correto: r.correto,
         usouDica: Boolean(r.usouDica),
-        pontos: typeof r.pontos === "number" ? r.pontos : Logica.calcularPontosCenario(r.correto, r.usouDica),
+        dicasUsadas: typeof r.dicasUsadas === "number" ? r.dicasUsadas : (r.usouDica ? 1 : 0),
+        pontos: typeof r.pontos === "number" ? r.pontos : Logica.calcularPontosCenario(r.correto, typeof r.dicasUsadas === "number" ? r.dicasUsadas : r.usouDica),
         hora: r.hora
       };
     })
@@ -338,9 +353,14 @@ function mostrarResultadoDoCenario() {
   const feedback = document.querySelector("#scenarioFeedback");
   if (registo.correto) {
     feedback.className = "scenario-feedback is-correct";
-    feedback.textContent = registo.usouDica
-      ? "Correto (+50 pts, com dica). O género identificado coincide com o cenário."
-      : "Correto (+100 pts). O género identificado coincide com o cenário.";
+    const qtdDicas = typeof registo.dicasUsadas === "number" ? registo.dicasUsadas : (registo.usouDica ? 1 : 0);
+    const pts = typeof registo.pontos === "number" ? registo.pontos : Logica.calcularPontosCenario(true, qtdDicas);
+    if (qtdDicas > 0) {
+      const labelDica = qtdDicas === 1 ? "1 dica" : qtdDicas + " dicas";
+      feedback.textContent = "Correto (+" + pts + " pts, " + labelDica + "). O género identificado coincide com o cenário.";
+    } else {
+      feedback.textContent = "Correto (+" + pts + " pts). O género identificado coincide com o cenário.";
+    }
   } else {
     feedback.className = "scenario-feedback is-wrong";
     feedback.textContent =
@@ -422,8 +442,10 @@ function terminarSessao() {
 
   tbody.innerHTML = registosSessao
     .map(function (reg) {
-      const pts = typeof reg.pontos === "number" ? reg.pontos : Logica.calcularPontosCenario(reg.correto, reg.usouDica);
-      const textoPts = reg.usouDica && pts > 0 ? pts + " pts (dica)" : pts + " pts";
+      const qtdDicas = typeof reg.dicasUsadas === "number" ? reg.dicasUsadas : (reg.usouDica ? 1 : 0);
+      const pts = typeof reg.pontos === "number" ? reg.pontos : Logica.calcularPontosCenario(reg.correto, qtdDicas);
+      const labelDica = qtdDicas === 1 ? "1 dica" : qtdDicas + " dicas";
+      const textoPts = qtdDicas > 0 && reg.correto ? pts + " pts (" + labelDica + ")" : pts + " pts";
       return (
         "<tr><td>" + escaparHtml(reg.cenarioTitulo) + "</td>" +
         "<td>" + escaparHtml(reg.generoIdentificadoNome) + "</td>" +

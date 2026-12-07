@@ -98,25 +98,28 @@ testar("validador rejeita no sem duas respostas", function () {
 });
 
 // 6. Testar calculo de estatisticas e pontuacao (RF.10)
-testar("calcularPontosCenario da 100 sem dica, 50 com dica e 0 ao errar", function () {
-  assert.strictEqual(Logica.calcularPontosCenario(true, false), 100);
-  assert.strictEqual(Logica.calcularPontosCenario(true, true), 50);
-  assert.strictEqual(Logica.calcularPontosCenario(false, false), 0);
-  assert.strictEqual(Logica.calcularPontosCenario(false, true), 0);
+testar("calcularPontosCenario da 100 sem dicas, tira 30 por dica (minimo 0) e 0 ao errar", function () {
+  assert.strictEqual(Logica.calcularPontosCenario(true, 0), 100);
+  assert.strictEqual(Logica.calcularPontosCenario(true, 1), 70);
+  assert.strictEqual(Logica.calcularPontosCenario(true, 2), 40);
+  assert.strictEqual(Logica.calcularPontosCenario(true, 3), 10);
+  assert.strictEqual(Logica.calcularPontosCenario(true, 4), 0);
+  assert.strictEqual(Logica.calcularPontosCenario(false, 0), 0);
+  assert.strictEqual(Logica.calcularPontosCenario(false, 2), 0);
 });
 
 testar("calcularEstatisticas calcula totais, pontos e percentagens por familia corretamente", function () {
   const registos = [
-    { generoCorretoId: "tiros", correto: true, usouDica: false },
-    { generoCorretoId: "luta", correto: false, usouDica: false },
-    { generoCorretoId: "puzzle", correto: true, usouDica: true },
-    { generoCorretoId: "sandbox", correto: true, usouDica: false }
+    { generoCorretoId: "tiros", correto: true, dicasUsadas: 0 },
+    { generoCorretoId: "luta", correto: false, dicasUsadas: 0 },
+    { generoCorretoId: "puzzle", correto: true, dicasUsadas: 2 },
+    { generoCorretoId: "sandbox", correto: true, dicasUsadas: 1 }
   ];
 
   const est = Logica.calcularEstatisticas(dados, registos);
   assert.strictEqual(est.total, 4);
   assert.strictEqual(est.corretos, 3);
-  assert.strictEqual(est.pontos, 250);
+  assert.strictEqual(est.pontos, 210);
   assert.strictEqual(est.percentagemAcerto, 75);
 
   const acao = est.porFamilia.find(function (f) { return f.id === "acao"; });
